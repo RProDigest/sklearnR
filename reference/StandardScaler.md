@@ -11,8 +11,8 @@ centred and left unscaled.
 
 ## Methods
 
-`$fit(X)`, `$transform(X)`, `$fit_transform(X)` and `$clone()`, which
-returns an unfitted copy.
+`$fit(X)`, `$transform(X)`, `$fit_transform(X)`, `$set_params(...)` and
+`$clone()`, which returns an unfitted copy.
 
 ## Fitted attributes
 

@@ -10,8 +10,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Estimators and Pipelines in the Style of scikit-learn">
-<meta name="description" content="Brings the estimator workflow of the Python library scikit-learn &lt;https://scikit-learn.org&gt; to native R, with no Python installation. Provides standardisation, principal component analysis, linear and penalised logistic regression, random forests, pipelines, cross-validation and metrics behind one fit, transform and predict interface. Seeded data splits select the same rows as scikit-learn, and deterministic estimators are tested against its saved results.">
-<meta property="og:description" content="Brings the estimator workflow of the Python library scikit-learn &lt;https://scikit-learn.org&gt; to native R, with no Python installation. Provides standardisation, principal component analysis, linear and penalised logistic regression, random forests, pipelines, cross-validation and metrics behind one fit, transform and predict interface. Seeded data splits select the same rows as scikit-learn, and deterministic estimators are tested against its saved results.">
+<meta name="description" content="Brings the estimator workflow of the Python library scikit-learn &lt;https://scikit-learn.org&gt; to native R, with no Python installation. Provides standardisation, principal component analysis, linear and penalised logistic regression, random forests, imputation, one-hot encoding, pipelines, cross-validation, grid search and metrics behind one fit, transform and predict interface. Seeded data splits select the same rows as scikit-learn, and deterministic estimators are tested against its saved results.">
+<meta property="og:description" content="Brings the estimator workflow of the Python library scikit-learn &lt;https://scikit-learn.org&gt; to native R, with no Python installation. Provides standardisation, principal component analysis, linear and penalised logistic regression, random forests, imputation, one-hot encoding, pipelines, cross-validation, grid search and metrics behind one fit, transform and predict interface. Seeded data splits select the same rows as scikit-learn, and deterministic estimators are tested against its saved results.">
 <meta property="og:image" content="https://rprodigest.github.io/sklearnR/logo.png">
 </head>
 <body>
@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="index.html">sklearnR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,6 +36,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="articles/getting-started.html">Getting started with sklearnR</a></li>
+    <li><a class="dropdown-item" href="articles/tuning.html">Missing values, categories and tuning</a></li>
     <li><a class="dropdown-item" href="articles/parity.html">Parity with scikit-learn</a></li>
   </ul>
 </li>
@@ -64,11 +65,11 @@
 <p>It provides:</p>
 <ul>
 <li>
-<strong>Transformers</strong>: <code>StandardScaler</code>, <code>PCA</code>.</li>
+<strong>Transformers</strong>: <code>StandardScaler</code>, <code>PCA</code>, <code>SimpleImputer</code>, <code>OneHotEncoder</code>.</li>
 <li>
 <strong>Models</strong>: <code>LinearRegression</code>, <code>LogisticRegression</code> (binary and multinomial), <code>RandomForestClassifier</code>, <code>RandomForestRegressor</code>.</li>
 <li>
-<strong>Pipelines and model selection</strong>: <code>Pipeline</code>, <code><a href="reference/train_test_split.html">train_test_split()</a></code>, <code><a href="reference/cross_val_score.html">cross_val_score()</a></code>, <code>KFold</code>, <code>StratifiedKFold</code>.</li>
+<strong>Pipelines and model selection</strong>: <code>Pipeline</code>, <code><a href="reference/train_test_split.html">train_test_split()</a></code>, <code><a href="reference/cross_val_score.html">cross_val_score()</a></code>, <code>GridSearchCV</code>, <code>KFold</code>, <code>StratifiedKFold</code>.</li>
 <li>
 <strong>Metrics</strong>: <code><a href="reference/classification_metrics.html">accuracy_score()</a></code>, <code><a href="reference/classification_metrics.html">confusion_matrix()</a></code>, <code><a href="reference/classification_metrics.html">classification_report()</a></code>, <code><a href="reference/regression_metrics.html">mean_squared_error()</a></code>, <code><a href="reference/regression_metrics.html">r2_score()</a></code>.</li>
 </ul>
@@ -99,6 +100,16 @@
 <span><span class="va">model</span><span class="op">$</span><span class="fu">fit</span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">X_train</span>, <span class="va">d</span><span class="op">$</span><span class="va">y_train</span><span class="op">)</span></span>
 <span><span class="va">model</span><span class="op">$</span><span class="fu">score</span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">X_test</span>, <span class="va">d</span><span class="op">$</span><span class="va">y_test</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/classification_metrics.html">confusion_matrix</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">y_test</span>, <span class="va">model</span><span class="op">$</span><span class="fu">predict</span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">X_test</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>Tune a pipeline by naming the step and the parameter:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">search</span> <span class="op">&lt;-</span> <span class="va"><a href="reference/GridSearchCV.html">GridSearchCV</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">model</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  pca__n_components <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>,</span>
+<span>  classify__C       <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.01</span>, <span class="fl">0.1</span>, <span class="fl">1</span>, <span class="fl">10</span><span class="op">)</span></span>
+<span><span class="op">)</span>, cv <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">search</span><span class="op">$</span><span class="fu">fit</span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">X_train</span>, <span class="va">d</span><span class="op">$</span><span class="va">y_train</span><span class="op">)</span></span>
+<span><span class="va">search</span><span class="op">$</span><span class="va">best_params_</span></span>
+<span><span class="va">search</span><span class="op">$</span><span class="fu">score</span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">X_test</span>, <span class="va">d</span><span class="op">$</span><span class="va">y_test</span><span class="op">)</span></span></code></pre></div>
 <p>The same code in Python differs mainly in punctuation: <code>$new()</code> constructs an object, and <code>$</code> replaces the dot.</p>
 </div>
 <div class="section level2">
@@ -124,7 +135,7 @@
 </tr>
 <tr>
 <td>
-<code>StandardScaler</code>, <code>PCA</code>, <code>LinearRegression</code>, metrics</td>
+<code>StandardScaler</code>, <code>PCA</code>, <code>SimpleImputer</code>, <code>OneHotEncoder</code>, <code>LinearRegression</code>, metrics</td>
 <td>Equal to within rounding, including PCA signs and collinear data</td>
 </tr>
 <tr>
@@ -132,18 +143,23 @@
 <td>Same optimum; about 1e-4 from a default Python fit, whose solver stops earlier</td>
 </tr>
 <tr>
+<td><code>GridSearchCV</code></td>
+<td>Same candidates, fold scores, ranks and winner on the tested grids</td>
+</tr>
+<tr>
 <td>Random forests</td>
 <td>Similar scores on average, but different trees</td>
 </tr>
 </tbody>
 </table>
-<p>Only the components listed above exist. There is no grid search, categorical encoding, missing-value handling or sample weighting yet. See <code><a href="articles/parity.html">vignette("parity", package = "sklearnR")</a></code> for the details.</p>
+<p>Only the components listed above exist. There is no <code>ColumnTransformer</code> yet, so a pipeline applies each step to every column; <code><a href="articles/tuning.html">vignette("tuning", package = "sklearnR")</a></code> shows how to handle mixed numeric and text data meanwhile. See <code><a href="articles/parity.html">vignette("parity", package = "sklearnR")</a></code> for the details.</p>
 </div>
 <div class="section level2">
 <h2 id="good-to-know">Good to know<a class="anchor" aria-label="anchor" href="#good-to-know"></a>
 </h2>
 <ul>
-<li>Features must be numeric and complete, with the same columns in the same order at prediction time.</li>
+<li>Models need numeric, complete features. Put <code>SimpleImputer</code> or <code>OneHotEncoder</code> first in the pipeline if yours are not.</li>
+<li>Columns must be the same, and in the same order, at prediction time.</li>
 <li>
 <code>$fit()</code> changes the object it is called on. Use <code>$clone()</code> for a fresh, unfitted copy.</li>
 <li>A whole-number <code>cv</code> does not shuffle. For sorted rows, pass <code>KFold$new(5, shuffle = TRUE, random_state = 42)</code>.</li>
@@ -196,7 +212,7 @@
 <h2 data-toc-skip>Dev status</h2>
 <ul class="list-unstyled">
 <li><a href="https://github.com/RProDigest/sklearnR/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/RProDigest/sklearnR/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
-<li><a href="https://github.com/RProDigest/sklearnR/blob/main/NEWS.md" class="external-link"><img src="https://img.shields.io/badge/R%20package-v0.2.0-276DC3?logo=r&amp;logoColor=white" alt="R package"></a></li>
+<li><a href="https://github.com/RProDigest/sklearnR/blob/main/NEWS.md" class="external-link"><img src="https://img.shields.io/badge/R%20package-v0.3.0-276DC3?logo=r&amp;logoColor=white" alt="R package"></a></li>
 <li><a href="LICENSE.html"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPL v3"></a></li>
 </ul>
 </div>

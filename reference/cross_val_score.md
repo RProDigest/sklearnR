@@ -7,7 +7,7 @@ on the matching held-out fold, as
 ## Usage
 
 ``` r
-cross_val_score(estimator, X, y, cv = 5)
+cross_val_score(estimator, X, y, cv = 5, scoring = NULL)
 ```
 
 ## Arguments
@@ -20,7 +20,9 @@ cross_val_score(estimator, X, y, cv = 5)
 
 - X:
 
-  Numeric matrix or data frame of features.
+  Matrix or data frame of features. Missing values and text columns are
+  allowed as long as the estimator, or the first steps of a pipeline,
+  handle them.
 
 - y:
 
@@ -31,10 +33,17 @@ cross_val_score(estimator, X, y, cv = 5)
   Number of folds, or a splitter such as
   `KFold$new(5, shuffle = TRUE, random_state = 42)`.
 
+- scoring:
+
+  How to score. `NULL` uses the estimator's own `$score()`: accuracy for
+  classifiers, R squared for regressors. Otherwise one of `"accuracy"`,
+  `"f1_macro"`, `"r2"`, `"neg_mean_squared_error"` and
+  `"neg_root_mean_squared_error"`, or a function of `(estimator, X, y)`
+  that returns one number, where larger is better.
+
 ## Value
 
-A numeric vector with one score per fold: accuracy for classifiers, R
-squared for regressors.
+A numeric vector with one score per fold.
 
 ## Details
 

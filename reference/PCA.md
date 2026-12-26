@@ -20,7 +20,8 @@ convention.
 
 ## Methods
 
-`$fit(X)`, `$transform(X)`, `$fit_transform(X)` and `$clone()`.
+`$fit(X)`, `$transform(X)`, `$fit_transform(X)`, `$set_params(...)` and
+`$clone()`.
 
 ## Fitted attributes
 

@@ -4,6 +4,10 @@
 
 - [`StandardScaler`](https://rprodigest.github.io/sklearnR/reference/StandardScaler.md)
   : Standardise features
+- [`SimpleImputer`](https://rprodigest.github.io/sklearnR/reference/SimpleImputer.md)
+  : Fill in missing values
+- [`OneHotEncoder`](https://rprodigest.github.io/sklearnR/reference/OneHotEncoder.md)
+  : Encode categories as 0/1 columns
 - [`PCA`](https://rprodigest.github.io/sklearnR/reference/PCA.md) :
   Principal component analysis
 
@@ -26,6 +30,8 @@
   : Split data into training and test sets
 - [`cross_val_score()`](https://rprodigest.github.io/sklearnR/reference/cross_val_score.md)
   : Score a model by cross-validation
+- [`GridSearchCV`](https://rprodigest.github.io/sklearnR/reference/GridSearchCV.md)
+  : Tune parameters by cross-validated grid search
 - [`splitters`](https://rprodigest.github.io/sklearnR/reference/splitters.md)
   [`KFold`](https://rprodigest.github.io/sklearnR/reference/splitters.md)
   [`StratifiedKFold`](https://rprodigest.github.io/sklearnR/reference/splitters.md)

@@ -4,13 +4,17 @@
 <url><loc>https://rprodigest.github.io/sklearnR/articles/getting-started.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/articles/index.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/articles/parity.html</loc></url>
+<url><loc>https://rprodigest.github.io/sklearnR/articles/tuning.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/authors.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/index.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/news/index.html</loc></url>
+<url><loc>https://rprodigest.github.io/sklearnR/reference/GridSearchCV.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/LinearRegression.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/LogisticRegression.html</loc></url>
+<url><loc>https://rprodigest.github.io/sklearnR/reference/OneHotEncoder.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/PCA.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/Pipeline.html</loc></url>
+<url><loc>https://rprodigest.github.io/sklearnR/reference/SimpleImputer.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/StandardScaler.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/classification_metrics.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/cross_val_score.html</loc></url>

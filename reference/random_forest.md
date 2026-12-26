@@ -30,8 +30,8 @@ each class.
 
 ## Methods
 
-`$fit(X, y)`, `$predict(X)`, `$score(X, y)` and `$clone()`. The
-classifier also has `$predict_proba(X)`.
+`$fit(X, y)`, `$predict(X)`, `$score(X, y)`, `$set_params(...)` and
+`$clone()`. The classifier also has `$predict_proba(X)`.
 
 ## Fitted attributes
 

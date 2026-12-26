@@ -9,19 +9,23 @@ model.
 
 `Pipeline$new(steps)`
 
-`steps` is a list of estimators, optionally named, that ends with a
-classifier or regressor. The objects you pass in are cloned, never
-modified.
+`steps` is a list of estimators that ends with a classifier or
+regressor. Steps without a name are called after their class in lower
+case, for example `standardscaler`. The objects you pass in are cloned,
+never modified.
 
 ## Methods
 
 `$fit(X, y)`, `$predict(X)`, `$score(X, y)`, `$clone()` and, when the
 last step is a classifier, `$predict_proba(X)`.
 
+`$set_params(...)` changes settings for the next fit. Join a step and
+its parameter with two underscores, as in
+`$set_params(pca__n_components = 3)`, or replace a whole step by name.
+
 ## Fitted attributes
 
-`steps_` (the fitted steps, with any names you gave) and, for
-classifiers, `classes_`.
+`steps_` (the fitted steps, by name) and, for classifiers, `classes_`.
 
 ## Examples
 

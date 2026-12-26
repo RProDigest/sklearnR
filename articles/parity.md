@@ -5,10 +5,11 @@ is tested.
 
 ## How it is tested
 
-`data-raw/sklearn_reference.py` runs scikit-learn on R’s `iris` and
-`mtcars` data and saves the results. The test suite fits the same models
-in R and compares them with the saved values, so the tests need no
-Python. The saved results come from scikit-learn 1.9.1.
+`data-raw/sklearn_reference.py` runs scikit-learn on R’s `iris`,
+`mtcars` and `airquality` data and saves the results. The test suite
+fits the same models in R and compares them with the saved values, so
+the tests need no Python. The saved results come from scikit-learn
+1.9.1.
 
 ## Identical
 
@@ -33,7 +34,24 @@ train_test_split(matrix(0:9), 0:9, test_size = 3, random_state = 42)$y_test
 - `PCA` makes the largest loading of each component positive.
 - `LinearRegression` returns the minimum-norm solution when columns are
   collinear or outnumber the rows.
+- `SimpleImputer`, including features that are never observed.
+- `OneHotEncoder`, including its category order and column names.
 - The metrics.
+
+## Grid search
+
+`GridSearchCV` tries candidates in scikit-learn’s order, on the same
+folds, and gives ties to the first candidate. The tests compare fold
+scores, means, ranks and the winner.
+
+One caveat applies to continuous scores such as mean squared error. If
+two settings give the same model in theory, rounding at about the 15th
+digit decides their order, and it can differ between any two computers.
+The scores still agree.
+
+Fold scores, `best_index_` and `cv_results_` follow scikit-learn’s
+names, except that `best_index_` counts from 1, timings are not
+recorded, and there is no `params` column.
 
 ## Same model, different solver
 
@@ -69,7 +87,8 @@ same thing when every leaf is pure.
 
 ## Not available
 
-Grid search, categorical encoders, imputation, sample and class weights,
+`ColumnTransformer`, parallel fitting, sample and class weights,
 stratified
 [`train_test_split()`](https://rprodigest.github.io/sklearnR/reference/train_test_split.md),
-sparse input, and every estimator not listed in the reference.
+sparse input, the `min_frequency` and `max_categories` options of
+`OneHotEncoder`, and every estimator not listed in the reference.

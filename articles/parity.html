@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sklearnR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,6 +33,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/getting-started.html">Getting started with sklearnR</a></li>
+    <li><a class="dropdown-item" href="../articles/tuning.html">Missing values, categories and tuning</a></li>
     <li><a class="dropdown-item" href="../articles/parity.html">Parity with scikit-learn</a></li>
   </ul>
 </li>
@@ -70,10 +71,10 @@ it is tested.</p>
 <h2 id="how-it-is-tested">How it is tested<a class="anchor" aria-label="anchor" href="#how-it-is-tested"></a>
 </h2>
 <p><code>data-raw/sklearn_reference.py</code> runs scikit-learn on R’s
-<code>iris</code> and <code>mtcars</code> data and saves the results.
-The test suite fits the same models in R and compares them with the
-saved values, so the tests need no Python. The saved results come from
-scikit-learn 1.9.1.</p>
+<code>iris</code>, <code>mtcars</code> and <code>airquality</code> data
+and saves the results. The test suite fits the same models in R and
+compares them with the saved values, so the tests need no Python. The
+saved results come from scikit-learn 1.9.1.</p>
 </div>
 <div class="section level2">
 <h2 id="identical">Identical<a class="anchor" aria-label="anchor" href="#identical"></a>
@@ -102,8 +103,29 @@ positive.</li>
 <li>
 <code>LinearRegression</code> returns the minimum-norm solution when
 columns are collinear or outnumber the rows.</li>
+<li>
+<code>SimpleImputer</code>, including features that are never
+observed.</li>
+<li>
+<code>OneHotEncoder</code>, including its category order and column
+names.</li>
 <li>The metrics.</li>
 </ul>
+</div>
+<div class="section level2">
+<h2 id="grid-search">Grid search<a class="anchor" aria-label="anchor" href="#grid-search"></a>
+</h2>
+<p><code>GridSearchCV</code> tries candidates in scikit-learn’s order,
+on the same folds, and gives ties to the first candidate. The tests
+compare fold scores, means, ranks and the winner.</p>
+<p>One caveat applies to continuous scores such as mean squared error.
+If two settings give the same model in theory, rounding at about the
+15th digit decides their order, and it can differ between any two
+computers. The scores still agree.</p>
+<p>Fold scores, <code>best_index_</code> and <code>cv_results_</code>
+follow scikit-learn’s names, except that <code>best_index_</code> counts
+from 1, timings are not recorded, and there is no <code>params</code>
+column.</p>
 </div>
 <div class="section level2">
 <h2 id="same-model-different-solver">Same model, different solver<a class="anchor" aria-label="anchor" href="#same-model-different-solver"></a>
@@ -147,9 +169,11 @@ Predictions are returned as character labels.</li>
 <div class="section level2">
 <h2 id="not-available">Not available<a class="anchor" aria-label="anchor" href="#not-available"></a>
 </h2>
-<p>Grid search, categorical encoders, imputation, sample and class
-weights, stratified <code><a href="../reference/train_test_split.html">train_test_split()</a></code>, sparse input, and
-every estimator not listed in the reference.</p>
+<p><code>ColumnTransformer</code>, parallel fitting, sample and class
+weights, stratified <code><a href="../reference/train_test_split.html">train_test_split()</a></code>, sparse input, the
+<code>min_frequency</code> and <code>max_categories</code> options of
+<code>OneHotEncoder</code>, and every estimator not listed in the
+reference.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

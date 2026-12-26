@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sklearnR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -19,6 +19,7 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/getting-started.html">Getting started with sklearnR</a></li>
+    <li><a class="dropdown-item" href="../articles/tuning.html">Missing values, categories and tuning</a></li>
     <li><a class="dropdown-item" href="../articles/parity.html">Parity with scikit-learn</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -36,6 +37,31 @@
       <small>Source: <a href="https://github.com/RProDigest/sklearnR/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.3.0" id="sklearnr-030">sklearnR 0.3.0<a class="anchor" aria-label="anchor" href="#sklearnr-030"></a></h2>
+<div class="section level3">
+<h3 id="new-features-0-3-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-3-0"></a></h3>
+<ul><li>
+<code>SimpleImputer</code> fills in missing values by mean, median, most frequent value or a constant, with optional missing-value indicators.</li>
+<li>
+<code>OneHotEncoder</code> turns categories into 0/1 columns, with <code>drop</code> and <code>handle_unknown</code>.</li>
+<li>
+<code>GridSearchCV</code> tunes any estimator or pipeline over a parameter grid. It orders candidates and resolves ties as scikit-learn does.</li>
+<li>
+<code><a href="../reference/cross_val_score.html">cross_val_score()</a></code> gains <code>scoring</code>, which takes a metric name or a function.</li>
+<li>Estimators and pipelines gain <code>$set_params()</code>. Pipelines use scikit-learn’s <code>step__parameter</code> names.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="changed-behaviour-0-3-0">Changed behaviour<a class="anchor" aria-label="anchor" href="#changed-behaviour-0-3-0"></a></h3>
+<ul><li>
+<code><a href="../reference/train_test_split.html">train_test_split()</a></code> returns data frames for data frame input. It used to convert them to matrices.</li>
+<li>
+<code><a href="../reference/train_test_split.html">train_test_split()</a></code>, <code><a href="../reference/cross_val_score.html">cross_val_score()</a></code> and the splitters accept missing values and text columns. Estimators that need complete numeric data still reject them.</li>
+<li>Unnamed pipeline steps are named after their class, for example <code>standardscaler</code>, as in scikit-learn’s <code>make_pipeline()</code>.</li>
+<li>
+<code>Pipeline</code> keeps copies of the steps it is given, so changing the originals afterwards has no effect.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="sklearnr-020">sklearnR 0.2.0<a class="anchor" aria-label="anchor" href="#sklearnr-020"></a></h2>
 <p>This release brings defaults and results in line with scikit-learn, so some results differ from 0.1.0.</p>

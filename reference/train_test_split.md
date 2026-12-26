@@ -14,7 +14,9 @@ train_test_split(X, y, test_size = 0.25, random_state = NULL)
 
 - X:
 
-  Numeric matrix or data frame of features.
+  Matrix or data frame of features. Missing values and text columns are
+  allowed as long as the estimator, or the first steps of a pipeline,
+  handle them.
 
 - y:
 
@@ -33,7 +35,8 @@ train_test_split(X, y, test_size = 0.25, random_state = NULL)
 
 ## Value
 
-A list with `X_train`, `X_test`, `y_train` and `y_test`.
+A list with `X_train`, `X_test`, `y_train` and `y_test`. Data frames
+stay data frames.
 
 ## Examples
 

@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sklearnR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,6 +33,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/getting-started.html">Getting started with sklearnR</a></li>
+    <li><a class="dropdown-item" href="../articles/tuning.html">Missing values, categories and tuning</a></li>
     <li><a class="dropdown-item" href="../articles/parity.html">Parity with scikit-learn</a></li>
   </ul>
 </li>
@@ -124,10 +125,10 @@ the PCA never see held-out rows.</p>
 <span><span class="co">#&gt; versicolor 0.8750000 0.7777778 0.8235294       9</span></span>
 <span><span class="co">#&gt; virginica  0.8333333 0.9090909 0.8695652      11</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">model</span><span class="op">$</span><span class="fu">predict_proba</span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">X_test</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt;            setosa   versicolor    virginica</span></span>
-<span><span class="co">#&gt; [1,] 1.283136e-02 0.7781524231 2.090162e-01</span></span>
-<span><span class="co">#&gt; [2,] 9.714993e-01 0.0284991859 1.496676e-06</span></span>
-<span><span class="co">#&gt; [3,] 1.796919e-08 0.0008390014 9.991610e-01</span></span></code></pre></div>
+<span><span class="co">#&gt;           setosa   versicolor    virginica</span></span>
+<span><span class="co">#&gt; 74  1.283136e-02 0.7781524231 2.090162e-01</span></span>
+<span><span class="co">#&gt; 19  9.714993e-01 0.0284991859 1.496676e-06</span></span>
+<span><span class="co">#&gt; 119 1.796919e-08 0.0008390014 9.991610e-01</span></span></code></pre></div>
 <p>Fitted steps are in <code>steps_</code>, and fitted attributes end in
 an underscore:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">

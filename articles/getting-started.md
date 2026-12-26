@@ -72,10 +72,10 @@ classification_report(d$y_test, pred)
 #> versicolor 0.8750000 0.7777778 0.8235294       9
 #> virginica  0.8333333 0.9090909 0.8695652      11
 head(model$predict_proba(d$X_test), 3)
-#>            setosa   versicolor    virginica
-#> [1,] 1.283136e-02 0.7781524231 2.090162e-01
-#> [2,] 9.714993e-01 0.0284991859 1.496676e-06
-#> [3,] 1.796919e-08 0.0008390014 9.991610e-01
+#>           setosa   versicolor    virginica
+#> 74  1.283136e-02 0.7781524231 2.090162e-01
+#> 19  9.714993e-01 0.0284991859 1.496676e-06
+#> 119 1.796919e-08 0.0008390014 9.991610e-01
 ```
 
 Fitted steps are in `steps_`, and fitted attributes end in an

@@ -10,7 +10,8 @@ there are more columns than rows, the minimum-norm solution is returned.
 
 ## Methods
 
-`$fit(X, y)`, `$predict(X)`, `$score(X, y)` (R squared) and `$clone()`.
+`$fit(X, y)`, `$predict(X)`, `$score(X, y)` (R squared),
+`$set_params(...)` and `$clone()`.
 
 ## Fitted attributes
 
