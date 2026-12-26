@@ -1,0 +1,11 @@
+Package: sklearnR
+Version: 0.1.0
+Title: Estimator Pipelines for Numeric Data
+Authors@R: person("Mubanga", "Nsofu", email = "RProDigest@protonmail.com",
+    role = c("aut", "cre", "cph"))
+Description: Train classifiers and regressors using separate features and
+    responses. Compose transformations and evaluate pipelines on held-out folds.
+License: GPL-3
+Imports: stats, randomForest
+URL: https://github.com/RProDigest/sklearnR
+BugReports: https://github.com/RProDigest/sklearnR/issues
