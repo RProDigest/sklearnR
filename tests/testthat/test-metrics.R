@@ -1,0 +1,20 @@
+test_that("metrics match scikit-learn", {
+  truth <- c(9, 10, 10, 9, 11, 2, 2, 10)
+  guess <- c(9, 10, 9, 9, 10, 2, 11, 10)
+  cm <- confusion_matrix(truth, guess)
+  expect_identical(rownames(cm), c("2", "9", "10", "11"))
+  expect_equal(matrix(cm, 4), ref("confusion"))
+  expect_ref(as.matrix(classification_report(truth, guess)), "report")
+  expect_ref(accuracy_score(truth, guess), "accuracy")
+  expect_ref(mean_squared_error(truth, guess), "mse")
+  expect_ref(r2_score(truth, guess), "r2")
+})
+
+test_that("edge cases follow the documentation", {
+  expect_identical(r2_score(1, 1), NA_real_)
+  expect_identical(r2_score(c(2, 2), c(2, 2)), 1)
+  expect_identical(r2_score(c(2, 2), c(2, 3)), 0)
+  expect_error(accuracy_score(1:2, 1:3), "equally long")
+  expect_error(accuracy_score(c(1, NA), 1:2), "complete")
+  expect_identical(accuracy_score(species, as.character(species)), 1)
+})

@@ -1,11 +1,24 @@
 Package: sklearnR
-Version: 0.1.0
-Title: Estimator Pipelines for Numeric Data
-Authors@R: person("Mubanga", "Nsofu", email = "RProDigest@protonmail.com",
-    role = c("aut", "cre", "cph"))
-Description: Train classifiers and regressors using separate features and
-    responses. Compose transformations and evaluate pipelines on held-out folds.
+Title: Estimators and Pipelines in the Style of 'scikit-learn'
+Version: 0.2.0
+Authors@R: person("Mubanga", "Nsofu", role = c("aut", "cre", "cph"), email = "RProDigest@protonmail.com")
+Description: Brings the estimator workflow of the 'Python' library
+    'scikit-learn' <https://scikit-learn.org> to native R, with no 'Python'
+    installation. Provides standardisation, principal component analysis,
+    linear and penalised logistic regression, random forests, pipelines,
+    cross-validation and metrics behind one fit, transform and predict
+    interface. Seeded data splits select the same rows as 'scikit-learn', and
+    deterministic estimators are tested against its saved results.
 License: GPL-3
-Imports: stats, randomForest
-URL: https://github.com/RProDigest/sklearnR
+Language: en-GB
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Depends: R (>= 4.1)
+Imports: randomForest, stats
+Suggests: knitr, rmarkdown, testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+URL: https://github.com/RProDigest/sklearnR,
+    https://rprodigest.github.io/sklearnR/
 BugReports: https://github.com/RProDigest/sklearnR/issues
+RoxygenNote: 7.3.1

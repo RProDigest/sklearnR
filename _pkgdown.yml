@@ -1,0 +1,29 @@
+url: https://rprodigest.github.io/sklearnR/
+template:
+  bootstrap: 5
+reference:
+- title: Transformers
+  contents:
+  - StandardScaler
+  - PCA
+- title: Models
+  contents:
+  - LinearRegression
+  - LogisticRegression
+  - random_forest
+- title: Pipelines and model selection
+  contents:
+  - Pipeline
+  - train_test_split
+  - cross_val_score
+  - splitters
+- title: Metrics
+  contents:
+  - classification_metrics
+  - regression_metrics
+articles:
+- title: Get started
+  navbar: ~
+  contents:
+  - getting-started
+  - parity

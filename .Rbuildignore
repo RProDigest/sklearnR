@@ -1,5 +1,7 @@
-^data-raw$
-^\.git$
-^\.gitignore$
+^_pkgdown\.yml$
+^\.github$
 ^.*\.Rproj$
 ^\.Rproj\.user$
+^docs$
+^LICENSE\.md$
+^data-raw$

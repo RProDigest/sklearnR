@@ -1,0 +1,87 @@
+---
+title: "Getting started with sklearnR"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with sklearnR}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+sklearnR follows scikit-learn's conventions. You construct an estimator with
+`$new()`, fit it with `$fit()`, and then transform, predict or score.
+
+```{r}
+library(sklearnR)
+```
+
+## Hold out a test set
+
+```{r}
+X <- iris[, 1:4]
+y <- iris$Species
+d <- train_test_split(X, y, test_size = 0.2, random_state = 42)
+table(d$y_test)
+```
+
+`random_state` makes the split reproducible without touching your own random
+stream.
+
+## Build a pipeline
+
+A pipeline chains transformers with a final model. Naming the steps makes them
+easy to inspect later.
+
+```{r}
+model <- Pipeline$new(list(
+  scale    = StandardScaler$new(),
+  pca      = PCA$new(n_components = 0.95),
+  classify = LogisticRegression$new(C = 1)
+))
+model
+```
+
+## Cross-validate, then fit
+
+Each fold fits its own copy of the whole pipeline, so the scaler and the PCA
+never see held-out rows.
+
+```{r}
+scores <- cross_val_score(model, d$X_train, d$y_train, cv = 5)
+round(scores, 3)
+```
+
+```{r}
+model$fit(d$X_train, d$y_train)
+pred <- model$predict(d$X_test)
+confusion_matrix(d$y_test, pred)
+classification_report(d$y_test, pred)
+head(model$predict_proba(d$X_test), 3)
+```
+
+Fitted steps are in `steps_`, and fitted attributes end in an underscore:
+
+```{r}
+model$steps_$pca$explained_variance_ratio_
+model$steps_$classify$coef_
+```
+
+## Regression
+
+```{r}
+X <- mtcars[c("wt", "hp")]
+y <- mtcars$mpg
+cv <- KFold$new(4, shuffle = TRUE, random_state = 7)
+
+cross_val_score(LinearRegression$new(), X, y, cv = cv)
+cross_val_score(RandomForestRegressor$new(random_state = 42), X, y, cv = cv)
+
+LinearRegression$new()$fit(X, y)$coef_
+```
+
+A whole-number `cv` cuts the rows into consecutive blocks without shuffling. That
+is scikit-learn's default, and it is misleading when rows are sorted, which is
+why this example passes a shuffled splitter.

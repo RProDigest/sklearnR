@@ -1,71 +1,89 @@
-# sklearnR 0.1.0 <img src="man/figures/logo.png" align="right" height="139" alt="sklearnR hex logo" />
+# sklearnR <img src="man/figures/logo.png" align="right" height="139" alt="sklearnR hex logo" />
 
-Native R prototype for the estimator workflow. No Python required.
+<!-- badges: start -->
+[![R-CMD-check](https://github.com/RProDigest/sklearnR/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/RProDigest/sklearnR/actions/workflows/R-CMD-check.yaml)
+[![R package](https://img.shields.io/badge/R%20package-v0.2.0-276DC3?logo=r&logoColor=white)](https://github.com/RProDigest/sklearnR/blob/main/NEWS.md)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE.md)
+<!-- badges: end -->
 
-## Install from the downloaded source archive
+sklearnR brings the estimator workflow of Python's
+[scikit-learn](https://scikit-learn.org) to native R. No Python installation is
+needed, and results are tested against scikit-learn itself.
+
+It provides:
+
+- **Transformers**: `StandardScaler`, `PCA`.
+- **Models**: `LinearRegression`, `LogisticRegression` (binary and multinomial),
+  `RandomForestClassifier`, `RandomForestRegressor`.
+- **Pipelines and model selection**: `Pipeline`, `train_test_split()`,
+  `cross_val_score()`, `KFold`, `StratifiedKFold`.
+- **Metrics**: `accuracy_score()`, `confusion_matrix()`,
+  `classification_report()`, `mean_squared_error()`, `r2_score()`.
+
+## Installation
 
 ```r
-install.packages("randomForest")
-install.packages(file.choose(), repos = NULL, type = "source")
+# install.packages("remotes")
+remotes::install_github("RProDigest/sklearnR")
 ```
 
-Select sklearnR_0.1.0.tar.gz. The developer ZIP contains the editable project.
-To build from that project run R CMD build sklearnR from the parent directory,
-then R CMD check --no-manual sklearnR_0.1.0.tar.gz.
-
-## Classify flowers
+## Quick start
 
 ```r
 library(sklearnR)
-X <- iris[, 1:4]
-y <- iris$Species
-d <- train_test_split(X, y, test_size = 0.2, random_state = 42)
+
+d <- train_test_split(iris[, 1:4], iris$Species,
+                      test_size = 0.2, random_state = 42)
+
 model <- Pipeline$new(list(
-  StandardScaler$new(),
-  PCA$new(n_components = 3),
-  RandomForestClassifier$new(n_estimators = 100, random_state = 42)
+  scale    = StandardScaler$new(),
+  pca      = PCA$new(n_components = 0.95),
+  classify = LogisticRegression$new(C = 1)
 ))
-scores <- cross_val_score(model, d$X_train, d$y_train, cv = 5, random_state = 42)
-mean(scores)
+
+cross_val_score(model, d$X_train, d$y_train, cv = 5)
+
 model$fit(d$X_train, d$y_train)
-pred <- model$predict(d$X_test)
-head(model$predict_proba(d$X_test))
-classification_report(d$y_test, pred)
-confusion_matrix(d$y_test, pred)
-accuracy_score(d$y_test, pred)
+model$score(d$X_test, d$y_test)
+confusion_matrix(d$y_test, model$predict(d$X_test))
 ```
 
-## Predict fuel consumption
+The same code in Python differs mainly in punctuation: `$new()` constructs an
+object, and `$` replaces the dot.
 
-```r
-X <- mtcars[c("wt","hp")]
-y <- mtcars$mpg
-model <- LinearRegression$new()
-model$fit(X, y)
-model$predict(X[1:3, ])
-cross_val_score(model, X, y, cv = 4, random_state = 7)
-```
+## How close is it to scikit-learn?
 
-## Design and limitations
+The test suite compares sklearnR with saved scikit-learn 1.9.1 results.
 
-CRAN archived superml on 28 November 2025. Its public final checks show
-missing R6 package anchors in KNNTrainer and LabelEncoder documentation.
-The archive notice does not specify an exclusive cause.
-RFTrainer takes a data frame with a target column name. This independent
-implementation accepts separate X and y, with cloned pipeline steps per fold.
+| Component | Agreement |
+|---|---|
+| `train_test_split()`, `KFold`, `StratifiedKFold` | Identical rows for the same `random_state` |
+| `StandardScaler`, `PCA`, `LinearRegression`, metrics | Equal to within rounding, including PCA signs and collinear data |
+| `LogisticRegression` | Same optimum; about 1e-4 from a default Python fit, whose solver stops earlier |
+| Random forests | Similar scores on average, but different trees |
 
-- https://cran.r-project.org/package=superml
-- https://cran-archive.r-project.org/web/checks/2025/2025-11-28_check_results_superml.html
-- https://saraswatmks.github.io/superml/
+Only the components listed above exist. There is no grid search, categorical
+encoding, missing-value handling or sample weighting yet. See
+`vignette("parity", package = "sklearnR")` for the details.
 
-Use complete finite numeric predictors in identical column order.
-Objects are mutable. Use model$clone() for a fresh unfitted model.
-Class predictions use the first maximum vote. Probability columns follow
-model$classes_. Factor targets return character labels. Logistic regression
-is binary and unpenalized. Regression score is R squared, undefined on a single row.
-Splits are shuffled and unstratified. Classifier CV is stratified and needs
-at least cv examples per class. Set seeds separately for folds and forests.
-For temporal or repeated-site telecom measurements use a separate chronological
-or site-level holdout to avoid leakage across rows.
-No grid search, categorical encoders, missing-value handling or numerical
-parity with Python is promised. See help("sklearnR") and tests/smoke.R.
+## Good to know
+
+- Features must be numeric and complete, with the same columns in the same order
+  at prediction time.
+- `$fit()` changes the object it is called on. Use `$clone()` for a fresh,
+  unfitted copy.
+- A whole-number `cv` does not shuffle. For sorted rows, pass
+  `KFold$new(5, shuffle = TRUE, random_state = 42)`.
+- For time-ordered or repeated-site data, such as telecoms measurements, hold out
+  later periods or whole sites so that related rows do not leak into training.
+
+## Reporting problems
+
+Please open an [issue](https://github.com/RProDigest/sklearnR/issues) with a
+small reproducible example and, for a parity problem, the Python code and its
+output.
+
+## Licence
+
+GPL-3. sklearnR is an independent project and is not affiliated with or endorsed
+by the scikit-learn developers.
