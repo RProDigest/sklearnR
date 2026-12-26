@@ -1,5 +1,22 @@
 # Input validation -----------------------------------------------------------
 
+# A matrix or plain data frame whose rows can be subset, contents unchecked
+as_rows <- function(X) {
+  if (is.data.frame(X)) as.data.frame(X) else as.matrix(X)
+}
+
+check_names <- function(X) {
+  if (!length(X)) stop("X is empty", call. = FALSE)
+  if (anyDuplicated(colnames(X))) {
+    stop("Feature names must be unique", call. = FALSE)
+  }
+  X
+}
+
+# Input for estimators that handle missing values or text themselves
+raw_features <- function(X) check_names(as_rows(X))
+
+# Input for numeric estimators
 features <- function(X) {
   X <- as.matrix(X)
   if (!is.numeric(X) || !length(X) || any(!is.finite(X)) ||

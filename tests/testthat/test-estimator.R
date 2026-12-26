@@ -50,3 +50,41 @@ test_that("printing shows the settings", {
   p <- Pipeline$new(list(scale = StandardScaler$new(), LinearRegression$new()))
   expect_output(print(p), "scale: StandardScaler()", fixed = TRUE)
 })
+
+test_that("set_params changes settings and rejects unknown names", {
+  m <- LogisticRegression$new()$set_params(C = 5, max_iter = 20)
+  expect_identical(m$clone()$params$C, 5)
+  expect_error(m$set_params(c = 1), "no parameter 'c'")
+  expect_error(m$set_params(1), "named")
+  pca <- PCA$new(2)$set_params(n_components = NULL)
+  expect_identical(pca$fit(flowers)$n_components_, 4L)
+
+  p <- Pipeline$new(list(StandardScaler$new(), PCA$new(), LogisticRegression$new()))
+  expect_named(p$steps, c("standardscaler", "pca", "logisticregression"))
+  p$set_params(pca__n_components = 2, logisticregression__C = 3)
+  expect_identical(p$steps$pca$params$n_components, 2)
+  expect_error(p$set_params(pca__n_components = 3, pca__k = 1), "'k'")
+  expect_identical(p$steps$pca$params$n_components, 2)
+  expect_error(p$set_params(svd__k = 1), "no parameter")
+  p$set_params(logisticregression = LinearRegression$new())
+  expect_false(p$classifier)
+  expect_null(p$predict_proba)
+})
+
+test_that("step names are generated and checked", {
+  p <- Pipeline$new(list(StandardScaler$new(), StandardScaler$new(),
+                         LinearRegression$new()))
+  expect_named(p$steps,
+               c("standardscaler-1", "standardscaler-2", "linearregression"))
+  expect_error(Pipeline$new(list(a__b = LinearRegression$new())), "underscores")
+  expect_error(Pipeline$new(list(a = StandardScaler$new(),
+                                 a = LinearRegression$new())), "unique")
+})
+
+test_that("data frames with gaps and text survive splitting", {
+  X <- data.frame(a = c("x", NA, "y", "x"), b = c(1, 2, NA, 4))
+  d <- train_test_split(X, 1:4, 1, random_state = 0)
+  expect_s3_class(d$X_train, "data.frame")
+  expect_identical(d$X_test, X[d$y_test, ])
+  expect_error(LinearRegression$new()$fit(X, 1:4), "complete numeric")
+})

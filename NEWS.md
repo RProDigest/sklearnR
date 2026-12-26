@@ -1,3 +1,29 @@
+# sklearnR 0.3.0
+
+## New features
+
+* `SimpleImputer` fills in missing values by mean, median, most frequent value or
+  a constant, with optional missing-value indicators.
+* `OneHotEncoder` turns categories into 0/1 columns, with `drop` and
+  `handle_unknown`.
+* `GridSearchCV` tunes any estimator or pipeline over a parameter grid. It
+  orders candidates and resolves ties as scikit-learn does.
+* `cross_val_score()` gains `scoring`, which takes a metric name or a function.
+* Estimators and pipelines gain `$set_params()`. Pipelines use scikit-learn's
+  `step__parameter` names.
+
+## Changed behaviour
+
+* `train_test_split()` returns data frames for data frame input. It used to
+  convert them to matrices.
+* `train_test_split()`, `cross_val_score()` and the splitters accept missing
+  values and text columns. Estimators that need complete numeric data still
+  reject them.
+* Unnamed pipeline steps are named after their class, for example
+  `standardscaler`, as in scikit-learn's `make_pipeline()`.
+* `Pipeline` keeps copies of the steps it is given, so changing the originals
+  afterwards has no effect.
+
 # sklearnR 0.2.0
 
 This release brings defaults and results in line with scikit-learn, so some

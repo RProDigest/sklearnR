@@ -13,19 +13,24 @@ nothing learned from held-out rows leaks into the model.
 
 \code{Pipeline$new(steps)}
 
-\code{steps} is a list of estimators, optionally named, that ends with a
-classifier or regressor. The objects you pass in are cloned, never modified.
+\code{steps} is a list of estimators that ends with a classifier or regressor.
+Steps without a name are called after their class in lower case, for example
+\code{standardscaler}. The objects you pass in are cloned, never modified.
 }
 
 \section{Methods}{
 
 \verb{$fit(X, y)}, \verb{$predict(X)}, \verb{$score(X, y)}, \verb{$clone()} and, when the last
 step is a classifier, \verb{$predict_proba(X)}.
+
+\verb{$set_params(...)} changes settings for the next fit. Join a step and its
+parameter with two underscores, as in \verb{$set_params(pca__n_components = 3)},
+or replace a whole step by name.
 }
 
 \section{Fitted attributes}{
 
-\code{steps_} (the fitted steps, with any names you gave) and, for classifiers,
+\code{steps_} (the fitted steps, by name) and, for classifiers,
 \code{classes_}.
 }
 

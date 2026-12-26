@@ -4,21 +4,28 @@
 \alias{cross_val_score}
 \title{Score a model by cross-validation}
 \usage{
-cross_val_score(estimator, X, y, cv = 5)
+cross_val_score(estimator, X, y, cv = 5, scoring = NULL)
 }
 \arguments{
 \item{estimator}{A classifier, regressor or \link{Pipeline}. It is not modified.}
 
-\item{X}{Numeric matrix or data frame of features.}
+\item{X}{Matrix or data frame of features. Missing values and text columns are
+allowed as long as the estimator, or the first steps of a pipeline, handle
+them.}
 
 \item{y}{Target vector with one value per row.}
 
 \item{cv}{Number of folds, or a splitter such as
 \code{KFold$new(5, shuffle = TRUE, random_state = 42)}.}
+
+\item{scoring}{How to score. \code{NULL} uses the estimator's own \verb{$score()}:
+accuracy for classifiers, R squared for regressors. Otherwise one of
+\code{"accuracy"}, \code{"f1_macro"}, \code{"r2"}, \code{"neg_mean_squared_error"} and
+\code{"neg_root_mean_squared_error"}, or a function of \verb{(estimator, X, y)} that
+returns one number, where larger is better.}
 }
 \value{
-A numeric vector with one score per fold: accuracy for classifiers, R
-squared for regressors.
+A numeric vector with one score per fold.
 }
 \description{
 Fits a fresh clone of the estimator on each training fold and scores it on

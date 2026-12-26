@@ -1,0 +1,216 @@
+#' Tune parameters by cross-validated grid search
+#'
+#' Scores every combination in a parameter grid on the same folds, then refits
+#' the best one on all the data, following
+#' `sklearn.model_selection.GridSearchCV`.
+#'
+#' @section Construction:
+#' `GridSearchCV$new(estimator, param_grid, scoring = NULL, refit = TRUE, cv = 5,
+#' error_score = NA, return_train_score = FALSE)`
+#'
+#' * `estimator`: a classifier, regressor or [Pipeline]. It is not modified.
+#' * `param_grid`: a named list of candidate values, for example
+#'   `list(C = c(0.1, 1, 10))`. For a pipeline, join the step and the parameter
+#'   with two underscores: `list(pca__n_components = 1:3)`. Use a list for
+#'   candidates that are not single values, such as `list(NULL, 0.95)`. A step
+#'   name on its own swaps whole steps. An unnamed list of grids searches each in
+#'   turn.
+#' * `scoring`: as in [cross_val_score()].
+#' * `refit`: whether to refit the best candidate. Prediction needs it.
+#' * `cv`: number of folds, or a splitter such as [KFold].
+#' * `error_score`: score given, with a warning, to a fold where fitting fails.
+#'   Use `"raise"` to stop instead.
+#' * `return_train_score`: whether to record scores on the training folds too.
+#'
+#' @section Methods:
+#' `$fit(X, y)`, then `$predict(X)`, `$predict_proba(X)` and `$score(X, y)` with
+#' the refitted model, and `$clone()`. A grid search can itself be passed to
+#' [cross_val_score()] for nested cross-validation.
+#'
+#' @section Fitted attributes:
+#' * `best_params_`, `best_score_`, `best_estimator_`;
+#' * `best_index_`: row of the winner in `cv_results_`, counted from 1. The first
+#'   candidate wins ties;
+#' * `cv_results_`: a data frame with one row per candidate and scikit-learn's
+#'   column names. Folds are numbered from `split0`, and `std_test_score` is the
+#'   population standard deviation. Timings are not recorded;
+#' * `n_splits_` and, for classifiers, `classes_`.
+#'
+#' @format NULL
+#' @usage NULL
+#' @export
+#' @examples
+#' model <- Pipeline$new(list(
+#'   scale = StandardScaler$new(),
+#'   classify = LogisticRegression$new()
+#' ))
+#' search <- GridSearchCV$new(model, list(classify__C = c(0.01, 1, 100)))
+#' search$fit(iris[, 1:4], iris$Species)
+#' search$best_params_
+#' search$cv_results_[c("param_classify__C", "mean_test_score",
+#'                      "rank_test_score")]
+GridSearchCV <- list(new = function(estimator, param_grid, scoring = NULL,
+                                    refit = TRUE, cv = 5, error_score = NA,
+                                    return_train_score = FALSE) {
+  if (!is.environment(estimator) || !is.function(estimator$predict) ||
+      !is.function(estimator$set_params)) {
+    stop("estimator must be a classifier, regressor or pipeline", call. = FALSE)
+  }
+  stopifnot(is_flag(refit), is_flag(return_train_score))
+  raise <- identical(error_score, "raise")
+  if (!raise && !(length(error_score) == 1 &&
+                  (is.na(error_score) || is.numeric(error_score)))) {
+    stop("error_score must be a number, NA or \"raise\"", call. = FALSE)
+  }
+  estimator <- estimator$clone()
+  candidates <- expand_grid(param_grid)
+  score <- make_scorer(scoring)
+  obj <- structure(new.env(parent = emptyenv()), class = "sklearnR_search")
+  obj$name <- "GridSearchCV"
+  obj$estimator <- estimator
+  obj$param_grid <- param_grid
+  obj$classifier <- estimator$classifier
+  obj$clone <- function() {
+    GridSearchCV$new(estimator, param_grid, scoring, refit, cv, error_score,
+                     return_train_score)
+  }
+  configure <- function(params) do.call(estimator$clone()$set_params, params)
+
+  obj$fit <- function(X, y) {
+    X <- as_rows(X)
+    check_target(X, y)
+    models <- lapply(candidates, configure)   # reject bad names straight away
+    folds <- make_folds(cv, estimator$classifier, X, y)
+    test <- matrix(NA_real_, length(models), length(folds))
+    train <- test
+    failures <- character()
+    for (i in seq_along(models)) for (k in seq_along(folds)) {
+      run <- function() {
+        model <- models[[i]]$clone()
+        test[i, k] <<- fit_and_score(model, X, y, folds[[k]], score)
+        if (return_train_score) {
+          rows <- folds[[k]]$train
+          train[i, k] <<- score(model, X[rows, , drop = FALSE], y[rows])
+        }
+      }
+      if (raise) {
+        run()
+      } else {
+        tryCatch(run(), error = function(e) {
+          failures <<- c(failures, conditionMessage(e))
+          test[i, k] <<- train[i, k] <<- as.numeric(error_score)
+        })
+      }
+    }
+    if (length(failures) == length(test)) {
+      stop("Every fit failed. The first error was: ", failures[1],
+           call. = FALSE)
+    }
+    if (length(failures)) {
+      warning(length(failures), " of ", length(test), " fits failed and were ",
+              "scored ", error_score, ". The first error was: ", failures[1],
+              call. = FALSE)
+    }
+    results <- search_results(candidates, test, if (return_train_score) train)
+    best <- which.min(results$rank_test_score)
+    fitted <- if (refit) models[[best]]$clone()$fit(X, y)
+    obj$cv_results_ <- results
+    obj$best_index_ <- best
+    obj$best_params_ <- candidates[[best]]
+    obj$best_score_ <- results$mean_test_score[best]
+    obj$n_splits_ <- length(folds)
+    obj$best_estimator_ <- fitted
+    obj$classes_ <- fitted$classes_
+    invisible(obj)
+  }
+  best <- function() {
+    if (is.null(obj$cv_results_)) stop("Call fit first", call. = FALSE)
+    if (!refit) stop("Prediction needs refit = TRUE", call. = FALSE)
+    obj$best_estimator_
+  }
+  obj$predict <- function(X) best()$predict(X)
+  if (obj$classifier) obj$predict_proba <- function(X) best()$predict_proba(X)
+  obj$score <- function(X, y) score(best(), as_rows(X), y)
+  obj
+})
+
+# Every combination, in scikit-learn's order: parameters sorted by name, with the
+# last one varying fastest. The order decides ties.
+expand_grid <- function(param_grid) {
+  fail <- function() {
+    stop("param_grid must be a named list of candidate values, or a list of ",
+         "such lists", call. = FALSE)
+  }
+  if (!is.list(param_grid) || !length(param_grid)) fail()
+  if (is.null(names(param_grid))) {
+    return(do.call(c, lapply(param_grid, function(grid) {
+      if (is.null(names(grid))) fail()
+      expand_grid(grid)
+    })))
+  }
+  keys <- sort(names(named_params(param_grid)), method = "radix")
+  values <- lapply(param_grid[keys], function(v) {
+    if (!length(v) || !(is.atomic(v) || is.list(v))) fail()
+    as.list(v)
+  })
+  picks <- rev(expand.grid(rev(lapply(values, seq_along))))
+  lapply(seq_len(nrow(picks)), function(i) {
+    stats::setNames(lapply(seq_along(keys), function(k) {
+      values[[k]][[picks[i, k]]]
+    }), keys)
+  })
+}
+
+search_results <- function(candidates, test, train) {
+  keys <- unique(unlist(lapply(candidates, names)))
+  params <- lapply(keys, function(key) {
+    has <- vapply(candidates, function(p) key %in% names(p), NA)
+    values <- lapply(candidates[has], `[[`, key)
+    simple <- all(vapply(values, function(v) is.atomic(v) && length(v) == 1, NA))
+    values <- if (simple) unlist(values) else vapply(values, param_label, "")
+    values[match(seq_along(candidates), which(has))]
+  })
+  names(params) <- paste0("param_", keys)
+  summarise <- function(scores, set) {
+    colnames(scores) <- paste0("split", seq_len(ncol(scores)) - 1, "_", set,
+                               "_score")
+    mean <- apply(scores, 1, numpy_mean)
+    sd <- sqrt(apply((scores - mean)^2, 1, numpy_mean))
+    out <- data.frame(scores, mean, sd)
+    names(out)[ncol(scores) + 1:2] <- paste0(c("mean_", "std_"), set, "_score")
+    out
+  }
+  out <- summarise(test, "test")
+  mean <- out$mean_test_score
+  mean[is.na(mean)] <- if (all(is.na(mean))) 0 else min(mean, na.rm = TRUE) - 1
+  out$rank_test_score <- as.integer(rank(-mean, ties.method = "min"))
+  if (!is.null(train)) out <- cbind(out, summarise(train, "train"))
+  cbind(data.frame(params, stringsAsFactors = FALSE, check.names = FALSE), out)
+}
+
+# mean() sums in extended precision; NumPy sums doubles, eight interleaved
+# partial sums at a time. Candidates whose fold scores are the same numbers in a
+# different order can tie in one and not in the other, which would change the
+# winner.
+numpy_mean <- function(x) {
+  add <- function(v) Reduce(`+`, v)
+  n <- length(x)
+  whole <- n - n %% 8
+  if (whole == 0) return(add(x) / n)
+  r <- apply(matrix(x[seq_len(whole)], 8), 1, add)
+  total <- ((r[1] + r[2]) + (r[3] + r[4])) + ((r[5] + r[6]) + (r[7] + r[8]))
+  add(c(total, x[-seq_len(whole)])) / n
+}
+
+#' @export
+print.sklearnR_search <- function(x, ...) {
+  cat("GridSearchCV over", length(expand_grid(x$param_grid)), "candidates\n")
+  cat("  estimator: ")
+  print(x$estimator)
+  if (!is.null(x$best_params_)) {
+    shown <- vapply(x$best_params_, param_label, "")
+    cat("  best: ", paste(names(shown), shown, sep = " = ", collapse = ", "),
+        " (mean score ", format(x$best_score_, digits = 4), ")\n", sep = "")
+  }
+  invisible(x)
+}

@@ -4,20 +4,23 @@
 #' `test_size`, the rows and their order are identical to
 #' `sklearn.model_selection.train_test_split()` in Python.
 #'
-#' @param X Numeric matrix or data frame of features.
+#' @param X Matrix or data frame of features. Missing values and text columns are
+#'   allowed as long as the estimator, or the first steps of a pipeline, handle
+#'   them.
 #' @param y Target vector with one value per row.
 #' @param test_size A fraction between 0 and 1, rounded up to whole rows, or a
 #'   whole number of rows from 1 up.
 #' @param random_state Optional seed from 0 to 2^32 - 1. When `NULL`, R's own
 #'   random stream is used, so [set.seed()] applies.
-#' @return A list with `X_train`, `X_test`, `y_train` and `y_test`.
+#' @return A list with `X_train`, `X_test`, `y_train` and `y_test`. Data frames
+#'   stay data frames.
 #' @export
 #' @examples
 #' d <- train_test_split(iris[, 1:4], iris$Species, test_size = 0.2,
 #'                       random_state = 42)
 #' dim(d$X_test)
 train_test_split <- function(X, y, test_size = 0.25, random_state = NULL) {
-  X <- features(X)
+  X <- as_rows(X)
   check_target(X, y)
   n <- nrow(X)
   fraction <- is.numeric(test_size) && length(test_size) == 1 &&
@@ -123,7 +126,7 @@ new_splitter <- function(n_splits, shuffle, random_state, assign_folds) {
     stop("random_state has no effect without shuffle = TRUE", call. = FALSE)
   }
   list(split = function(X, y = NULL) {
-    fold <- assign_folds(features(X), y)
+    fold <- assign_folds(as_rows(X), y)
     lapply(seq_len(n_splits), function(i) {
       list(train = which(fold != i), test = which(fold == i))
     })
@@ -144,8 +147,12 @@ new_splitter <- function(n_splits, shuffle, random_state, assign_folds) {
 #' @inheritParams train_test_split
 #' @param cv Number of folds, or a splitter such as
 #'   `KFold$new(5, shuffle = TRUE, random_state = 42)`.
-#' @return A numeric vector with one score per fold: accuracy for classifiers, R
-#'   squared for regressors.
+#' @param scoring How to score. `NULL` uses the estimator's own `$score()`:
+#'   accuracy for classifiers, R squared for regressors. Otherwise one of
+#'   `"accuracy"`, `"f1_macro"`, `"r2"`, `"neg_mean_squared_error"` and
+#'   `"neg_root_mean_squared_error"`, or a function of `(estimator, X, y)` that
+#'   returns one number, where larger is better.
+#' @return A numeric vector with one score per fold.
 #' @export
 #' @examples
 #' cross_val_score(LogisticRegression$new(), iris[, 1:4], iris$Species)
@@ -153,15 +160,45 @@ new_splitter <- function(n_splits, shuffle, random_state, assign_folds) {
 #' cv <- KFold$new(4, shuffle = TRUE, random_state = 7)
 #' cross_val_score(LinearRegression$new(), mtcars[c("wt", "hp")], mtcars$mpg,
 #'                 cv = cv)
-cross_val_score <- function(estimator, X, y, cv = 5) {
-  X <- features(X)
+cross_val_score <- function(estimator, X, y, cv = 5, scoring = NULL) {
+  X <- as_rows(X)
   check_target(X, y)
-  if (is.numeric(cv)) {
-    cv <- if (estimator$classifier) StratifiedKFold$new(cv) else KFold$new(cv)
-  }
-  vapply(cv$split(X, y), function(fold) {
-    model <- estimator$clone()
-    model$fit(X[fold$train, , drop = FALSE], y[fold$train])
-    model$score(X[fold$test, , drop = FALSE], y[fold$test])
+  score <- make_scorer(scoring)
+  vapply(make_folds(cv, estimator$classifier, X, y), function(fold) {
+    fit_and_score(estimator$clone(), X, y, fold, score)
   }, numeric(1))
+}
+
+make_folds <- function(cv, classifier, X, y) {
+  if (is.numeric(cv)) {
+    cv <- if (classifier) StratifiedKFold$new(cv) else KFold$new(cv)
+  }
+  if (!is.list(cv) || !is.function(cv$split)) {
+    stop("cv must be a number of folds or a splitter", call. = FALSE)
+  }
+  cv$split(X, y)
+}
+
+fit_and_score <- function(model, X, y, fold, score) {
+  model$fit(X[fold$train, , drop = FALSE], y[fold$train])
+  score(model, X[fold$test, , drop = FALSE], y[fold$test])
+}
+
+make_scorer <- function(scoring) {
+  if (is.null(scoring)) return(function(model, X, y) model$score(X, y))
+  if (is.function(scoring)) return(scoring)
+  metrics <- list(
+    accuracy = accuracy_score,
+    f1_macro = function(y, p) mean(classification_report(y, p)$f1),
+    r2 = r2_score,
+    neg_mean_squared_error = function(y, p) -mean_squared_error(y, p),
+    neg_root_mean_squared_error = function(y, p) -sqrt(mean_squared_error(y, p))
+  )
+  if (!is.character(scoring) || length(scoring) != 1 ||
+      !scoring %in% names(metrics)) {
+    stop("scoring must be NULL, a function or one of: ",
+         paste(names(metrics), collapse = ", "), call. = FALSE)
+  }
+  metric <- metrics[[scoring]]
+  function(model, X, y) metric(y, model$predict(X))
 }

@@ -24,7 +24,8 @@ cumulative explained variance ratio exceeds it.
 
 \section{Methods}{
 
-\verb{$fit(X)}, \verb{$transform(X)}, \verb{$fit_transform(X)} and \verb{$clone()}.
+\verb{$fit(X)}, \verb{$transform(X)}, \verb{$fit_transform(X)}, \verb{$set_params(...)} and
+\verb{$clone()}.
 }
 
 \section{Fitted attributes}{

@@ -2,7 +2,7 @@
 
 Run from the package root:  python data-raw/sklearn_reference.py
 
-Inputs are R's own iris and mtcars, exported to data-raw/reference-data, because
+Inputs are R's own iris, mtcars and airquality, exported to data-raw/reference-data, because
 the iris bundled with scikit-learn differs from R's in two rows. Row numbers are
 written 1-based. Values land in tests/testthat/fixtures/sklearn.csv.
 """
@@ -12,20 +12,23 @@ import numpy as np
 import sklearn
 from sklearn.decomposition import PCA
 from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
+from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LinearRegression, LogisticRegression
 from sklearn.metrics import (accuracy_score, confusion_matrix,
                              mean_squared_error,
                              precision_recall_fscore_support, r2_score)
-from sklearn.model_selection import (KFold, StratifiedKFold, cross_val_score,
-                                     train_test_split)
+from sklearn.model_selection import (GridSearchCV, KFold, StratifiedKFold,
+                                     cross_val_score, train_test_split)
 from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 DATA = "data-raw/reference-data/"
 iris = np.genfromtxt(DATA + "iris.csv", delimiter=",", skip_header=1,
                      usecols=range(4))
 species = np.repeat(["setosa", "versicolor", "virginica"], 50)
 mtcars = np.loadtxt(DATA + "mtcars.csv", delimiter=",", skiprows=1)
+air = np.genfromtxt(DATA + "airquality.csv", delimiter=",", skip_header=1)
+air, temp = air[:, :3], air[:, 3]
 mpg, cars = mtcars[:, 0], mtcars[:, 1:]
 
 out = {}
@@ -119,6 +122,62 @@ pipe = make_pipeline(StandardScaler(), PCA(2), LogisticRegression(**tight))
 out["cv_pipeline"] = cross_val_score(pipe, iris, species, cv=5)
 out["cv_pipeline_shuffled"] = cross_val_score(
     pipe, iris, species, cv=StratifiedKFold(5, **shuffled))
+
+# Imputation: airquality, plus a feature that is never observed
+for strategy in ("mean", "median", "most_frequent", "constant"):
+    m = SimpleImputer(strategy=strategy, add_indicator=True).fit(air)
+    out[f"impute_{strategy}"] = m.transform(air)
+    out[f"impute_{strategy}_statistics"] = m.statistics_
+gap = np.array([[1, np.nan, np.nan], [2, np.nan, 3], [2, np.nan, 5]])
+later = np.array([[np.nan, 7, 1], [4, np.nan, np.nan]])
+for keep in (False, True):
+    m = SimpleImputer(add_indicator=True, keep_empty_features=keep).fit(gap)
+    out[f"impute_empty_{keep}"] = m.transform(later)
+
+# One-hot encoding: text with missing values beside numbers
+table = np.empty((23, 2), dtype=object)
+table[:, 0] = list("bbacbbabcbbabcabbbcabba")
+table[[3, 9], 0] = np.nan
+table[:, 1] = [10, 9] * 11 + [10]
+for drop in (None, "first", "if_binary"):
+    m = OneHotEncoder(drop=drop, sparse_output=False).fit(table)
+    out[f"onehot_{drop}"] = m.transform(table)
+m = OneHotEncoder(handle_unknown="ignore", sparse_output=False).fit(table)
+out["onehot_unknown"] = m.transform(np.array([["z", 9], ["a", 8]], object))
+
+# Grid searches. Iris gives many tied candidates.
+
+
+def search(name, *args, X, y, **kwargs):
+    m = GridSearchCV(*args, **kwargs).fit(X, y)
+    r = m.cv_results_
+    out[f"grid_{name}_splits"] = np.c_[
+        tuple(r[f"split{i}_test_score"] for i in range(m.n_splits_))]
+    out[f"grid_{name}_summary"] = np.c_[
+        r["mean_test_score"], r["std_test_score"], r["rank_test_score"]]
+    out[f"grid_{name}_best"] = [m.best_index_ + 1, m.best_score_]
+    out[f"grid_{name}_predict"] = (
+        m.predict_proba(X) if hasattr(m, "predict_proba") else m.predict(X))
+    if kwargs.get("return_train_score"):
+        out[f"grid_{name}_train"] = r["mean_train_score"]
+
+
+pipe = make_pipeline(StandardScaler(), PCA(), LogisticRegression(**tight))
+grid = {"pca__n_components": [1, 2, 3],
+        "logisticregression__C": [0.01, 0.1, 1, 10, 100]}
+search("iris", pipe, grid, X=iris, y=species)
+search("iris_ten", pipe, grid, X=iris, y=species, scoring="f1_macro",
+       cv=StratifiedKFold(10, **shuffled))
+pipe = make_pipeline(SimpleImputer(), StandardScaler(), LinearRegression())
+search("air", pipe,
+       {"simpleimputer__strategy": ["mean", "median", "most_frequent"],
+        "linearregression__fit_intercept": [False, True]},
+       X=air, y=temp, scoring="neg_mean_squared_error",
+       cv=KFold(5, **shuffled), return_train_score=True)
+pipe = make_pipeline(OneHotEncoder(handle_unknown="ignore"),
+                     LogisticRegression(**tight))
+search("onehot", pipe, {"logisticregression__C": [0.1, 1, 10]},
+       X=mtcars[:, [1, 9, 10]], y=mtcars[:, 8], cv=4)
 
 # Metrics
 truth = np.array([9, 10, 10, 9, 11, 2, 2, 10])

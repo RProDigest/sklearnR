@@ -7,7 +7,9 @@
 train_test_split(X, y, test_size = 0.25, random_state = NULL)
 }
 \arguments{
-\item{X}{Numeric matrix or data frame of features.}
+\item{X}{Matrix or data frame of features. Missing values and text columns are
+allowed as long as the estimator, or the first steps of a pipeline, handle
+them.}
 
 \item{y}{Target vector with one value per row.}
 
@@ -18,7 +20,8 @@ whole number of rows from 1 up.}
 random stream is used, so \code{\link[=set.seed]{set.seed()}} applies.}
 }
 \value{
-A list with \code{X_train}, \code{X_test}, \code{y_train} and \code{y_test}.
+A list with \code{X_train}, \code{X_test}, \code{y_train} and \code{y_test}. Data frames
+stay data frames.
 }
 \description{
 Shuffles the rows and holds some out. With the same \code{random_state} and

@@ -5,6 +5,8 @@ reference:
 - title: Transformers
   contents:
   - StandardScaler
+  - SimpleImputer
+  - OneHotEncoder
   - PCA
 - title: Models
   contents:
@@ -16,6 +18,7 @@ reference:
   - Pipeline
   - train_test_split
   - cross_val_score
+  - GridSearchCV
   - splitters
 - title: Metrics
   contents:
@@ -26,4 +29,5 @@ articles:
   navbar: ~
   contents:
   - getting-started
+  - tuning
   - parity

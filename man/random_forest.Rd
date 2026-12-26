@@ -34,8 +34,8 @@ single feature.
 
 \section{Methods}{
 
-\verb{$fit(X, y)}, \verb{$predict(X)}, \verb{$score(X, y)} and \verb{$clone()}. The classifier
-also has \verb{$predict_proba(X)}.
+\verb{$fit(X, y)}, \verb{$predict(X)}, \verb{$score(X, y)}, \verb{$set_params(...)} and
+\verb{$clone()}. The classifier also has \verb{$predict_proba(X)}.
 }
 
 \section{Fitted attributes}{

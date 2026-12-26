@@ -8,7 +8,8 @@
 #' `LinearRegression$new(fit_intercept = TRUE)`
 #'
 #' @section Methods:
-#' `$fit(X, y)`, `$predict(X)`, `$score(X, y)` (R squared) and `$clone()`.
+#' `$fit(X, y)`, `$predict(X)`, `$score(X, y)` (R squared),
+#' `$set_params(...)` and `$clone()`.
 #'
 #' @section Fitted attributes:
 #' `coef_`, `intercept_`, `rank_`, `singular_`, `n_features_in_` and
@@ -63,8 +64,8 @@ LinearRegression <- list(new = function(fit_intercept = TRUE) {
 #' * `tol`: stop when no gradient entry exceeds this.
 #'
 #' @section Methods:
-#' `$fit(X, y)`, `$predict(X)`, `$predict_proba(X)`, `$score(X, y)` (accuracy)
-#' and `$clone()`.
+#' `$fit(X, y)`, `$predict(X)`, `$predict_proba(X)`, `$score(X, y)` (accuracy),
+#' `$set_params(...)` and `$clone()`.
 #'
 #' @section Fitted attributes:
 #' `coef_` (one row for two classes, otherwise one row per class),

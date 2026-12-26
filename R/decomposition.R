@@ -14,7 +14,8 @@
 #'   cumulative explained variance ratio exceeds it.
 #'
 #' @section Methods:
-#' `$fit(X)`, `$transform(X)`, `$fit_transform(X)` and `$clone()`.
+#' `$fit(X)`, `$transform(X)`, `$fit_transform(X)`, `$set_params(...)` and
+#' `$clone()`.
 #'
 #' @section Fitted attributes:
 #' `components_` (one row per component), `explained_variance_`,

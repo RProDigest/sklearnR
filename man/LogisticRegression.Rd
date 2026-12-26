@@ -29,8 +29,8 @@ the penalty.
 
 \section{Methods}{
 
-\verb{$fit(X, y)}, \verb{$predict(X)}, \verb{$predict_proba(X)}, \verb{$score(X, y)} (accuracy)
-and \verb{$clone()}.
+\verb{$fit(X, y)}, \verb{$predict(X)}, \verb{$predict_proba(X)}, \verb{$score(X, y)} (accuracy),
+\verb{$set_params(...)} and \verb{$clone()}.
 }
 
 \section{Fitted attributes}{

@@ -28,7 +28,7 @@ NULL
 #' @export
 accuracy_score <- function(y_true, y_pred) {
   check_pair(y_true, y_pred)
-  mean(as.character(y_true) == as.character(y_pred))
+  sum(as.character(y_true) == as.character(y_pred)) / length(y_true)
 }
 
 #' @rdname classification_metrics

@@ -16,8 +16,8 @@ Constant columns are centred and left unscaled.
 
 \section{Methods}{
 
-\verb{$fit(X)}, \verb{$transform(X)}, \verb{$fit_transform(X)} and \verb{$clone()}, which returns
-an unfitted copy.
+\verb{$fit(X)}, \verb{$transform(X)}, \verb{$fit_transform(X)}, \verb{$set_params(...)} and
+\verb{$clone()}, which returns an unfitted copy.
 }
 
 \section{Fitted attributes}{

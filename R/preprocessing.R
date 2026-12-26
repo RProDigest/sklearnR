@@ -8,8 +8,8 @@
 #' `StandardScaler$new()`
 #'
 #' @section Methods:
-#' `$fit(X)`, `$transform(X)`, `$fit_transform(X)` and `$clone()`, which returns
-#' an unfitted copy.
+#' `$fit(X)`, `$transform(X)`, `$fit_transform(X)`, `$set_params(...)` and
+#' `$clone()`, which returns an unfitted copy.
 #'
 #' @section Fitted attributes:
 #' `mean_`, `var_`, `scale_`, `n_features_in_` and `feature_names_in_`.

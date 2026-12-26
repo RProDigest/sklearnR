@@ -16,7 +16,8 @@ are more columns than rows, the minimum-norm solution is returned.
 
 \section{Methods}{
 
-\verb{$fit(X, y)}, \verb{$predict(X)}, \verb{$score(X, y)} (R squared) and \verb{$clone()}.
+\verb{$fit(X, y)}, \verb{$predict(X)}, \verb{$score(X, y)} (R squared),
+\verb{$set_params(...)} and \verb{$clone()}.
 }
 
 \section{Fitted attributes}{
