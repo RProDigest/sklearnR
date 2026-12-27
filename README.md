@@ -10,6 +10,11 @@ sklearnR brings the estimator workflow of Python's
 [scikit-learn](https://scikit-learn.org) to native R. No Python installation is
 needed, and results are tested against scikit-learn itself.
 
+It is not designed to replace [tidymodels](https://www.tidymodels.org/) or
+[mlr3](https://mlr3.mlr-org.com/), R's established machine learning frameworks,
+but serves a different workflow. See
+[how they compare and when to use each](#how-sklearnr-relates-to-tidymodels-and-mlr3).
+
 It provides:
 
 - **Transformers**: `StandardScaler`, `PCA`, `SimpleImputer`, `OneHotEncoder`
