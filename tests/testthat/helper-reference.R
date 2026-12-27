@@ -1,5 +1,9 @@
-# scikit-learn results written by data-raw/sklearn_reference.py
-reference_table <- utils::read.csv(test_path("fixtures", "sklearn.csv"))
+# scikit-learn results written by data-raw/sklearn_reference.py and
+# data-raw/sklearn_reference_models.py
+reference_table <- rbind(
+  utils::read.csv(test_path("fixtures", "sklearn.csv")),
+  utils::read.csv(test_path("fixtures", "sklearn_models.csv"))
+)
 
 ref <- function(name) {
   rows <- reference_table[reference_table$name == name, ]
@@ -25,3 +29,17 @@ species <- iris$Species
 cars <- as.matrix(mtcars[, -1])
 rownames(cars) <- NULL
 mpg <- mtcars$mpg
+
+rownames(flowers) <- NULL
+wt_hp <- cars[, c("wt", "hp")]
+scaled_cars <- sweep(sweep(cars, 2, colMeans(cars)), 2,
+                     apply(cars, 2, function(v) sqrt(mean((v - mean(v))^2))),
+                     "/")
+query <- flowers[seq(1, 150, 7), ] + 0.013
+versicolor_virginica <- 51:150
+
+# TRUE when two labellings make the same partition, whatever the numbers
+same_partition <- function(a, b) {
+  t <- table(a, b) > 0
+  all(rowSums(t) == 1) && all(colSums(t) == 1)
+}

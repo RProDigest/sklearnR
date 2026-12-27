@@ -8,11 +8,56 @@ reference:
   - SimpleImputer
   - OneHotEncoder
   - PCA
-- title: Models
+- title: Linear models
   contents:
   - LinearRegression
   - LogisticRegression
+  - ridge
+  - RidgeCV
+  - elastic_net
+  - BayesianRidge
+  - HuberRegressor
+  - glm_regressors
+  - OrthogonalMatchingPursuit
+  - Perceptron
+- title: Discriminant analysis and naive Bayes
+  contents:
+  - discriminant_analysis
+  - naive_bayes
+- title: Kernel methods and support vector machines
+  contents:
+  - KernelRidge
+  - svm
+  - GaussianProcessRegressor
+- title: Nearest neighbours
+  contents:
+  - neighbors
+- title: Trees and ensembles
+  contents:
+  - decision_tree
   - random_forest
+  - extra_trees
+  - gradient_boosting
+  - AdaBoostClassifier
+  - bagging
+  - voting_stacking
+- title: Other supervised models
+  contents:
+  - PLSRegression
+  - IsotonicRegression
+  - mlp
+  - multiclass
+  - semi_supervised
+  - CalibratedClassifierCV
+- title: Clustering
+  contents:
+  - kmeans
+  - DBSCAN
+  - MeanShift
+  - estimate_bandwidth
+  - AffinityPropagation
+  - agglomerative
+  - SpectralClustering
 - title: Pipelines and model selection
   contents:
   - Pipeline

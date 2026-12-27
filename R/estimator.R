@@ -3,18 +3,33 @@
 # An estimator is an environment, so $fit() updates it in place as in Python.
 # `fit` receives (X, y, params) and returns a named list of fitted attributes.
 # They are stored only when fitting succeeds, so a failed refit keeps the
-# previous model. `transform`, `predict` and `predict_proba` receive (self, X).
-# `input` validates X and returns the form those functions expect.
+# previous model. `transform`, `predict`, `predict_proba` and
+# `decision_function` receive (self, X). `input` validates X and returns the
+# form those functions expect.
+#
+# `kind` is "transformer", "regressor", "classifier", "clusterer" or
+# "unsupervised" (fit only; methods come from `extra`). A
+# classifier without `predict_proba` predicts from `decision_function`; one with
+# its own `predict` (returning class indices) uses that instead. `targets` is
+# "single" or "multi" (a numeric matrix of responses is also accepted).
+# `unlabeled = TRUE` lets a classifier take NA (or -1 in a numeric target) for
+# rows without a label, as scikit-learn's semi-supervised models do.
 new_estimator <- function(name, kind, params, fit, transform = NULL,
                           predict = NULL, predict_proba = NULL,
-                          input = features) {
+                          input = features, decision_function = NULL,
+                          targets = "single", unlabeled = FALSE,
+                          extra = NULL) {
+  spec <- list(fit = fit, transform = transform, predict = predict,
+               predict_proba = predict_proba, input = input,
+               decision_function = decision_function, targets = targets,
+               unlabeled = unlabeled, extra = extra)
   obj <- structure(new.env(parent = emptyenv()), class = "sklearnR_estimator")
   obj$name <- name
   obj$params <- params
   obj$classifier <- kind == "classifier"
+  obj$kind <- kind
   obj$clone <- function() {
-    new_estimator(name, kind, obj$params, fit, transform, predict,
-                  predict_proba, input)
+    do.call(new_estimator, c(list(name, kind, obj$params), spec))
   }
   obj$set_params <- function(...) {
     new <- named_params(list(...))
@@ -32,14 +47,34 @@ new_estimator <- function(name, kind, params, fit, transform = NULL,
   }
   obj$fit <- function(X, y = NULL) {
     X <- input(X)
-    if (kind != "transformer") check_target(X, y)
+    if (kind %in% c("regressor", "classifier")) {
+      if (targets == "multi" && is.matrix(y)) {
+        if (nrow(y) != nrow(X) || !is.numeric(y) || any(!is.finite(y))) {
+          stop("Expected one complete numeric target row per row", call. = FALSE)
+        }
+      } else if (unlabeled) {
+        if (!is.atomic(y) || !is.null(dim(y)) || length(y) != nrow(X)) {
+          stop("Expected one target per row", call. = FALSE)
+        }
+      } else {
+        check_target(X, y)
+      }
+    }
     if (kind == "regressor") check_numeric_target(y)
+    labels <- NULL
     if (kind == "classifier") {
-      labels <- class_labels(y)
+      if (unlabeled) {
+        known <- !is.na(y) & !(is.numeric(y) & y %in% -1)
+        labels <- class_labels(y[known])
+        y <- factor(ifelse(known, as.character(y), NA),
+                    levels = as.character(labels))
+      } else {
+        labels <- class_labels(y)
+        y <- factor(y, levels = labels)
+      }
       if (length(labels) < 2) {
         stop("A classifier needs at least two classes", call. = FALSE)
       }
-      y <- factor(y, levels = labels)
     }
     fitted <- fit(X, y, obj$params)
     rm(list = grep("_$", ls(obj), value = TRUE), envir = obj)
@@ -58,26 +93,57 @@ new_estimator <- function(name, kind, params, fit, transform = NULL,
     }
     X
   }
+  obj$check_input <- check
+  finish <- function() {
+    if (!is.null(extra)) extra(obj, check)
+    obj
+  }
   if (kind == "transformer") {
     obj$transform <- function(X) transform(obj, check(X))
     obj$fit_transform <- function(X, y = NULL) obj$fit(X, y)$transform(X)
-    return(obj)
+    return(finish())
+  }
+  if (kind == "unsupervised") return(finish())
+  if (kind == "clusterer") {
+    obj$fit_predict <- function(X, y = NULL) obj$fit(X)$labels_
+    if (!is.null(predict)) obj$predict <- function(X) predict(obj, check(X))
+    if (!is.null(transform)) {
+      obj$transform <- function(X) transform(obj, check(X))
+      obj$fit_transform <- function(X, y = NULL) obj$fit(X)$transform(X)
+    }
+    return(finish())
+  }
+  if (!is.null(decision_function)) {
+    obj$decision_function <- function(X) decision_function(obj, check(X))
   }
   if (kind == "classifier") {
-    obj$predict_proba <- function(X) {
-      p <- predict_proba(obj, check(X))
-      dimnames(p) <- list(rownames(p), obj$classes_)
-      p
+    if (!is.null(predict_proba)) {
+      obj$predict_proba <- function(X) {
+        p <- predict_proba(obj, check(X))
+        dimnames(p) <- list(rownames(p), obj$classes_)
+        p
+      }
     }
     obj$predict <- function(X) {
+      if (!is.null(predict)) return(obj$classes_[predict(obj, check(X))])
+      if (is.null(predict_proba)) {
+        d <- as.matrix(obj$decision_function(X))
+        if (ncol(d) == 1) return(obj$classes_[(d[, 1] > 0) + 1])
+        return(obj$classes_[max.col(d, ties.method = "first")])
+      }
       obj$classes_[max.col(obj$predict_proba(X), ties.method = "first")]
     }
     obj$score <- function(X, y) accuracy_score(y, obj$predict(X))
   } else {
     obj$predict <- function(X) predict(obj, check(X))
-    obj$score <- function(X, y) r2_score(y, obj$predict(X))
+    obj$score <- function(X, y) {
+      p <- obj$predict(X)
+      if (is.matrix(y)) return(mean(vapply(seq_len(ncol(y)), function(j)
+        r2_score(y[, j], as.matrix(p)[, j]), 0)))
+      r2_score(y, p)
+    }
   }
-  obj
+  finish()
 }
 
 named_params <- function(params) {

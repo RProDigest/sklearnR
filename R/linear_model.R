@@ -181,7 +181,8 @@ multinomial_objective <- function(A, y, k, l2) {
   )
 }
 
-newton <- function(objective, theta, max_iter, tol) {
+newton <- function(objective, theta, max_iter, tol,
+                   who = "LogisticRegression") {
   value <- objective$value(theta)
   for (iteration in seq_len(max_iter + 1) - 1) {
     d <- objective$derivatives(theta)
@@ -209,7 +210,7 @@ newton <- function(objective, theta, max_iter, tol) {
     theta <- candidate
     value <- new_value
   }
-  warning("LogisticRegression did not converge; scale the features or ",
+  warning(who, " did not converge; scale the features or ",
           "increase max_iter", call. = FALSE)
   list(par = theta, iterations = iteration)
 }

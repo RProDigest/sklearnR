@@ -1,3 +1,62 @@
+# sklearnR 0.4.0
+
+## New supervised models
+
+From sections 1.1 to 1.17 of the scikit-learn user guide:
+
+* Linear models: `Ridge`, `RidgeClassifier`, `RidgeCV`, `Lasso`, `ElasticNet`,
+  `BayesianRidge`, `HuberRegressor`, `PoissonRegressor`, `GammaRegressor`,
+  `TweedieRegressor`, `OrthogonalMatchingPursuit`, `Perceptron`.
+* `LinearDiscriminantAnalysis` and `QuadraticDiscriminantAnalysis`.
+* `KernelRidge`.
+* Support vector machines through 'libsvm' (package 'e1071', now suggested):
+  `SVC`, `NuSVC`, `SVR`, `NuSVR`, `OneClassSVM`, and a pure-R `LinearSVC`.
+* Nearest neighbours: `KNeighborsClassifier`, `KNeighborsRegressor`,
+  `RadiusNeighborsClassifier`, `RadiusNeighborsRegressor`, `NearestCentroid`,
+  `NearestNeighbors`.
+* `GaussianProcessRegressor` with scikit-learn's default kernel.
+* `PLSRegression`.
+* Naive Bayes: `GaussianNB`, `MultinomialNB`, `ComplementNB`, `BernoulliNB`,
+  `CategoricalNB`.
+* Trees: `DecisionTreeClassifier`, `DecisionTreeRegressor`,
+  `ExtraTreeClassifier`, `ExtraTreeRegressor`.
+* Ensembles: `ExtraTreesClassifier`, `ExtraTreesRegressor`,
+  `GradientBoostingClassifier`, `GradientBoostingRegressor`,
+  `AdaBoostClassifier`, `BaggingClassifier`, `BaggingRegressor`,
+  `VotingClassifier`, `VotingRegressor`, `StackingClassifier`,
+  `StackingRegressor`.
+* `OneVsRestClassifier`, `OneVsOneClassifier`, `MultiOutputRegressor`,
+  `MultiOutputClassifier`.
+* Semi-supervised: `LabelPropagation`, `LabelSpreading`,
+  `SelfTrainingClassifier`.
+* `IsotonicRegression` and `CalibratedClassifierCV`.
+* `MLPClassifier` and `MLPRegressor`, a first pure-R version (see below).
+
+## New clustering models
+
+From section 2.3: `KMeans`, `MiniBatchKMeans`, `BisectingKMeans`,
+`AffinityPropagation`, `MeanShift` (with `estimate_bandwidth()`),
+`SpectralClustering`, `AgglomerativeClustering`, `FeatureAgglomeration` and
+`DBSCAN`. Cluster labels count from 0, as in scikit-learn.
+
+## Parity
+
+The new deterministic models are tested against scikit-learn 1.10.0 results
+written by `data-raw/sklearn_reference_models.py`. Models that draw random
+numbers (extra trees, bagging, neural networks, k-means++ seeding, mini-batch
+k-means) are tested for reproducibility and accuracy instead.
+
+## Not yet included
+
+`HistGradientBoostingClassifier` and `HistGradientBoostingRegressor`,
+`GaussianProcessClassifier`, `SGDClassifier` and `SGDRegressor`,
+`PassiveAggressiveClassifier`, `LinearSVR`, `Lars`, `LassoLars`,
+`ARDRegression`, `QuantileRegressor`, `RANSACRegressor`, `TheilSenRegressor`,
+the cross-validated variants other than `RidgeCV`, the multi-task linear
+models, `PLSCanonical`, `CCA`, `PLSSVD`, `OutputCodeClassifier`,
+`ClassifierChain`, `RegressorChain`, `AdaBoostRegressor`, the feature selection
+tools of section 1.13, `OPTICS`, `HDBSCAN` and `Birch`.
+
 # sklearnR 0.3.0
 
 ## New features

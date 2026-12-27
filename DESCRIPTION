@@ -1,22 +1,26 @@
 Package: sklearnR
 Title: Estimators and Pipelines in the Style of 'scikit-learn'
-Version: 0.3.0
+Version: 0.4.0
 Authors@R: person("Mubanga", "Nsofu", role = c("aut", "cre", "cph"), email = "RProDigest@protonmail.com")
 Description: Brings the estimator workflow of the 'Python' library
     'scikit-learn' <https://scikit-learn.org> to native R, with no 'Python'
-    installation. Provides standardisation, principal component analysis,
-    linear and penalised logistic regression, random forests, imputation,
-    one-hot encoding, pipelines, cross-validation, grid search and metrics
-    behind one fit, transform and predict
-    interface. Seeded data splits select the same rows as 'scikit-learn', and
-    deterministic estimators are tested against its saved results.
+    installation. Provides the supervised models of its user guide (linear,
+    penalised and generalised linear models, discriminant analysis, kernel
+    ridge, support vector machines, nearest neighbours, Gaussian processes,
+    partial least squares, naive Bayes, decision trees, forests, boosting,
+    bagging, voting and stacking, multiclass wrappers, semi-supervised
+    learning, isotonic regression, calibration and neural networks), its
+    clustering algorithms, preprocessing, pipelines, cross-validation, grid
+    search and metrics behind one fit, transform and predict interface. Seeded
+    data splits select the same rows as 'scikit-learn', and deterministic
+    estimators are tested against its saved results.
 License: GPL-3
 Language: en-GB
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Depends: R (>= 4.1)
 Imports: randomForest, stats
-Suggests: knitr, rmarkdown, testthat (>= 3.0.0)
+Suggests: e1071, knitr, rmarkdown, testthat (>= 3.0.0)
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 URL: https://github.com/RProDigest/sklearnR,

@@ -2,7 +2,7 @@
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/RProDigest/sklearnR/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/RProDigest/sklearnR/actions/workflows/R-CMD-check.yaml)
-[![R package](https://img.shields.io/badge/R%20package-v0.3.0-276DC3?logo=r&logoColor=white)](https://github.com/RProDigest/sklearnR/blob/main/NEWS.md)
+[![R package](https://img.shields.io/badge/R%20package-v0.4.0-276DC3?logo=r&logoColor=white)](https://github.com/RProDigest/sklearnR/blob/main/NEWS.md)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE.md)
 <!-- badges: end -->
 
@@ -13,8 +13,19 @@ needed, and results are tested against scikit-learn itself.
 It provides:
 
 - **Transformers**: `StandardScaler`, `PCA`, `SimpleImputer`, `OneHotEncoder`.
-- **Models**: `LinearRegression`, `LogisticRegression` (binary and multinomial),
-  `RandomForestClassifier`, `RandomForestRegressor`.
+- **Supervised models** from sections 1.1 to 1.17 of scikit-learn's user
+  guide: linear and penalised regression (`Ridge`, `Lasso`, `ElasticNet`,
+  `BayesianRidge`, `HuberRegressor`, Poisson, gamma and Tweedie models),
+  `LogisticRegression`, `LinearDiscriminantAnalysis`, `KernelRidge`, support
+  vector machines (`SVC`, `SVR`, ...), nearest neighbours, Gaussian process
+  regression, `PLSRegression`, naive Bayes, decision trees, random and extra
+  forests, gradient boosting, AdaBoost, bagging, voting and stacking,
+  one-versus-rest and multi-output wrappers, label propagation,
+  `IsotonicRegression`, `CalibratedClassifierCV` and neural networks
+  (`MLPClassifier`, `MLPRegressor`).
+- **Clustering** from section 2.3: `KMeans`, `MiniBatchKMeans`,
+  `BisectingKMeans`, `AffinityPropagation`, `MeanShift`, `SpectralClustering`,
+  `AgglomerativeClustering`, `FeatureAgglomeration`, `DBSCAN`.
 - **Pipelines and model selection**: `Pipeline`, `train_test_split()`,
   `cross_val_score()`, `GridSearchCV`, `KFold`, `StratifiedKFold`.
 - **Metrics**: `accuracy_score()`, `confusion_matrix()`,
@@ -66,7 +77,8 @@ object, and `$` replaces the dot.
 
 ## How close is it to scikit-learn?
 
-The test suite compares sklearnR with saved scikit-learn 1.9.1 results.
+The test suite compares sklearnR with saved scikit-learn results (1.9.1 for the
+components of 0.3.0, 1.10.0 for the models added in 0.4.0).
 
 | Component | Agreement |
 |---|---|
@@ -74,15 +86,24 @@ The test suite compares sklearnR with saved scikit-learn 1.9.1 results.
 | `StandardScaler`, `PCA`, `SimpleImputer`, `OneHotEncoder`, `LinearRegression`, metrics | Equal to within rounding, including PCA signs and collinear data |
 | `LogisticRegression` | Same optimum; about 1e-4 from a default Python fit, whose solver stops earlier |
 | `GridSearchCV` | Same candidates, fold scores, ranks and winner on the tested grids |
-| Random forests | Similar scores on average, but different trees |
+| Linear, discriminant, naive Bayes, kernel, neighbour, Gaussian process, PLS, isotonic and semi-supervised models | Equal to within rounding |
+| Support vector machines | Same 'libsvm' solutions, to about 1e-6 |
+| Decision trees, gradient boosting, AdaBoost | Same trees when no two splits tie exactly |
+| Voting, stacking, one-versus-rest, calibration | Equal when their members are |
+| `KMeans` (given starting centres), `DBSCAN`, `MeanShift`, `AffinityPropagation` | Same clusters and labels |
+| Hierarchical and spectral clustering | Same clusters, possibly numbered differently |
+| Random forests, extra trees, bagging, neural networks, k-means++ seeding | Similar on average; R's random numbers differ |
 
-Only the components listed above exist. There is no `ColumnTransformer` yet, so a
+`NEWS.md` lists the scikit-learn models not yet included. There is no
+`ColumnTransformer` yet, so a
 pipeline applies each step to every column; `vignette("tuning", package =
 "sklearnR")` shows how to handle mixed numeric and text data meanwhile. See
 `vignette("parity", package = "sklearnR")` for the details.
 
 ## Good to know
 
+- Support vector machines need the 'e1071' package:
+  `install.packages("e1071")`.
 - Models need numeric, complete features. Put `SimpleImputer` or `OneHotEncoder`
   first in the pipeline if yours are not.
 - Columns must be the same, and in the same order, at prediction time.
