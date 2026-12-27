@@ -2,7 +2,7 @@
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/RProDigest/sklearnR/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/RProDigest/sklearnR/actions/workflows/R-CMD-check.yaml)
-[![R package](https://img.shields.io/badge/R%20package-v0.4.0-276DC3?logo=r&logoColor=white)](https://github.com/RProDigest/sklearnR/blob/main/NEWS.md)
+[![R package](https://img.shields.io/badge/R%20package-v0.5.0-276DC3?logo=r&logoColor=white)](https://github.com/RProDigest/sklearnR/blob/main/NEWS.md)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE.md)
 <!-- badges: end -->
 
@@ -12,20 +12,36 @@ needed, and results are tested against scikit-learn itself.
 
 It provides:
 
-- **Transformers**: `StandardScaler`, `PCA`, `SimpleImputer`, `OneHotEncoder`.
+- **Transformers**: `StandardScaler`, `PCA`, `SimpleImputer`, `OneHotEncoder`
+  and the feature selectors (`SelectKBest`, `RFE`, `RFECV`, `SelectFromModel`,
+  `SequentialFeatureSelector`, ...).
 - **Supervised models** from sections 1.1 to 1.17 of scikit-learn's user
-  guide: linear and penalised regression (`Ridge`, `Lasso`, `ElasticNet`,
-  `BayesianRidge`, `HuberRegressor`, Poisson, gamma and Tweedie models),
-  `LogisticRegression`, `LinearDiscriminantAnalysis`, `KernelRidge`, support
-  vector machines (`SVC`, `SVR`, ...), nearest neighbours, Gaussian process
-  regression, `PLSRegression`, naive Bayes, decision trees, random and extra
-  forests, gradient boosting, AdaBoost, bagging, voting and stacking,
-  one-versus-rest and multi-output wrappers, label propagation,
-  `IsotonicRegression`, `CalibratedClassifierCV` and neural networks
-  (`MLPClassifier`, `MLPRegressor`).
-- **Clustering** from section 2.3: `KMeans`, `MiniBatchKMeans`,
-  `BisectingKMeans`, `AffinityPropagation`, `MeanShift`, `SpectralClustering`,
-  `AgglomerativeClustering`, `FeatureAgglomeration`, `DBSCAN`.
+  guide: linear and penalised regression (`Ridge`, `Lasso`, `ElasticNet`, their
+  cross-validated and multi-task versions, `Lars`, `LassoLars`,
+  `BayesianRidge`, `ARDRegression`, `HuberRegressor`, `QuantileRegressor`,
+  `RANSACRegressor`, `TheilSenRegressor`, Poisson, gamma and Tweedie models),
+  `LogisticRegression` and `LogisticRegressionCV`, `SGDClassifier` and
+  `SGDRegressor`, `LinearDiscriminantAnalysis`, `KernelRidge`, support vector
+  machines (`SVC`, `SVR`, `LinearSVR`, ...), nearest neighbours, Gaussian
+  process regression and classification, `PLSRegression`, `PLSCanonical`,
+  `CCA`, naive Bayes, decision trees, random and extra forests, gradient and
+  histogram gradient boosting, AdaBoost, bagging, voting and stacking,
+  one-versus-rest, output-code, multi-output and chain wrappers, label
+  propagation, `IsotonicRegression`, `CalibratedClassifierCV` and neural
+  networks (`MLPClassifier`, `MLPRegressor`, with early stopping and
+  `partial_fit()`).
+- **Unsupervised models** from sections 2.1 to 2.9: `GaussianMixture` and
+  `BayesianGaussianMixture`; manifold learning (`Isomap`,
+  `LocallyLinearEmbedding`, `SpectralEmbedding`, `MDS`, `TSNE`, ...);
+  clustering (`KMeans`, `MiniBatchKMeans`, `BisectingKMeans`,
+  `AffinityPropagation`, `MeanShift`, `SpectralClustering`,
+  `AgglomerativeClustering`, `FeatureAgglomeration`, `DBSCAN`, `OPTICS`,
+  `HDBSCAN`, `Birch`); biclustering; decomposition (`IncrementalPCA`,
+  `KernelPCA`, `TruncatedSVD`, `FactorAnalysis`, `FastICA`, `NMF`,
+  `LatentDirichletAllocation`, dictionary learning, ...); covariance
+  estimation (`LedoitWolf`, `GraphicalLasso`, `MinCovDet`, ...); outlier
+  detection (`IsolationForest`, `LocalOutlierFactor`, `EllipticEnvelope`);
+  `KernelDensity` and `BernoulliRBM`.
 - **Pipelines and model selection**: `Pipeline`, `train_test_split()`,
   `cross_val_score()`, `GridSearchCV`, `KFold`, `StratifiedKFold`.
 - **Metrics**: `accuracy_score()`, `confusion_matrix()`,
@@ -78,7 +94,7 @@ object, and `$` replaces the dot.
 ## How close is it to scikit-learn?
 
 The test suite compares sklearnR with saved scikit-learn results (1.9.1 for the
-components of 0.3.0, 1.10.0 for the models added in 0.4.0).
+components of 0.3.0, 1.10.0 for the models added since 0.4.0).
 
 | Component | Agreement |
 |---|---|
@@ -92,9 +108,11 @@ components of 0.3.0, 1.10.0 for the models added in 0.4.0).
 | Voting, stacking, one-versus-rest, calibration | Equal when their members are |
 | `KMeans` (given starting centres), `DBSCAN`, `MeanShift`, `AffinityPropagation` | Same clusters and labels |
 | Hierarchical and spectral clustering | Same clusters, possibly numbered differently |
-| Random forests, extra trees, bagging, neural networks, k-means++ seeding | Similar on average; R's random numbers differ |
+| Models added in 0.5.0 (LARS, SGD, histogram boosting, feature selection, mixtures, manifold learning, decomposition, covariance, outlier detection) | Equal to within rounding when deterministic or given a fixed start; see the parity article |
+| Neural networks, SGD models and several other random models with a whole-number `random_state` | Same NumPy random draws, so the same fit |
+| Random forests, extra trees, bagging, k-means++ seeding, `IsolationForest`, t-SNE | Similar on average; R's random numbers differ |
 
-`NEWS.md` lists the scikit-learn models not yet included. There is no
+`NEWS.md` lists what is not included. There is no
 `ColumnTransformer` yet, so a
 pipeline applies each step to every column; `vignette("tuning", package =
 "sklearnR")` shows how to handle mixed numeric and text data meanwhile. See

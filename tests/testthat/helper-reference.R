@@ -1,9 +1,11 @@
-# scikit-learn results written by data-raw/sklearn_reference.py and
+# scikit-learn results written by data-raw/sklearn_reference.py,
 # data-raw/sklearn_reference_models.py
-reference_table <- rbind(
-  utils::read.csv(test_path("fixtures", "sklearn.csv")),
-  utils::read.csv(test_path("fixtures", "sklearn_models.csv"))
-)
+# and the data-raw/sklearn_reference_*.py scripts added since; every
+# fixtures/sklearn*.csv file is read.
+reference_table <- do.call(rbind, lapply(
+  sort(list.files(test_path("fixtures"), "^sklearn.*[.]csv$", full.names = TRUE)),
+  utils::read.csv))
+stopifnot(!anyDuplicated(reference_table[c("name", "row", "col")]))
 
 ref <- function(name) {
   rows <- reference_table[reference_table$name == name, ]

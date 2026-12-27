@@ -8,6 +8,15 @@ reference:
   - SimpleImputer
   - OneHotEncoder
   - PCA
+- title: Feature selection
+  contents:
+  - VarianceThreshold
+  - univariate_selection
+  - univariate_scores
+  - mutual_info
+  - SelectFromModel
+  - rfe
+  - SequentialFeatureSelector
 - title: Linear models
   contents:
   - LinearRegression
@@ -20,6 +29,20 @@ reference:
   - glm_regressors
   - OrthogonalMatchingPursuit
   - Perceptron
+  - lars
+  - lars_cv
+  - LassoLarsIC
+  - lars_path
+  - ARDRegression
+  - QuantileRegressor
+  - RANSACRegressor
+  - TheilSenRegressor
+  - elastic_net_cv
+  - RidgeClassifierCV
+  - LogisticRegressionCV
+  - OrthogonalMatchingPursuitCV
+  - multi_task_elastic_net
+  - sgd
 - title: Discriminant analysis and naive Bayes
   contents:
   - discriminant_analysis
@@ -28,7 +51,9 @@ reference:
   contents:
   - KernelRidge
   - svm
+  - LinearSVR
   - GaussianProcessRegressor
+  - GaussianProcessClassifier
 - title: Nearest neighbours
   contents:
   - neighbors
@@ -38,15 +63,20 @@ reference:
   - random_forest
   - extra_trees
   - gradient_boosting
+  - hist_gradient_boosting
   - AdaBoostClassifier
+  - AdaBoostRegressor
   - bagging
   - voting_stacking
 - title: Other supervised models
   contents:
   - PLSRegression
+  - cross_decomposition
   - IsotonicRegression
   - mlp
   - multiclass
+  - OutputCodeClassifier
+  - chains
   - semi_supervised
   - CalibratedClassifierCV
 - title: Clustering
@@ -58,6 +88,42 @@ reference:
   - AffinityPropagation
   - agglomerative
   - SpectralClustering
+  - OPTICS
+  - HDBSCAN
+  - Birch
+- title: Gaussian mixtures and biclustering
+  contents:
+  - gaussian_mixture
+  - spectral_biclustering
+- title: Manifold learning
+  contents:
+  - Isomap
+  - LocallyLinearEmbedding
+  - SpectralEmbedding
+  - ClassicalMDS
+  - MDS
+  - TSNE
+  - trustworthiness
+- title: Matrix decomposition
+  contents:
+  - IncrementalPCA
+  - KernelPCA
+  - TruncatedSVD
+  - FactorAnalysis
+  - FastICA
+  - sparse_pca
+  - dictionary_learning
+  - nmf
+  - LatentDirichletAllocation
+- title: Covariance, outliers and density
+  contents:
+  - covariance
+  - covariance_functions
+  - EllipticEnvelope
+  - IsolationForest
+  - LocalOutlierFactor
+  - KernelDensity
+  - BernoulliRBM
 - title: Pipelines and model selection
   contents:
   - Pipeline

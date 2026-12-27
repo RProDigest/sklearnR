@@ -76,7 +76,7 @@ test_that("neural networks learn and are reproducible", {
   }
   r <- MLPRegressor$new(hidden_layer_sizes = c(8, 4), solver = "lbfgs",
                         max_iter = 500, random_state = 3)
-  r$fit(scaled_cars, mpg)
+  suppressWarnings(r$fit(scaled_cars, mpg))   # scikit-learn warns here too
   expect_gt(r$score(scaled_cars, mpg), 0.9)
   expect_length(r$coefs_, 3)
 })

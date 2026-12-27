@@ -8,44 +8,114 @@
 \title{Multi-layer perceptrons}
 \description{
 Fully connected neural networks, following
-\code{sklearn.neural_network.MLPClassifier} and \code{MLPRegressor}: Glorot-uniform
-initial weights, an L2 penalty \code{alpha}, and the \code{"adam"}, \code{"sgd"} or
-\code{"lbfgs"} solvers. The classifier ends in a logistic unit for two classes
-and softmax otherwise; the regressor is linear with half squared error.
+\code{sklearn.neural_network.MLPClassifier} and \code{MLPRegressor} (scikit-learn
+1.10): Glorot-uniform initial weights, an L2 penalty \code{alpha} divided by the
+sample size, and the \code{"adam"}, \code{"sgd"} or \code{"lbfgs"} solvers. The classifier
+ends in a logistic unit for two classes and softmax otherwise and minimises
+the log loss; the regressor is linear with half squared error, or uses an
+exponential output with half Poisson deviance when \code{loss = "poisson"}.
 }
 \details{
-This is a first, pure-R version. Initial weights and mini-batches come from
-R's generator, so fits agree with scikit-learn statistically, not weight by
-weight. Early stopping on a validation split, momentum schedules other than
-Nesterov's, and \code{partial_fit()} are not provided yet.
+A whole-number \code{random_state} draws from NumPy's \code{RandomState(random_state)}
+stream, as scikit-learn does, so the initial weights, the early-stopping
+split and the order of the mini-batches are those of scikit-learn and the
+stochastic solvers reach the same weights up to rounding. With
+\code{random_state = NULL} R's own generator is used (so \code{set.seed()} applies).
+The \code{"lbfgs"} solver is an R version of the unconstrained L-BFGS-B method
+that scikit-learn calls through SciPy (10 correction pairs, the same line
+search and the same stopping rules); it follows SciPy's path closely but not
+to the last bit.
+
+Early stopping holds back \code{validation_fraction} of the rows, stratified for
+a two-class classifier and drawn at random otherwise, exactly as
+scikit-learn; training stops when the validation score (accuracy, or
+\eqn{R^2} for the regressor) fails to improve by \code{tol} for more than
+\code{n_iter_no_change} epochs, and the weights with the best score are kept.
+Without early stopping the same rule is applied to the training loss. With
+\code{learning_rate = "adaptive"} (solver \code{"sgd"}) such a stall divides the
+learning rate by 5 instead, until it falls to 1e-6. As in scikit-learn, a
+later warm-started fit that finds no better validation score ends with its
+last weights rather than the earlier best ones.
+
+Sample weights and multilabel targets are not supported, and \code{verbose}
+prints progress for the stochastic solvers only.
 }
 \section{Construction}{
 
-\code{MLPClassifier$new(hidden_layer_sizes = 100, activation = "relu", solver = "adam", alpha = 1e-4, batch_size = "auto", learning_rate_init = 1e-3, max_iter = 200, shuffle = TRUE, random_state = NULL, tol = 1e-4, momentum = 0.9, beta_1 = 0.9, beta_2 = 0.999, epsilon = 1e-8, n_iter_no_change = 10, max_fun = 15000)}
+\code{MLPClassifier$new(hidden_layer_sizes = 100, activation = "relu", solver = "adam", alpha = 1e-4, batch_size = "auto", learning_rate = "constant", learning_rate_init = 1e-3, power_t = 0.5, max_iter = 200, shuffle = TRUE, random_state = NULL, tol = 1e-4, verbose = FALSE, warm_start = FALSE, momentum = 0.9, nesterovs_momentum = TRUE, early_stopping = FALSE, validation_fraction = 0.1, beta_1 = 0.9, beta_2 = 0.999, epsilon = 1e-8, n_iter_no_change = 10, max_fun = 15000)}
 
-\code{MLPRegressor$new(...)} with the same arguments.
+\code{MLPRegressor$new(loss = "squared_error", hidden_layer_sizes = 100, ...)}
+with the same arguments after \code{loss}, in scikit-learn's order.
 \itemize{
-\item \code{hidden_layer_sizes}: units in each hidden layer, such as \code{c(50, 20)}.
+\item \code{loss}: \code{"squared_error"} or \code{"poisson"} (regressor only; Poisson needs
+non-negative targets).
+\item \code{hidden_layer_sizes}: units in each hidden layer, such as \code{c(50, 20)};
+\code{integer(0)} gives a network without hidden layers.
 \item \code{activation}: \code{"relu"}, \code{"tanh"}, \code{"logistic"} or \code{"identity"}.
+\item \code{solver}: \code{"adam"}, \code{"sgd"} or \code{"lbfgs"}.
+\item \code{alpha}: strength of the L2 penalty.
+\item \code{batch_size}: rows per mini-batch, or \code{"auto"} for \code{min(200, n)}.
+\item \code{learning_rate}: schedule for \code{"sgd"}: \code{"constant"}, \code{"invscaling"}
+(\code{learning_rate_init / (t + 1)^power_t} after each epoch, \code{t} counting
+the rows seen) or \code{"adaptive"}.
+\item \code{learning_rate_init}, \code{power_t}: step size and the inverse-scaling power.
+\item \code{max_iter}: epochs for the stochastic solvers, iterations for \code{"lbfgs"}.
+\item \code{shuffle}: shuffle the rows before each epoch.
+\item \code{random_state}: \code{NULL} or a whole number from 0 to 2^32 - 1.
+\item \code{tol}, \code{n_iter_no_change}: the stopping rule above (\code{n_iter_no_change}
+may be \code{Inf}); \code{tol} is also the gradient tolerance of \code{"lbfgs"}.
+\item \code{verbose}: print the loss (and validation score) after each epoch.
+\item \code{warm_start}: \code{fit()} continues from the current weights instead of
+starting again, with a new optimiser as in scikit-learn; the classes,
+features and layer sizes must stay the same. Weights assigned to \code{coefs_}
+and \code{intercepts_} of an unfitted model (a list of matrices and a list of
+vectors of the right sizes) are the starting point of its first
+\code{partial_fit()}, and of its first \code{fit()} when \code{warm_start = TRUE}.
+\item \code{momentum}, \code{nesterovs_momentum}: momentum for \code{"sgd"}, with or without
+Nesterov's correction.
+\item \code{early_stopping}, \code{validation_fraction}: hold out rows and stop on their
+score (stochastic solvers only).
+\item \code{beta_1}, \code{beta_2}, \code{epsilon}: Adam's parameters.
+\item \code{max_fun}: largest number of loss evaluations for \code{"lbfgs"}; as in SciPy
+it is checked after each iteration.
 }
 }
 
 \section{Methods}{
 
-\verb{$fit(X, y)}, \verb{$predict(X)}, \verb{$score(X, y)}, \verb{$set_params(...)},
-\verb{$clone()} and, for the classifier, \verb{$predict_proba(X)}.
+\verb{$fit(X, y)}, \verb{$partial_fit(X, y)}, \verb{$predict(X)}, \verb{$score(X, y)},
+\verb{$set_params(...)}, \verb{$clone()} and, for the classifier,
+\verb{$predict_proba(X)} and \verb{$partial_fit(X, y, classes = NULL)}.
+
+\verb{$partial_fit()} runs one epoch over \code{X} for the \code{"sgd"} and \code{"adam"}
+solvers, keeping the optimiser's state between calls; the classifier needs
+every class in \code{classes} on the first call. It is not available for
+\code{"lbfgs"} or with \code{early_stopping = TRUE}. As in scikit-learn, each call
+starts the random stream from \code{random_state} again and sets \code{n_iter_} to 1.
 }
 
 \section{Fitted attributes}{
 
-\code{coefs_} and \code{intercepts_} (one per layer), \code{loss_}, \code{loss_curve_}
-(stochastic solvers), \code{n_iter_}, \code{n_layers_}, \code{out_activation_},
+\code{coefs_} and \code{intercepts_} (one per layer), \code{loss_}, \code{n_iter_},
+\code{n_layers_}, \code{n_outputs_}, \code{out_activation_} (\code{"identity"}, \code{"exp"},
+\code{"logistic"} or \code{"softmax"}), \code{t_} (rows seen by the stochastic solvers),
 \code{n_features_in_}, \code{feature_names_in_} and, for the classifier, \code{classes_}.
+The stochastic solvers also give \code{loss_curve_} (the training loss of each
+epoch), \code{best_loss_} (\code{NULL} with early stopping) and, with early stopping,
+\code{validation_scores_} and \code{best_validation_score_}.
 }
 
 \examples{
+x <- scale(iris[1:4])
 net <- MLPClassifier$new(hidden_layer_sizes = 10, solver = "lbfgs",
                          random_state = 1)
-net$fit(scale(iris[1:4]), iris$Species)$score(scale(iris[1:4]), iris$Species)
+net$fit(x, iris$Species)$score(x, iris$Species)
+
+# one epoch at a time
+online <- MLPClassifier$new(hidden_layer_sizes = 5, random_state = 0)
+for (epoch in 1:3) {
+  online$partial_fit(x, iris$Species, classes = levels(iris$Species))
+}
+online$t_
 }
 \keyword{datasets}

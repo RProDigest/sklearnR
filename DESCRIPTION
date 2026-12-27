@@ -1,19 +1,24 @@
 Package: sklearnR
 Title: Estimators and Pipelines in the Style of 'scikit-learn'
-Version: 0.4.0
+Version: 0.5.0
 Authors@R: person("Mubanga", "Nsofu", role = c("aut", "cre", "cph"), email = "RProDigest@protonmail.com")
 Description: Brings the estimator workflow of the 'Python' library
     'scikit-learn' <https://scikit-learn.org> to native R, with no 'Python'
     installation. Provides the supervised models of its user guide (linear,
-    penalised and generalised linear models, discriminant analysis, kernel
-    ridge, support vector machines, nearest neighbours, Gaussian processes,
-    partial least squares, naive Bayes, decision trees, forests, boosting,
-    bagging, voting and stacking, multiclass wrappers, semi-supervised
-    learning, isotonic regression, calibration and neural networks), its
-    clustering algorithms, preprocessing, pipelines, cross-validation, grid
-    search and metrics behind one fit, transform and predict interface. Seeded
-    data splits select the same rows as 'scikit-learn', and deterministic
-    estimators are tested against its saved results.
+    penalised, robust, least angle, stochastic gradient and cross-validated
+    linear models, discriminant analysis, kernel ridge, support vector
+    machines, nearest neighbours, Gaussian processes, cross decomposition,
+    naive Bayes, decision trees, forests, gradient and histogram boosting,
+    bagging, voting and stacking, multiclass and multi-output wrappers,
+    feature selection, semi-supervised learning, isotonic regression,
+    calibration and neural networks) and its unsupervised models (Gaussian
+    mixtures, manifold learning, clustering, biclustering, matrix
+    decomposition, covariance estimation, outlier detection, density
+    estimation and restricted Boltzmann machines), with preprocessing,
+    pipelines, cross-validation, grid search and metrics behind one fit,
+    transform and predict interface. Seeded data splits select the same rows
+    as 'scikit-learn', and deterministic estimators are tested against its
+    saved results.
 License: GPL-3
 Language: en-GB
 Encoding: UTF-8
