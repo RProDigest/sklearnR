@@ -192,6 +192,119 @@
 <p><code>NEWS.md</code> lists what is not included. There is no <code>ColumnTransformer</code> yet, so a pipeline applies each step to every column; <code><a href="articles/tuning.html">vignette("tuning", package = "sklearnR")</a></code> shows how to handle mixed numeric and text data meanwhile. See <code><a href="articles/parity.html">vignette("parity", package = "sklearnR")</a></code> for the details.</p>
 </div>
 <div class="section level2">
+<h2 id="how-sklearnr-relates-to-tidymodels-and-mlr3">How <code>sklearnR</code> relates to <code>tidymodels</code> and <code>mlr3</code>
+<a class="anchor" aria-label="anchor" href="#how-sklearnr-relates-to-tidymodels-and-mlr3"></a>
+</h2>
+<p>R already has two mature, widely adopted machine learning frameworks: <a href="https://www.tidymodels.org/" class="external-link">tidymodels</a> and <a href="https://mlr3.mlr-org.com/" class="external-link">mlr3</a>. <code>sklearnR</code> is not designed to replace either of them. Instead, it serves a different workflow: bringing the <code>scikit-learn</code> estimator and pipeline API to native R, with numerical results tested against <code>scikit-learn</code> itself and no Python or <code>reticulate</code> dependency.</p>
+<div class="section level3">
+<h3 id="at-a-glance">At a glance<a class="anchor" aria-label="anchor" href="#at-a-glance"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="25%">
+<col width="25%">
+<col width="25%">
+<col width="25%">
+</colgroup>
+<thead><tr>
+<th align="left">Feature</th>
+<th align="left"><code>sklearnR</code></th>
+<th align="left"><code>tidymodels</code></th>
+<th align="left"><code>mlr3</code></th>
+</tr></thead>
+<tbody>
+<tr>
+<td align="left"><strong>Design style</strong></td>
+<td align="left">Port of Python’s <code>scikit-learn</code> API</td>
+<td align="left">Functional, pipe-friendly, tidyverse-native</td>
+<td align="left">Modular, industrial-grade OOP</td>
+</tr>
+<tr>
+<td align="left"><strong>Object model</strong></td>
+<td align="left">Environment-based objects (in-place <code>$fit()</code>; use <code>$clone()</code> for an unfitted copy)</td>
+<td align="left">S3 (immutable; returns new objects)</td>
+<td align="left">R6 (in-place <code>$train()</code>; built on <code>data.table</code>)</td>
+</tr>
+<tr>
+<td align="left"><strong>Data interface</strong></td>
+<td align="left">Separate <code>X</code> (matrix or data frame) and <code>y</code>
+</td>
+<td align="left">Formulas (<code>y ~ .</code>) and tibbles via <code>recipes</code>
+</td>
+<td align="left">Encapsulated <code>Task</code> objects</td>
+</tr>
+<tr>
+<td align="left"><strong>Package footprint</strong></td>
+<td align="left">Single package that imports <code>randomForest</code> (optional <code>e1071</code> for SVMs)</td>
+<td align="left">Meta-package (<code>parsnip</code>, <code>recipes</code>, <code>tune</code>, etc.)</td>
+<td align="left">Modular suite (<code>mlr3</code>, <code>mlr3learners</code>, <code>mlr3pipelines</code>, etc.)</td>
+</tr>
+<tr>
+<td align="left"><strong>Supervised models</strong></td>
+<td align="left">
+<code>scikit-learn</code> User Guide sections 1.1 to 1.17</td>
+<td align="left">Broad via <code>parsnip</code> and engine extensions</td>
+<td align="left">Broad via <code>mlr3learners</code> and <code>mlr3extralearners</code>
+</td>
+</tr>
+<tr>
+<td align="left"><strong>Unsupervised models</strong></td>
+<td align="left">Broad unified suite (<code>scikit-learn</code> sections 2.1 to 2.9: clustering, mixtures, manifold learning, decomposition, outlier detection)</td>
+<td align="left">Focused on clustering (<code>tidyclust</code>); other methods live outside the core</td>
+<td align="left">Clustering via <code>mlr3cluster</code>; other methods via <code>PipeOp</code> wrappers</td>
+</tr>
+<tr>
+<td align="left"><strong>Mixed-type preprocessing</strong></td>
+<td align="left">
+<code>Pipeline</code> applies steps across columns (<code>ColumnTransformer</code> is not yet implemented)</td>
+<td align="left">Extensive via <code>recipes</code> (<code>all_nominal_predictors()</code>, roles, custom steps)</td>
+<td align="left">Extensive via <code>mlr3pipelines</code> DAG graphs</td>
+</tr>
+<tr>
+<td align="left"><strong>Cross-language parity</strong></td>
+<td align="left">Unit-tested against <code>scikit-learn</code> (splits, solvers, and selected RNG draws)</td>
+<td align="left">R-native implementations and defaults</td>
+<td align="left">R-native implementations and defaults</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="choosing-the-right-tool">Choosing the right tool<a class="anchor" aria-label="anchor" href="#choosing-the-right-tool"></a>
+</h3>
+<ul>
+<li>
+<strong>Use <code>tidymodels</code></strong> if you work primarily in the tidyverse, rely on rich tabular preprocessing for mixed data types (<code>recipes</code>), prefer immutable pipe-based code, or want tight integration with packages such as <code>ggplot2</code>, <code>broom</code>, and <code>vetiver</code>.</li>
+<li>
+<strong>Use <code>mlr3</code></strong> if you run large-scale multi-task benchmarks, need nested resampling or complex branching preprocessing graphs (<code>mlr3pipelines</code>), or work with large <code>data.table</code> datasets and high-performance computing backends.</li>
+<li>
+<strong>Use <code>sklearnR</code></strong> if you:
+<ul>
+<li>
+<strong>Collaborate across Python and R teams</strong> and want to port, verify, or reproduce <code>scikit-learn</code> pipelines in pure R without managing Conda environments or <code>reticulate</code>.</li>
+<li>
+<strong>Come from Python</strong> and want a familiar <code>$fit()</code> / <code>$predict()</code> / <code>Pipeline</code> / <code>GridSearchCV</code> mental model while working inside R and Quarto.</li>
+<li>
+<strong>Need a single-API unsupervised toolkit</strong> covering clustering (KMeans, DBSCAN, OPTICS, HDBSCAN), Gaussian mixtures, manifold learning, matrix decomposition, covariance estimation, and outlier detection without juggling incompatible package interfaces.</li>
+<li>
+<strong>Teach or learn machine learning</strong> in bilingual R/Python courses where keeping concepts and syntax aligned reduces friction.</li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="trade-offs-to-keep-in-mind">Trade-offs to keep in mind<a class="anchor" aria-label="anchor" href="#trade-offs-to-keep-in-mind"></a>
+</h3>
+<p><code>sklearnR</code> follows <code>scikit-learn</code> conventions closely, which means a few patterns differ from idiomatic R:</p>
+<ul>
+<li>
+<strong>In-place mutation:</strong> Calling <code>model$fit(X, y)</code> modifies <code>model</code> in place, similar to <code>mlr3</code> and Python. Call <code>model$clone()</code> if you need an unfitted copy.</li>
+<li>
+<strong>Numeric matrices and column order:</strong> Estimators expect numeric, complete features with identical column ordering at prediction time. Use <code>SimpleImputer</code> and <code>OneHotEncoder</code> early in your pipeline, or prepare mixed-type data frames beforehand (see <code><a href="articles/tuning.html">vignette("tuning", package = "sklearnR")</a></code>).</li>
+</ul>
+</div>
+</div>
+<div class="section level2">
 <h2 id="good-to-know">Good to know<a class="anchor" aria-label="anchor" href="#good-to-know"></a>
 </h2>
 <ul>
