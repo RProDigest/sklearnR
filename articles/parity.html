@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sklearnR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,9 +72,11 @@ it is tested.</p>
 </h2>
 <p><code>data-raw/sklearn_reference.py</code> runs scikit-learn on R’s
 <code>iris</code>, <code>mtcars</code> and <code>airquality</code> data
-and saves the results. The test suite fits the same models in R and
-compares them with the saved values, so the tests need no Python. The
-saved results come from scikit-learn 1.9.1.</p>
+and saves the results; <code>data-raw/sklearn_reference_models.py</code>
+does the same for the models added in sklearnR 0.4.0. The test suite
+fits the same models in R and compares them with the saved values, so
+the tests need no Python. The saved results come from scikit-learn 1.9.1
+and, for the newer models, 1.10.0.</p>
 </div>
 <div class="section level2">
 <h2 id="identical">Identical<a class="anchor" aria-label="anchor" href="#identical"></a>
@@ -110,7 +112,53 @@ observed.</li>
 <code>OneHotEncoder</code>, including its category order and column
 names.</li>
 <li>The metrics.</li>
+<li>
+<code>Ridge</code>, <code>RidgeClassifier</code>,
+<code>RidgeCV</code>, <code>BayesianRidge</code>,
+<code>OrthogonalMatchingPursuit</code>, <code>KernelRidge</code>,
+<code>PLSRegression</code>, <code>IsotonicRegression</code> and the
+naive Bayes models.</li>
+<li>
+<code>LinearDiscriminantAnalysis</code> and
+<code>QuadraticDiscriminantAnalysis</code>, which use maximum-likelihood
+covariances as scikit-learn 1.10 does.</li>
+<li>The nearest-neighbour models, <code>LabelPropagation</code> and
+<code>LabelSpreading</code>.</li>
+<li>
+<code>Perceptron</code> with <code>shuffle = FALSE</code>, update
+for update.</li>
+<li>
+<code>KMeans</code> from given starting centres,
+<code>DBSCAN</code>, <code>MeanShift</code> and
+<code>AffinityPropagation</code>, labels included.</li>
+<li>
+<code>AgglomerativeClustering</code>,
+<code>FeatureAgglomeration</code> and <code>SpectralClustering</code>
+give the same clusters; the numbers given to them can differ.</li>
+<li>Voting, stacking, one-versus-rest, one-versus-one and multi-output
+wrappers, and <code>CalibratedClassifierCV</code>, whenever their member
+models agree.</li>
 </ul>
+</div>
+<div class="section level2">
+<h2 id="same-model-same-solver-library">Same model, same solver library<a class="anchor" aria-label="anchor" href="#same-model-same-solver-library"></a>
+</h2>
+<p><code>SVC</code>, <code>NuSVC</code>, <code>SVR</code>,
+<code>NuSVR</code> and <code>OneClassSVM</code> call ‘libsvm’, the
+library scikit-learn uses, through the ‘e1071’ package. Decision values
+agree to about 1e-6. With <code>probability = TRUE</code>, ‘libsvm’’s
+internal cross-validation draws random folds, so probabilities agree
+only statistically.</p>
+</div>
+<div class="section level2">
+<h2 id="same-trees">Same trees<a class="anchor" aria-label="anchor" href="#same-trees"></a>
+</h2>
+<p><code>DecisionTreeClassifier</code>,
+<code>DecisionTreeRegressor</code>, the gradient boosting models and
+<code>AdaBoostClassifier</code> grow the same trees as scikit-learn: the
+same midpoint thresholds, impurity measures, stopping rules and Newton
+leaf values. Both libraries examine features in a random order, so when
+two splits are exactly as good the one kept can differ.</p>
 </div>
 <div class="section level2">
 <h2 id="grid-search">Grid search<a class="anchor" aria-label="anchor" href="#grid-search"></a>
@@ -130,6 +178,11 @@ column.</p>
 <div class="section level2">
 <h2 id="same-model-different-solver">Same model, different solver<a class="anchor" aria-label="anchor" href="#same-model-different-solver"></a>
 </h2>
+<p><code>Lasso</code>, <code>ElasticNet</code>, the Poisson, gamma and
+Tweedie models, <code>HuberRegressor</code>, <code>LinearSVC</code> and
+<code>GaussianProcessRegressor</code> reach the same optimum as
+scikit-learn by their own solvers; tests use a tight tolerance on both
+sides.</p>
 <p><code>LogisticRegression</code> minimises the same penalised loss as
 scikit-learn. It uses Newton’s method and stops at a tighter tolerance
 than scikit-learn’s default solver, so a default Python fit typically
@@ -146,6 +199,13 @@ the ‘randomForest’ package. Bootstrap samples, tie-breaking and
 candidate features differ, so the same <code>random_state</code> gives a
 different forest in each language. Compare average scores rather than
 individual predictions.</p>
+<p>The same holds for every model that draws random numbers:
+<code>ExtraTreesClassifier</code> and <code>ExtraTreesRegressor</code>,
+the bagging models, <code>MLPClassifier</code> and
+<code>MLPRegressor</code>, <code>MiniBatchKMeans</code>,
+<code>BisectingKMeans</code>, and <code>KMeans</code> with k-means++ or
+random starts. A fixed <code>random_state</code> makes them reproducible
+in R.</p>
 <p><code>predict_proba()</code> reports the share of trees voting for
 each class. scikit-learn averages the class proportions in the leaves,
 which is the same thing when every leaf is pure.</p>
@@ -164,6 +224,11 @@ not distinguish <code>1</code> from <code>1.0</code>. Write
 Predictions are returned as character labels.</li>
 <li>
 <code>Pipeline</code> must end with a model.</li>
+<li>Cluster labels count from 0, as in scikit-learn, but row numbers
+such as <code>support_</code> or <code>core_sample_indices_</code> count
+from 1.</li>
+<li>Semi-supervised models take <code>NA</code> (or -1 in a numeric
+target) for unlabelled rows.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -173,7 +238,10 @@ Predictions are returned as character labels.</li>
 weights, stratified <code><a href="../reference/train_test_split.html">train_test_split()</a></code>, sparse input, the
 <code>min_frequency</code> and <code>max_categories</code> options of
 <code>OneHotEncoder</code>, and every estimator not listed in the
-reference.</p>
+reference. <code>NEWS.md</code> names the scikit-learn models of the
+supervised learning and clustering guides that are not included yet. The
+neural networks are a first version without early stopping or
+<code>partial_fit()</code>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

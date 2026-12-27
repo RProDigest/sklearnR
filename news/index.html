@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sklearnR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,6 +37,46 @@
       <small>Source: <a href="https://github.com/RProDigest/sklearnR/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.4.0" id="sklearnr-040">sklearnR 0.4.0<a class="anchor" aria-label="anchor" href="#sklearnr-040"></a></h2>
+<div class="section level3">
+<h3 id="new-supervised-models-0-4-0">New supervised models<a class="anchor" aria-label="anchor" href="#new-supervised-models-0-4-0"></a></h3>
+<p>From sections 1.1 to 1.17 of the scikit-learn user guide:</p>
+<ul><li>Linear models: <code>Ridge</code>, <code>RidgeClassifier</code>, <code>RidgeCV</code>, <code>Lasso</code>, <code>ElasticNet</code>, <code>BayesianRidge</code>, <code>HuberRegressor</code>, <code>PoissonRegressor</code>, <code>GammaRegressor</code>, <code>TweedieRegressor</code>, <code>OrthogonalMatchingPursuit</code>, <code>Perceptron</code>.</li>
+<li>
+<code>LinearDiscriminantAnalysis</code> and <code>QuadraticDiscriminantAnalysis</code>.</li>
+<li>
+<code>KernelRidge</code>.</li>
+<li>Support vector machines through ‘libsvm’ (package ‘e1071’, now suggested): <code>SVC</code>, <code>NuSVC</code>, <code>SVR</code>, <code>NuSVR</code>, <code>OneClassSVM</code>, and a pure-R <code>LinearSVC</code>.</li>
+<li>Nearest neighbours: <code>KNeighborsClassifier</code>, <code>KNeighborsRegressor</code>, <code>RadiusNeighborsClassifier</code>, <code>RadiusNeighborsRegressor</code>, <code>NearestCentroid</code>, <code>NearestNeighbors</code>.</li>
+<li>
+<code>GaussianProcessRegressor</code> with scikit-learn’s default kernel.</li>
+<li>
+<code>PLSRegression</code>.</li>
+<li>Naive Bayes: <code>GaussianNB</code>, <code>MultinomialNB</code>, <code>ComplementNB</code>, <code>BernoulliNB</code>, <code>CategoricalNB</code>.</li>
+<li>Trees: <code>DecisionTreeClassifier</code>, <code>DecisionTreeRegressor</code>, <code>ExtraTreeClassifier</code>, <code>ExtraTreeRegressor</code>.</li>
+<li>Ensembles: <code>ExtraTreesClassifier</code>, <code>ExtraTreesRegressor</code>, <code>GradientBoostingClassifier</code>, <code>GradientBoostingRegressor</code>, <code>AdaBoostClassifier</code>, <code>BaggingClassifier</code>, <code>BaggingRegressor</code>, <code>VotingClassifier</code>, <code>VotingRegressor</code>, <code>StackingClassifier</code>, <code>StackingRegressor</code>.</li>
+<li>
+<code>OneVsRestClassifier</code>, <code>OneVsOneClassifier</code>, <code>MultiOutputRegressor</code>, <code>MultiOutputClassifier</code>.</li>
+<li>Semi-supervised: <code>LabelPropagation</code>, <code>LabelSpreading</code>, <code>SelfTrainingClassifier</code>.</li>
+<li>
+<code>IsotonicRegression</code> and <code>CalibratedClassifierCV</code>.</li>
+<li>
+<code>MLPClassifier</code> and <code>MLPRegressor</code>, a first pure-R version (see below).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-clustering-models-0-4-0">New clustering models<a class="anchor" aria-label="anchor" href="#new-clustering-models-0-4-0"></a></h3>
+<p>From section 2.3: <code>KMeans</code>, <code>MiniBatchKMeans</code>, <code>BisectingKMeans</code>, <code>AffinityPropagation</code>, <code>MeanShift</code> (with <code><a href="../reference/estimate_bandwidth.html">estimate_bandwidth()</a></code>), <code>SpectralClustering</code>, <code>AgglomerativeClustering</code>, <code>FeatureAgglomeration</code> and <code>DBSCAN</code>. Cluster labels count from 0, as in scikit-learn.</p>
+</div>
+<div class="section level3">
+<h3 id="parity-0-4-0">Parity<a class="anchor" aria-label="anchor" href="#parity-0-4-0"></a></h3>
+<p>The new deterministic models are tested against scikit-learn 1.10.0 results written by <code>data-raw/sklearn_reference_models.py</code>. Models that draw random numbers (extra trees, bagging, neural networks, k-means++ seeding, mini-batch k-means) are tested for reproducibility and accuracy instead.</p>
+</div>
+<div class="section level3">
+<h3 id="not-yet-included-0-4-0">Not yet included<a class="anchor" aria-label="anchor" href="#not-yet-included-0-4-0"></a></h3>
+<p><code>HistGradientBoostingClassifier</code> and <code>HistGradientBoostingRegressor</code>, <code>GaussianProcessClassifier</code>, <code>SGDClassifier</code> and <code>SGDRegressor</code>, <code>PassiveAggressiveClassifier</code>, <code>LinearSVR</code>, <code>Lars</code>, <code>LassoLars</code>, <code>ARDRegression</code>, <code>QuantileRegressor</code>, <code>RANSACRegressor</code>, <code>TheilSenRegressor</code>, the cross-validated variants other than <code>RidgeCV</code>, the multi-task linear models, <code>PLSCanonical</code>, <code>CCA</code>, <code>PLSSVD</code>, <code>OutputCodeClassifier</code>, <code>ClassifierChain</code>, <code>RegressorChain</code>, <code>AdaBoostRegressor</code>, the feature selection tools of section 1.13, <code>OPTICS</code>, <code>HDBSCAN</code> and <code>Birch</code>.</p>
+</div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.0" id="sklearnr-030">sklearnR 0.3.0<a class="anchor" aria-label="anchor" href="#sklearnr-030"></a></h2>
 <div class="section level3">
