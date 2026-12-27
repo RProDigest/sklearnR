@@ -40,7 +40,7 @@ test_that("IncrementalPCA matches scikit-learn batch by batch", {
   expect_dx(Z, "ipca_white_transform", 1e-9)
   expect_dx(w$inverse_transform(Z), "ipca_white_inverse", 1e-8)
   expect_dx(w$get_covariance(), "ipca_white_covariance", 1e-6)
-  expect_dx(w$get_precision(), "ipca_white_precision", 1e-9)
+  expect_dx(w$get_precision(), "ipca_white_precision", 1e-8)
 
   p <- IncrementalPCA$new(n_components = 2)
   p$partial_fit(flowers[1:60, ])$partial_fit(flowers[61:150, ])

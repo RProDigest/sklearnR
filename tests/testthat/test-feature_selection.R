@@ -42,7 +42,12 @@ test_that("score functions match scikit-learn", {
   small_y <- c(0, 0, 2, 2)
   r <- f_regression(small_X, small_y)
   expect_identical(r$f_statistic[["fit"]], .Machine$double.xmax)
-  expect_fs(cbind(r$f_statistic, r$p_values), "f_regression_small", 1e-12)
+  # The largest double is checked above: some platforms read it back from the
+  # CSV file as Inf, so compare the other entries only.
+  expected <- fs_ref("f_regression_small")
+  got <- unname(cbind(r$f_statistic, r$p_values))
+  expect_lt(max(abs(got[-1, ] - expected[-1, ])), 1e-12)
+  expect_lt(abs(got[1, 2] - expected[1, 2]), 1e-12)
   raw <- f_regression(small_X, small_y, force_finite = FALSE)
   expected <- fs_ref("f_regression_raw")
   expect_identical(is.nan(unname(raw$f_statistic)), expected[, 3] == 1)

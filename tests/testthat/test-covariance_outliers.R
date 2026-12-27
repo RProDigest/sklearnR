@@ -90,6 +90,14 @@ test_that("GraphicalLasso matches scikit-learn's coordinate descent", {
     } else {
       m <- model$fit(scaled_cars)
     }
+    if (name == "gl_tight") {
+      # With tol = 1e-12 the duality gap is close to rounding error, so the
+      # iteration it stops at differs between computers; the converged
+      # estimate agrees either way.
+      co_expect(m$covariance_, paste0(name, "_cov"), 1e-10)
+      co_expect(m$precision_, paste0(name, "_prec"), 1e-9)
+      next
+    }
     co_expect(m$covariance_, paste0(name, "_cov"), 1e-12)
     co_expect(m$precision_, paste0(name, "_prec"), 1e-11)
     expect_identical(m$n_iter_, as.integer(co_ref(paste0(name, "_n_iter"))))
