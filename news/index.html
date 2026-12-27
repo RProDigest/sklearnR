@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sklearnR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,6 +37,75 @@
       <small>Source: <a href="https://github.com/RProDigest/sklearnR/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.5.0" id="sklearnr-050">sklearnR 0.5.0<a class="anchor" aria-label="anchor" href="#sklearnr-050"></a></h2>
+<p>This release completes the supervised models that 0.4.0 left out and adds the rest of the unsupervised learning guide (sections 2.1 to 2.9). New fits are tested against scikit-learn 1.10.0 results written by the <code>data-raw/sklearn_reference_*.py</code> scripts.</p>
+<div class="section level3">
+<h3 id="neural-networks-0-5-0">Neural networks<a class="anchor" aria-label="anchor" href="#neural-networks-0-5-0"></a></h3>
+<ul><li>
+<code>MLPClassifier</code> and <code>MLPRegressor</code> gain early stopping (<code>early_stopping</code>, <code>validation_fraction</code>, <code>validation_scores_</code>, <code>best_validation_score_</code>, <code>best_loss_</code>, scikit-learn’s no-improvement rules), <code>$partial_fit()</code> for the <code>"sgd"</code> and <code>"adam"</code> solvers, <code>warm_start</code>, the <code>"invscaling"</code> and <code>"adaptive"</code> learning rates, Nesterov momentum, <code>max_fun</code>, <code>t_</code>, <code>n_outputs_</code> and, for the regressor, <code>loss = "poisson"</code>.</li>
+<li>The <code>"lbfgs"</code> solver is now a port of SciPy’s L-BFGS-B, and the losses, log-loss clipping and momentum updates follow scikit-learn’s source.</li>
+<li>A whole-number <code>random_state</code> draws from NumPy’s stream, so initial weights, shuffles and validation splits are scikit-learn’s own and seeded fits match it weight for weight.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-supervised-models-0-5-0">New supervised models<a class="anchor" aria-label="anchor" href="#new-supervised-models-0-5-0"></a></h3>
+<ul><li>Least angle regression: <code>Lars</code>, <code>LassoLars</code>, <code>LarsCV</code>, <code>LassoLarsCV</code>, <code>LassoLarsIC</code> and <code><a href="../reference/lars_path.html">lars_path()</a></code>, ported step for step.</li>
+<li>
+<code>ARDRegression</code>; <code>QuantileRegressor</code>, solved exactly by a pure-R simplex method; <code>RANSACRegressor</code> and <code>TheilSenRegressor</code>.</li>
+<li>Cross-validated models: <code>LassoCV</code>, <code>ElasticNetCV</code>, <code>RidgeClassifierCV</code>, <code>LogisticRegressionCV</code> (scikit-learn 1.10’s <code>alphas</code> grid, with the older <code>Cs</code> also accepted; L2 penalty) and <code>OrthogonalMatchingPursuitCV</code>.</li>
+<li>Multi-task models: <code>MultiTaskLasso</code>, <code>MultiTaskElasticNet</code>, <code>MultiTaskLassoCV</code> and <code>MultiTaskElasticNetCV</code>.</li>
+<li>
+<code>SGDClassifier</code>, <code>SGDRegressor</code> and <code>SGDOneClassSVM</code>, following scikit-learn’s SGD loop step for step: every loss and penalty, the learning rate schedules, averaging, class weights, early stopping, <code>warm_start</code> and <code>$partial_fit()</code>. Passive-aggressive learning is <code>learning_rate = "pa1"</code> or <code>"pa2"</code>, as in scikit-learn 1.10, which removed <code>PassiveAggressiveClassifier</code> and <code>PassiveAggressiveRegressor</code>.</li>
+<li>
+<code>LinearSVR</code>, solved to its unique optimum.</li>
+<li>
+<code>HistGradientBoostingRegressor</code> and <code>HistGradientBoostingClassifier</code>, with scikit-learn’s binning, a bin for missing values, best-first trees, all its losses, categorical features, monotonic and interaction constraints, <code>staged_predict()</code> and early stopping.</li>
+<li>
+<code>AdaBoostRegressor</code> (AdaBoost.R2).</li>
+<li>
+<code>GaussianProcessClassifier</code> (Laplace approximation, one-vs-rest or one-vs-one).</li>
+<li>Cross decomposition: <code>PLSCanonical</code>, <code>CCA</code> and <code>PLSSVD</code>.</li>
+<li>
+<code>OutputCodeClassifier</code>, <code>ClassifierChain</code> and <code>RegressorChain</code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="feature-selection-0-5-0">Feature selection<a class="anchor" aria-label="anchor" href="#feature-selection-0-5-0"></a></h3>
+<ul><li>
+<code>VarianceThreshold</code>, <code>SelectKBest</code>, <code>SelectPercentile</code>, <code>SelectFpr</code>, <code>SelectFdr</code>, <code>SelectFwe</code>, <code>GenericUnivariateSelect</code>, <code>SelectFromModel</code>, <code>RFE</code>, <code>RFECV</code> and <code>SequentialFeatureSelector</code>. They keep the names of the kept features, work inside <code>Pipeline</code> and <code>GridSearchCV</code>, and offer <code>get_support()</code>, <code>get_feature_names_out()</code> and <code>inverse_transform()</code>.</li>
+<li>Score functions <code><a href="../reference/univariate_scores.html">f_classif()</a></code>, <code><a href="../reference/univariate_scores.html">f_oneway()</a></code>, <code><a href="../reference/univariate_scores.html">f_regression()</a></code>, <code><a href="../reference/univariate_scores.html">r_regression()</a></code>, <code><a href="../reference/univariate_scores.html">chi2()</a></code>, <code><a href="../reference/mutual_info.html">mutual_info_classif()</a></code> and <code><a href="../reference/mutual_info.html">mutual_info_regression()</a></code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-unsupervised-models-0-5-0">New unsupervised models<a class="anchor" aria-label="anchor" href="#new-unsupervised-models-0-5-0"></a></h3>
+<ul><li>Gaussian mixtures (2.1): <code>GaussianMixture</code> and <code>BayesianGaussianMixture</code>, all four covariance types.</li>
+<li>Manifold learning (2.2): <code>Isomap</code>, <code>LocallyLinearEmbedding</code> (standard, Hessian, modified and LTSA), <code>SpectralEmbedding</code>, <code>ClassicalMDS</code>, <code>MDS</code> (metric and non-metric SMACOF), <code>TSNE</code> and <code><a href="../reference/trustworthiness.html">trustworthiness()</a></code>.</li>
+<li>Clustering (2.3): <code>OPTICS</code>, <code>HDBSCAN</code> and <code>Birch</code> (with <code>$partial_fit()</code>).</li>
+<li>Biclustering (2.4): <code>SpectralCoclustering</code> and <code>SpectralBiclustering</code>.</li>
+<li>Decomposition (2.5): <code>IncrementalPCA</code>, <code>KernelPCA</code>, <code>TruncatedSVD</code>, <code>FactorAnalysis</code>, <code>FastICA</code>, <code>SparsePCA</code>, <code>MiniBatchSparsePCA</code>, <code>DictionaryLearning</code>, <code>MiniBatchDictionaryLearning</code>, <code>SparseCoder</code>, <code>NMF</code>, <code>MiniBatchNMF</code> and <code>LatentDirichletAllocation</code>. The incremental and mini-batch models offer <code>$partial_fit()</code>.</li>
+<li>Covariance estimation (2.6): <code>EmpiricalCovariance</code>, <code>ShrunkCovariance</code>, <code>LedoitWolf</code>, <code>OAS</code>, <code>GraphicalLasso</code>, <code>GraphicalLassoCV</code> and <code>MinCovDet</code>, and the functions <code><a href="../reference/covariance_functions.html">empirical_covariance()</a></code>, <code><a href="../reference/covariance_functions.html">shrunk_covariance()</a></code>, <code><a href="../reference/covariance_functions.html">ledoit_wolf()</a></code> and <code><a href="../reference/covariance_functions.html">oas()</a></code>.</li>
+<li>Novelty and outlier detection (2.7): <code>EllipticEnvelope</code>, <code>IsolationForest</code> and <code>LocalOutlierFactor</code> (1 for inliers, -1 for outliers), alongside <code>OneClassSVM</code> and <code>SGDOneClassSVM</code>.</li>
+<li>Density estimation (2.8): <code>KernelDensity</code> with six kernels.</li>
+<li>
+<code>BernoulliRBM</code> (2.9), with <code>$partial_fit()</code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="parity-0-5-0">Parity<a class="anchor" aria-label="anchor" href="#parity-0-5-0"></a></h3>
+<ul><li>Deterministic models, and random ones given a fixed start, match scikit-learn to within rounding.</li>
+<li>With a whole-number <code>random_state</code>, many random models now draw from NumPy’s <code>RandomState</code> stream and reproduce scikit-learn’s fits: the neural networks, the SGD models, <code>MDS</code>, <code>MinCovDet</code>, <code>EllipticEnvelope</code>, <code>BernoulliRBM</code>, <code>KernelDensity$sample()</code>, <code>OutputCodeClassifier</code>, mutual information, <code>GaussianProcessClassifier</code> restarts and the early-stopping splits of histogram gradient boosting. <code>random_state = NULL</code> still uses R’s generator, so <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> applies.</li>
+<li>
+<code>IsolationForest</code>, <code>AdaBoostRegressor</code>, the mini-batch decomposition models, <code>LatentDirichletAllocation</code>, the biclustering models, random starts of the mixtures and the t-SNE optimisation are tested statistically.</li>
+<li>Row and feature numbers count from 1 (<code>ordering_</code> and <code>predecessor_</code> of <code>OPTICS</code>, <code>active_</code> of the LARS models, <code>get_support(indices = TRUE)</code>, <code>get_indices()</code> of the biclustering models); cluster and component labels count from 0, as before.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="changed-behaviour-0-5-0">Changed behaviour<a class="anchor" aria-label="anchor" href="#changed-behaviour-0-5-0"></a></h3>
+<ul><li>Seeded <code>MLPClassifier</code> and <code>MLPRegressor</code> fits differ from 0.4.0, because a whole-number <code>random_state</code> now follows NumPy’s stream, and momentum SGD now uses Nesterov’s update by default, as in scikit-learn.</li>
+<li>
+<code>MLPRegressor$new()</code> takes <code>loss</code> as its first argument, in scikit-learn’s order. Name <code>hidden_layer_sizes</code> when you pass it.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="not-included-0-5-0">Not included<a class="anchor" aria-label="anchor" href="#not-included-0-5-0"></a></h3>
+<p>Sparse input, sample weights, <code>n_jobs</code>, <code>RandomTreesEmbedding</code>, <code>NeighborhoodComponentsAnalysis</code> and the neighbour transformers. Each help page lists the scikit-learn options it does not support.</p>
+</div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0" id="sklearnr-040">sklearnR 0.4.0<a class="anchor" aria-label="anchor" href="#sklearnr-040"></a></h2>
 <div class="section level3">

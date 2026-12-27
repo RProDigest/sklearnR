@@ -1,5 +1,145 @@
 # Changelog
 
+## sklearnR 0.5.0
+
+This release completes the supervised models that 0.4.0 left out and
+adds the rest of the unsupervised learning guide (sections 2.1 to 2.9).
+New fits are tested against scikit-learn 1.10.0 results written by the
+`data-raw/sklearn_reference_*.py` scripts.
+
+### Neural networks
+
+- `MLPClassifier` and `MLPRegressor` gain early stopping
+  (`early_stopping`, `validation_fraction`, `validation_scores_`,
+  `best_validation_score_`, `best_loss_`, scikit-learn’s no-improvement
+  rules), `$partial_fit()` for the `"sgd"` and `"adam"` solvers,
+  `warm_start`, the `"invscaling"` and `"adaptive"` learning rates,
+  Nesterov momentum, `max_fun`, `t_`, `n_outputs_` and, for the
+  regressor, `loss = "poisson"`.
+- The `"lbfgs"` solver is now a port of SciPy’s L-BFGS-B, and the
+  losses, log-loss clipping and momentum updates follow scikit-learn’s
+  source.
+- A whole-number `random_state` draws from NumPy’s stream, so initial
+  weights, shuffles and validation splits are scikit-learn’s own and
+  seeded fits match it weight for weight.
+
+### New supervised models
+
+- Least angle regression: `Lars`, `LassoLars`, `LarsCV`, `LassoLarsCV`,
+  `LassoLarsIC` and
+  [`lars_path()`](https://rprodigest.github.io/sklearnR/reference/lars_path.md),
+  ported step for step.
+- `ARDRegression`; `QuantileRegressor`, solved exactly by a pure-R
+  simplex method; `RANSACRegressor` and `TheilSenRegressor`.
+- Cross-validated models: `LassoCV`, `ElasticNetCV`,
+  `RidgeClassifierCV`, `LogisticRegressionCV` (scikit-learn 1.10’s
+  `alphas` grid, with the older `Cs` also accepted; L2 penalty) and
+  `OrthogonalMatchingPursuitCV`.
+- Multi-task models: `MultiTaskLasso`, `MultiTaskElasticNet`,
+  `MultiTaskLassoCV` and `MultiTaskElasticNetCV`.
+- `SGDClassifier`, `SGDRegressor` and `SGDOneClassSVM`, following
+  scikit-learn’s SGD loop step for step: every loss and penalty, the
+  learning rate schedules, averaging, class weights, early stopping,
+  `warm_start` and `$partial_fit()`. Passive-aggressive learning is
+  `learning_rate = "pa1"` or `"pa2"`, as in scikit-learn 1.10, which
+  removed `PassiveAggressiveClassifier` and
+  `PassiveAggressiveRegressor`.
+- `LinearSVR`, solved to its unique optimum.
+- `HistGradientBoostingRegressor` and `HistGradientBoostingClassifier`,
+  with scikit-learn’s binning, a bin for missing values, best-first
+  trees, all its losses, categorical features, monotonic and interaction
+  constraints, `staged_predict()` and early stopping.
+- `AdaBoostRegressor` (AdaBoost.R2).
+- `GaussianProcessClassifier` (Laplace approximation, one-vs-rest or
+  one-vs-one).
+- Cross decomposition: `PLSCanonical`, `CCA` and `PLSSVD`.
+- `OutputCodeClassifier`, `ClassifierChain` and `RegressorChain`.
+
+### Feature selection
+
+- `VarianceThreshold`, `SelectKBest`, `SelectPercentile`, `SelectFpr`,
+  `SelectFdr`, `SelectFwe`, `GenericUnivariateSelect`,
+  `SelectFromModel`, `RFE`, `RFECV` and `SequentialFeatureSelector`.
+  They keep the names of the kept features, work inside `Pipeline` and
+  `GridSearchCV`, and offer `get_support()`, `get_feature_names_out()`
+  and `inverse_transform()`.
+- Score functions
+  [`f_classif()`](https://rprodigest.github.io/sklearnR/reference/univariate_scores.md),
+  [`f_oneway()`](https://rprodigest.github.io/sklearnR/reference/univariate_scores.md),
+  [`f_regression()`](https://rprodigest.github.io/sklearnR/reference/univariate_scores.md),
+  [`r_regression()`](https://rprodigest.github.io/sklearnR/reference/univariate_scores.md),
+  [`chi2()`](https://rprodigest.github.io/sklearnR/reference/univariate_scores.md),
+  [`mutual_info_classif()`](https://rprodigest.github.io/sklearnR/reference/mutual_info.md)
+  and
+  [`mutual_info_regression()`](https://rprodigest.github.io/sklearnR/reference/mutual_info.md).
+
+### New unsupervised models
+
+- Gaussian mixtures (2.1): `GaussianMixture` and
+  `BayesianGaussianMixture`, all four covariance types.
+- Manifold learning (2.2): `Isomap`, `LocallyLinearEmbedding` (standard,
+  Hessian, modified and LTSA), `SpectralEmbedding`, `ClassicalMDS`,
+  `MDS` (metric and non-metric SMACOF), `TSNE` and
+  [`trustworthiness()`](https://rprodigest.github.io/sklearnR/reference/trustworthiness.md).
+- Clustering (2.3): `OPTICS`, `HDBSCAN` and `Birch` (with
+  `$partial_fit()`).
+- Biclustering (2.4): `SpectralCoclustering` and `SpectralBiclustering`.
+- Decomposition (2.5): `IncrementalPCA`, `KernelPCA`, `TruncatedSVD`,
+  `FactorAnalysis`, `FastICA`, `SparsePCA`, `MiniBatchSparsePCA`,
+  `DictionaryLearning`, `MiniBatchDictionaryLearning`, `SparseCoder`,
+  `NMF`, `MiniBatchNMF` and `LatentDirichletAllocation`. The incremental
+  and mini-batch models offer `$partial_fit()`.
+- Covariance estimation (2.6): `EmpiricalCovariance`,
+  `ShrunkCovariance`, `LedoitWolf`, `OAS`, `GraphicalLasso`,
+  `GraphicalLassoCV` and `MinCovDet`, and the functions
+  [`empirical_covariance()`](https://rprodigest.github.io/sklearnR/reference/covariance_functions.md),
+  [`shrunk_covariance()`](https://rprodigest.github.io/sklearnR/reference/covariance_functions.md),
+  [`ledoit_wolf()`](https://rprodigest.github.io/sklearnR/reference/covariance_functions.md)
+  and
+  [`oas()`](https://rprodigest.github.io/sklearnR/reference/covariance_functions.md).
+- Novelty and outlier detection (2.7): `EllipticEnvelope`,
+  `IsolationForest` and `LocalOutlierFactor` (1 for inliers, -1 for
+  outliers), alongside `OneClassSVM` and `SGDOneClassSVM`.
+- Density estimation (2.8): `KernelDensity` with six kernels.
+- `BernoulliRBM` (2.9), with `$partial_fit()`.
+
+### Parity
+
+- Deterministic models, and random ones given a fixed start, match
+  scikit-learn to within rounding.
+- With a whole-number `random_state`, many random models now draw from
+  NumPy’s `RandomState` stream and reproduce scikit-learn’s fits: the
+  neural networks, the SGD models, `MDS`, `MinCovDet`,
+  `EllipticEnvelope`, `BernoulliRBM`, `KernelDensity$sample()`,
+  `OutputCodeClassifier`, mutual information,
+  `GaussianProcessClassifier` restarts and the early-stopping splits of
+  histogram gradient boosting. `random_state = NULL` still uses R’s
+  generator, so [`set.seed()`](https://rdrr.io/r/base/Random.html)
+  applies.
+- `IsolationForest`, `AdaBoostRegressor`, the mini-batch decomposition
+  models, `LatentDirichletAllocation`, the biclustering models, random
+  starts of the mixtures and the t-SNE optimisation are tested
+  statistically.
+- Row and feature numbers count from 1 (`ordering_` and `predecessor_`
+  of `OPTICS`, `active_` of the LARS models,
+  `get_support(indices = TRUE)`, `get_indices()` of the biclustering
+  models); cluster and component labels count from 0, as before.
+
+### Changed behaviour
+
+- Seeded `MLPClassifier` and `MLPRegressor` fits differ from 0.4.0,
+  because a whole-number `random_state` now follows NumPy’s stream, and
+  momentum SGD now uses Nesterov’s update by default, as in
+  scikit-learn.
+- `MLPRegressor$new()` takes `loss` as its first argument, in
+  scikit-learn’s order. Name `hidden_layer_sizes` when you pass it.
+
+### Not included
+
+Sparse input, sample weights, `n_jobs`, `RandomTreesEmbedding`,
+`NeighborhoodComponentsAnalysis` and the neighbour transformers. Each
+help page lists the scikit-learn options it does not support.
+
 ## sklearnR 0.4.0
 
 ### New supervised models

@@ -46,7 +46,7 @@ classifiers, `classes_`.
 tree <- DecisionTreeClassifier$new(max_depth = 2)$fit(iris[1:4], iris$Species)
 tree$feature_importances_
 #> Sepal.Length  Sepal.Width Petal.Length  Petal.Width 
-#>            0            0            0            1 
+#>     0.000000     0.000000     0.561991     0.438009 
 tree$predict(iris[c(1, 51, 101), 1:4])
 #> [1] "setosa"     "versicolor" "virginica" 
 ```

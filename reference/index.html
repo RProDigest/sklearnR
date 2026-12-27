@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sklearnR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -73,6 +73,64 @@
 
         </dt>
         <dd>Principal component analysis</dd>
+      </dl></div><div class="section level2">
+      <h2 id="feature-selection">Feature selection<a class="anchor" aria-label="anchor" href="#feature-selection"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="VarianceThreshold.html">VarianceThreshold</a></code>
+
+        </dt>
+        <dd>Remove low-variance features</dd>
+
+        <dt>
+
+          <code><a href="univariate_selection.html">univariate_selection</a></code> <code><a href="univariate_selection.html">SelectKBest</a></code> <code><a href="univariate_selection.html">SelectPercentile</a></code> <code><a href="univariate_selection.html">SelectFpr</a></code> <code><a href="univariate_selection.html">SelectFdr</a></code> <code><a href="univariate_selection.html">SelectFwe</a></code> <code><a href="univariate_selection.html">GenericUnivariateSelect</a></code>
+
+        </dt>
+        <dd>Select features by univariate tests</dd>
+
+        <dt>
+
+          <code><a href="univariate_scores.html">f_oneway()</a></code> <code><a href="univariate_scores.html">f_classif()</a></code> <code><a href="univariate_scores.html">chi2()</a></code> <code><a href="univariate_scores.html">r_regression()</a></code> <code><a href="univariate_scores.html">f_regression()</a></code>
+
+        </dt>
+        <dd>Univariate scores for feature selection</dd>
+
+        <dt>
+
+          <code><a href="mutual_info.html">mutual_info_regression()</a></code> <code><a href="mutual_info.html">mutual_info_classif()</a></code>
+
+        </dt>
+        <dd>Mutual information between features and a target</dd>
+
+        <dt>
+
+          <code><a href="SelectFromModel.html">SelectFromModel</a></code>
+
+        </dt>
+        <dd>Select features by a model's importances</dd>
+
+        <dt>
+
+          <code><a href="rfe.html">rfe</a></code> <code><a href="rfe.html">RFE</a></code> <code><a href="rfe.html">RFECV</a></code>
+
+        </dt>
+        <dd>Recursive feature elimination</dd>
+
+        <dt>
+
+          <code><a href="SequentialFeatureSelector.html">SequentialFeatureSelector</a></code>
+
+        </dt>
+        <dd>Sequential feature selection</dd>
       </dl></div><div class="section level2">
       <h2 id="linear-models">Linear models<a class="anchor" aria-label="anchor" href="#linear-models"></a></h2>
 
@@ -152,6 +210,104 @@
 
         </dt>
         <dd>Perceptron</dd>
+
+        <dt>
+
+          <code><a href="lars.html">lars</a></code> <code><a href="lars.html">Lars</a></code> <code><a href="lars.html">LassoLars</a></code>
+
+        </dt>
+        <dd>Least angle regression and LARS lasso</dd>
+
+        <dt>
+
+          <code><a href="lars_cv.html">lars_cv</a></code> <code><a href="lars_cv.html">LarsCV</a></code> <code><a href="lars_cv.html">LassoLarsCV</a></code>
+
+        </dt>
+        <dd>Cross-validated least angle regression</dd>
+
+        <dt>
+
+          <code><a href="LassoLarsIC.html">LassoLarsIC</a></code>
+
+        </dt>
+        <dd>LARS lasso with an information criterion</dd>
+
+        <dt>
+
+          <code><a href="lars_path.html">lars_path()</a></code>
+
+        </dt>
+        <dd>Least angle regression path</dd>
+
+        <dt>
+
+          <code><a href="ARDRegression.html">ARDRegression</a></code>
+
+        </dt>
+        <dd>Automatic relevance determination regression</dd>
+
+        <dt>
+
+          <code><a href="QuantileRegressor.html">QuantileRegressor</a></code>
+
+        </dt>
+        <dd>Quantile regression</dd>
+
+        <dt>
+
+          <code><a href="RANSACRegressor.html">RANSACRegressor</a></code>
+
+        </dt>
+        <dd>RANSAC regression</dd>
+
+        <dt>
+
+          <code><a href="TheilSenRegressor.html">TheilSenRegressor</a></code>
+
+        </dt>
+        <dd>Theil-Sen regression</dd>
+
+        <dt>
+
+          <code><a href="elastic_net_cv.html">elastic_net_cv</a></code> <code><a href="elastic_net_cv.html">LassoCV</a></code> <code><a href="elastic_net_cv.html">ElasticNetCV</a></code>
+
+        </dt>
+        <dd>Lasso and elastic net with built-in cross-validation</dd>
+
+        <dt>
+
+          <code><a href="RidgeClassifierCV.html">RidgeClassifierCV</a></code>
+
+        </dt>
+        <dd>Ridge classification with built-in cross-validation</dd>
+
+        <dt>
+
+          <code><a href="LogisticRegressionCV.html">LogisticRegressionCV</a></code>
+
+        </dt>
+        <dd>Logistic regression with built-in cross-validation</dd>
+
+        <dt>
+
+          <code><a href="OrthogonalMatchingPursuitCV.html">OrthogonalMatchingPursuitCV</a></code>
+
+        </dt>
+        <dd>Orthogonal matching pursuit with built-in cross-validation</dd>
+
+        <dt>
+
+          <code><a href="multi_task_elastic_net.html">multi_task_elastic_net</a></code> <code><a href="multi_task_elastic_net.html">MultiTaskLasso</a></code> <code><a href="multi_task_elastic_net.html">MultiTaskElasticNet</a></code> <code><a href="multi_task_elastic_net.html">MultiTaskLassoCV</a></code> <code><a href="multi_task_elastic_net.html">MultiTaskElasticNetCV</a></code>
+
+        </dt>
+        <dd>Multi-task lasso and elastic net</dd>
+
+        <dt>
+
+          <code><a href="sgd.html">sgd</a></code> <code><a href="sgd.html">SGDClassifier</a></code> <code><a href="sgd.html">SGDRegressor</a></code> <code><a href="sgd.html">SGDOneClassSVM</a></code>
+
+        </dt>
+        <dd>Linear models fitted by stochastic gradient descent</dd>
       </dl></div><div class="section level2">
       <h2 id="discriminant-analysis-and-naive-bayes">Discriminant analysis and naive Bayes<a class="anchor" aria-label="anchor" href="#discriminant-analysis-and-naive-bayes"></a></h2>
 
@@ -201,10 +357,24 @@
 
         <dt>
 
+          <code><a href="LinearSVR.html">LinearSVR</a></code>
+
+        </dt>
+        <dd>Linear support vector regression</dd>
+
+        <dt>
+
           <code><a href="GaussianProcessRegressor.html">GaussianProcessRegressor</a></code>
 
         </dt>
         <dd>Gaussian process regression</dd>
+
+        <dt>
+
+          <code><a href="GaussianProcessClassifier.html">GaussianProcessClassifier</a></code>
+
+        </dt>
+        <dd>Gaussian process classification</dd>
       </dl></div><div class="section level2">
       <h2 id="nearest-neighbours">Nearest neighbours<a class="anchor" aria-label="anchor" href="#nearest-neighbours"></a></h2>
 
@@ -261,10 +431,24 @@
 
         <dt>
 
+          <code><a href="hist_gradient_boosting.html">hist_gradient_boosting</a></code> <code><a href="hist_gradient_boosting.html">HistGradientBoostingRegressor</a></code> <code><a href="hist_gradient_boosting.html">HistGradientBoostingClassifier</a></code>
+
+        </dt>
+        <dd>Histogram-based gradient boosting</dd>
+
+        <dt>
+
           <code><a href="AdaBoostClassifier.html">AdaBoostClassifier</a></code>
 
         </dt>
         <dd>AdaBoost</dd>
+
+        <dt>
+
+          <code><a href="AdaBoostRegressor.html">AdaBoostRegressor</a></code>
+
+        </dt>
+        <dd>AdaBoost regression</dd>
 
         <dt>
 
@@ -298,6 +482,13 @@
 
         <dt>
 
+          <code><a href="cross_decomposition.html">cross_decomposition</a></code> <code><a href="cross_decomposition.html">PLSCanonical</a></code> <code><a href="cross_decomposition.html">CCA</a></code> <code><a href="cross_decomposition.html">PLSSVD</a></code>
+
+        </dt>
+        <dd>Canonical PLS, CCA and PLS-SVD</dd>
+
+        <dt>
+
           <code><a href="IsotonicRegression.html">IsotonicRegression</a></code>
 
         </dt>
@@ -316,6 +507,20 @@
 
         </dt>
         <dd>Multiclass and multi-output strategies</dd>
+
+        <dt>
+
+          <code><a href="OutputCodeClassifier.html">OutputCodeClassifier</a></code>
+
+        </dt>
+        <dd>Error-correcting output codes</dd>
+
+        <dt>
+
+          <code><a href="chains.html">chains</a></code> <code><a href="chains.html">ClassifierChain</a></code> <code><a href="chains.html">RegressorChain</a></code>
+
+        </dt>
+        <dd>Classifier and regressor chains</dd>
 
         <dt>
 
@@ -388,6 +593,238 @@
 
         </dt>
         <dd>Spectral clustering</dd>
+
+        <dt>
+
+          <code><a href="OPTICS.html">OPTICS</a></code>
+
+        </dt>
+        <dd>Ordering points to identify the clustering structure (OPTICS)</dd>
+
+        <dt>
+
+          <code><a href="HDBSCAN.html">HDBSCAN</a></code>
+
+        </dt>
+        <dd>Hierarchical density-based clustering (HDBSCAN)</dd>
+
+        <dt>
+
+          <code><a href="Birch.html">Birch</a></code>
+
+        </dt>
+        <dd>Balanced iterative reducing and clustering using hierarchies (Birch)</dd>
+      </dl></div><div class="section level2">
+      <h2 id="gaussian-mixtures-and-biclustering">Gaussian mixtures and biclustering<a class="anchor" aria-label="anchor" href="#gaussian-mixtures-and-biclustering"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="gaussian_mixture.html">gaussian_mixture</a></code> <code><a href="gaussian_mixture.html">GaussianMixture</a></code> <code><a href="gaussian_mixture.html">BayesianGaussianMixture</a></code>
+
+        </dt>
+        <dd>Gaussian mixture models</dd>
+
+        <dt>
+
+          <code><a href="spectral_biclustering.html">spectral_biclustering</a></code> <code><a href="spectral_biclustering.html">SpectralCoclustering</a></code> <code><a href="spectral_biclustering.html">SpectralBiclustering</a></code>
+
+        </dt>
+        <dd>Spectral co-clustering and biclustering</dd>
+      </dl></div><div class="section level2">
+      <h2 id="manifold-learning">Manifold learning<a class="anchor" aria-label="anchor" href="#manifold-learning"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="Isomap.html">Isomap</a></code>
+
+        </dt>
+        <dd>Isomap embedding</dd>
+
+        <dt>
+
+          <code><a href="LocallyLinearEmbedding.html">LocallyLinearEmbedding</a></code>
+
+        </dt>
+        <dd>Locally linear embedding</dd>
+
+        <dt>
+
+          <code><a href="SpectralEmbedding.html">SpectralEmbedding</a></code>
+
+        </dt>
+        <dd>Spectral embedding</dd>
+
+        <dt>
+
+          <code><a href="ClassicalMDS.html">ClassicalMDS</a></code>
+
+        </dt>
+        <dd>Classical multidimensional scaling</dd>
+
+        <dt>
+
+          <code><a href="MDS.html">MDS</a></code>
+
+        </dt>
+        <dd>Multidimensional scaling by SMACOF</dd>
+
+        <dt>
+
+          <code><a href="TSNE.html">TSNE</a></code>
+
+        </dt>
+        <dd>t-distributed stochastic neighbour embedding</dd>
+
+        <dt>
+
+          <code><a href="trustworthiness.html">trustworthiness()</a></code>
+
+        </dt>
+        <dd>Trustworthiness of an embedding</dd>
+      </dl></div><div class="section level2">
+      <h2 id="matrix-decomposition">Matrix decomposition<a class="anchor" aria-label="anchor" href="#matrix-decomposition"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="IncrementalPCA.html">IncrementalPCA</a></code>
+
+        </dt>
+        <dd>Incremental principal component analysis</dd>
+
+        <dt>
+
+          <code><a href="KernelPCA.html">KernelPCA</a></code>
+
+        </dt>
+        <dd>Kernel principal component analysis</dd>
+
+        <dt>
+
+          <code><a href="TruncatedSVD.html">TruncatedSVD</a></code>
+
+        </dt>
+        <dd>Truncated singular value decomposition</dd>
+
+        <dt>
+
+          <code><a href="FactorAnalysis.html">FactorAnalysis</a></code>
+
+        </dt>
+        <dd>Factor analysis</dd>
+
+        <dt>
+
+          <code><a href="FastICA.html">FastICA</a></code>
+
+        </dt>
+        <dd>Independent component analysis</dd>
+
+        <dt>
+
+          <code><a href="sparse_pca.html">sparse_pca</a></code> <code><a href="sparse_pca.html">SparsePCA</a></code> <code><a href="sparse_pca.html">MiniBatchSparsePCA</a></code>
+
+        </dt>
+        <dd>Sparse principal component analysis</dd>
+
+        <dt>
+
+          <code><a href="dictionary_learning.html">dictionary_learning</a></code> <code><a href="dictionary_learning.html">SparseCoder</a></code> <code><a href="dictionary_learning.html">DictionaryLearning</a></code> <code><a href="dictionary_learning.html">MiniBatchDictionaryLearning</a></code>
+
+        </dt>
+        <dd>Sparse coding and dictionary learning</dd>
+
+        <dt>
+
+          <code><a href="nmf.html">nmf</a></code> <code><a href="nmf.html">NMF</a></code> <code><a href="nmf.html">MiniBatchNMF</a></code>
+
+        </dt>
+        <dd>Non-negative matrix factorisation</dd>
+
+        <dt>
+
+          <code><a href="LatentDirichletAllocation.html">LatentDirichletAllocation</a></code>
+
+        </dt>
+        <dd>Latent Dirichlet allocation</dd>
+      </dl></div><div class="section level2">
+      <h2 id="covariance-outliers-and-density">Covariance, outliers and density<a class="anchor" aria-label="anchor" href="#covariance-outliers-and-density"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="covariance.html">covariance</a></code> <code><a href="covariance.html">EmpiricalCovariance</a></code> <code><a href="covariance.html">ShrunkCovariance</a></code> <code><a href="covariance.html">LedoitWolf</a></code> <code><a href="covariance.html">OAS</a></code> <code><a href="covariance.html">GraphicalLasso</a></code> <code><a href="covariance.html">GraphicalLassoCV</a></code> <code><a href="covariance.html">MinCovDet</a></code>
+
+        </dt>
+        <dd>Covariance estimators</dd>
+
+        <dt>
+
+          <code><a href="covariance_functions.html">empirical_covariance()</a></code> <code><a href="covariance_functions.html">shrunk_covariance()</a></code> <code><a href="covariance_functions.html">ledoit_wolf()</a></code> <code><a href="covariance_functions.html">oas()</a></code>
+
+        </dt>
+        <dd>Covariance of the columns of a matrix</dd>
+
+        <dt>
+
+          <code><a href="EllipticEnvelope.html">EllipticEnvelope</a></code>
+
+        </dt>
+        <dd>Outlier detection with a robust covariance</dd>
+
+        <dt>
+
+          <code><a href="IsolationForest.html">IsolationForest</a></code>
+
+        </dt>
+        <dd>Isolation forest</dd>
+
+        <dt>
+
+          <code><a href="LocalOutlierFactor.html">LocalOutlierFactor</a></code>
+
+        </dt>
+        <dd>Local outlier factor</dd>
+
+        <dt>
+
+          <code><a href="KernelDensity.html">KernelDensity</a></code>
+
+        </dt>
+        <dd>Kernel density estimation</dd>
+
+        <dt>
+
+          <code><a href="BernoulliRBM.html">BernoulliRBM</a></code>
+
+        </dt>
+        <dd>Bernoulli restricted Boltzmann machine</dd>
       </dl></div><div class="section level2">
       <h2 id="pipelines-and-model-selection">Pipelines and model selection<a class="anchor" aria-label="anchor" href="#pipelines-and-model-selection"></a></h2>
 

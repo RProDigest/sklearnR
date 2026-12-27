@@ -11,6 +11,36 @@
 - [`PCA`](https://rprodigest.github.io/sklearnR/reference/PCA.md) :
   Principal component analysis
 
+## Feature selection
+
+- [`VarianceThreshold`](https://rprodigest.github.io/sklearnR/reference/VarianceThreshold.md)
+  : Remove low-variance features
+- [`univariate_selection`](https://rprodigest.github.io/sklearnR/reference/univariate_selection.md)
+  [`SelectKBest`](https://rprodigest.github.io/sklearnR/reference/univariate_selection.md)
+  [`SelectPercentile`](https://rprodigest.github.io/sklearnR/reference/univariate_selection.md)
+  [`SelectFpr`](https://rprodigest.github.io/sklearnR/reference/univariate_selection.md)
+  [`SelectFdr`](https://rprodigest.github.io/sklearnR/reference/univariate_selection.md)
+  [`SelectFwe`](https://rprodigest.github.io/sklearnR/reference/univariate_selection.md)
+  [`GenericUnivariateSelect`](https://rprodigest.github.io/sklearnR/reference/univariate_selection.md)
+  : Select features by univariate tests
+- [`f_oneway()`](https://rprodigest.github.io/sklearnR/reference/univariate_scores.md)
+  [`f_classif()`](https://rprodigest.github.io/sklearnR/reference/univariate_scores.md)
+  [`chi2()`](https://rprodigest.github.io/sklearnR/reference/univariate_scores.md)
+  [`r_regression()`](https://rprodigest.github.io/sklearnR/reference/univariate_scores.md)
+  [`f_regression()`](https://rprodigest.github.io/sklearnR/reference/univariate_scores.md)
+  : Univariate scores for feature selection
+- [`mutual_info_regression()`](https://rprodigest.github.io/sklearnR/reference/mutual_info.md)
+  [`mutual_info_classif()`](https://rprodigest.github.io/sklearnR/reference/mutual_info.md)
+  : Mutual information between features and a target
+- [`SelectFromModel`](https://rprodigest.github.io/sklearnR/reference/SelectFromModel.md)
+  : Select features by a model's importances
+- [`rfe`](https://rprodigest.github.io/sklearnR/reference/rfe.md)
+  [`RFE`](https://rprodigest.github.io/sklearnR/reference/rfe.md)
+  [`RFECV`](https://rprodigest.github.io/sklearnR/reference/rfe.md) :
+  Recursive feature elimination
+- [`SequentialFeatureSelector`](https://rprodigest.github.io/sklearnR/reference/SequentialFeatureSelector.md)
+  : Sequential feature selection
+
 ## Linear models
 
 - [`LinearRegression`](https://rprodigest.github.io/sklearnR/reference/LinearRegression.md)
@@ -40,6 +70,47 @@
   : Orthogonal matching pursuit
 - [`Perceptron`](https://rprodigest.github.io/sklearnR/reference/Perceptron.md)
   : Perceptron
+- [`lars`](https://rprodigest.github.io/sklearnR/reference/lars.md)
+  [`Lars`](https://rprodigest.github.io/sklearnR/reference/lars.md)
+  [`LassoLars`](https://rprodigest.github.io/sklearnR/reference/lars.md)
+  : Least angle regression and LARS lasso
+- [`lars_cv`](https://rprodigest.github.io/sklearnR/reference/lars_cv.md)
+  [`LarsCV`](https://rprodigest.github.io/sklearnR/reference/lars_cv.md)
+  [`LassoLarsCV`](https://rprodigest.github.io/sklearnR/reference/lars_cv.md)
+  : Cross-validated least angle regression
+- [`LassoLarsIC`](https://rprodigest.github.io/sklearnR/reference/LassoLarsIC.md)
+  : LARS lasso with an information criterion
+- [`lars_path()`](https://rprodigest.github.io/sklearnR/reference/lars_path.md)
+  : Least angle regression path
+- [`ARDRegression`](https://rprodigest.github.io/sklearnR/reference/ARDRegression.md)
+  : Automatic relevance determination regression
+- [`QuantileRegressor`](https://rprodigest.github.io/sklearnR/reference/QuantileRegressor.md)
+  : Quantile regression
+- [`RANSACRegressor`](https://rprodigest.github.io/sklearnR/reference/RANSACRegressor.md)
+  : RANSAC regression
+- [`TheilSenRegressor`](https://rprodigest.github.io/sklearnR/reference/TheilSenRegressor.md)
+  : Theil-Sen regression
+- [`elastic_net_cv`](https://rprodigest.github.io/sklearnR/reference/elastic_net_cv.md)
+  [`LassoCV`](https://rprodigest.github.io/sklearnR/reference/elastic_net_cv.md)
+  [`ElasticNetCV`](https://rprodigest.github.io/sklearnR/reference/elastic_net_cv.md)
+  : Lasso and elastic net with built-in cross-validation
+- [`RidgeClassifierCV`](https://rprodigest.github.io/sklearnR/reference/RidgeClassifierCV.md)
+  : Ridge classification with built-in cross-validation
+- [`LogisticRegressionCV`](https://rprodigest.github.io/sklearnR/reference/LogisticRegressionCV.md)
+  : Logistic regression with built-in cross-validation
+- [`OrthogonalMatchingPursuitCV`](https://rprodigest.github.io/sklearnR/reference/OrthogonalMatchingPursuitCV.md)
+  : Orthogonal matching pursuit with built-in cross-validation
+- [`multi_task_elastic_net`](https://rprodigest.github.io/sklearnR/reference/multi_task_elastic_net.md)
+  [`MultiTaskLasso`](https://rprodigest.github.io/sklearnR/reference/multi_task_elastic_net.md)
+  [`MultiTaskElasticNet`](https://rprodigest.github.io/sklearnR/reference/multi_task_elastic_net.md)
+  [`MultiTaskLassoCV`](https://rprodigest.github.io/sklearnR/reference/multi_task_elastic_net.md)
+  [`MultiTaskElasticNetCV`](https://rprodigest.github.io/sklearnR/reference/multi_task_elastic_net.md)
+  : Multi-task lasso and elastic net
+- [`sgd`](https://rprodigest.github.io/sklearnR/reference/sgd.md)
+  [`SGDClassifier`](https://rprodigest.github.io/sklearnR/reference/sgd.md)
+  [`SGDRegressor`](https://rprodigest.github.io/sklearnR/reference/sgd.md)
+  [`SGDOneClassSVM`](https://rprodigest.github.io/sklearnR/reference/sgd.md)
+  : Linear models fitted by stochastic gradient descent
 
 ## Discriminant analysis and naive Bayes
 
@@ -67,8 +138,12 @@
   [`OneClassSVM`](https://rprodigest.github.io/sklearnR/reference/svm.md)
   [`LinearSVC`](https://rprodigest.github.io/sklearnR/reference/svm.md)
   : Support vector machines
+- [`LinearSVR`](https://rprodigest.github.io/sklearnR/reference/LinearSVR.md)
+  : Linear support vector regression
 - [`GaussianProcessRegressor`](https://rprodigest.github.io/sklearnR/reference/GaussianProcessRegressor.md)
   : Gaussian process regression
+- [`GaussianProcessClassifier`](https://rprodigest.github.io/sklearnR/reference/GaussianProcessClassifier.md)
+  : Gaussian process classification
 
 ## Nearest neighbours
 
@@ -101,8 +176,14 @@
   [`GradientBoostingRegressor`](https://rprodigest.github.io/sklearnR/reference/gradient_boosting.md)
   [`GradientBoostingClassifier`](https://rprodigest.github.io/sklearnR/reference/gradient_boosting.md)
   : Gradient boosting
+- [`hist_gradient_boosting`](https://rprodigest.github.io/sklearnR/reference/hist_gradient_boosting.md)
+  [`HistGradientBoostingRegressor`](https://rprodigest.github.io/sklearnR/reference/hist_gradient_boosting.md)
+  [`HistGradientBoostingClassifier`](https://rprodigest.github.io/sklearnR/reference/hist_gradient_boosting.md)
+  : Histogram-based gradient boosting
 - [`AdaBoostClassifier`](https://rprodigest.github.io/sklearnR/reference/AdaBoostClassifier.md)
   : AdaBoost
+- [`AdaBoostRegressor`](https://rprodigest.github.io/sklearnR/reference/AdaBoostRegressor.md)
+  : AdaBoost regression
 - [`bagging`](https://rprodigest.github.io/sklearnR/reference/bagging.md)
   [`BaggingClassifier`](https://rprodigest.github.io/sklearnR/reference/bagging.md)
   [`BaggingRegressor`](https://rprodigest.github.io/sklearnR/reference/bagging.md)
@@ -118,6 +199,11 @@
 
 - [`PLSRegression`](https://rprodigest.github.io/sklearnR/reference/PLSRegression.md)
   : Partial least squares regression
+- [`cross_decomposition`](https://rprodigest.github.io/sklearnR/reference/cross_decomposition.md)
+  [`PLSCanonical`](https://rprodigest.github.io/sklearnR/reference/cross_decomposition.md)
+  [`CCA`](https://rprodigest.github.io/sklearnR/reference/cross_decomposition.md)
+  [`PLSSVD`](https://rprodigest.github.io/sklearnR/reference/cross_decomposition.md)
+  : Canonical PLS, CCA and PLS-SVD
 - [`IsotonicRegression`](https://rprodigest.github.io/sklearnR/reference/IsotonicRegression.md)
   : Isotonic regression
 - [`mlp`](https://rprodigest.github.io/sklearnR/reference/mlp.md)
@@ -130,6 +216,12 @@
   [`MultiOutputRegressor`](https://rprodigest.github.io/sklearnR/reference/multiclass.md)
   [`MultiOutputClassifier`](https://rprodigest.github.io/sklearnR/reference/multiclass.md)
   : Multiclass and multi-output strategies
+- [`OutputCodeClassifier`](https://rprodigest.github.io/sklearnR/reference/OutputCodeClassifier.md)
+  : Error-correcting output codes
+- [`chains`](https://rprodigest.github.io/sklearnR/reference/chains.md)
+  [`ClassifierChain`](https://rprodigest.github.io/sklearnR/reference/chains.md)
+  [`RegressorChain`](https://rprodigest.github.io/sklearnR/reference/chains.md)
+  : Classifier and regressor chains
 - [`semi_supervised`](https://rprodigest.github.io/sklearnR/reference/semi_supervised.md)
   [`LabelPropagation`](https://rprodigest.github.io/sklearnR/reference/semi_supervised.md)
   [`LabelSpreading`](https://rprodigest.github.io/sklearnR/reference/semi_supervised.md)
@@ -159,6 +251,95 @@
   : Hierarchical clustering
 - [`SpectralClustering`](https://rprodigest.github.io/sklearnR/reference/SpectralClustering.md)
   : Spectral clustering
+- [`OPTICS`](https://rprodigest.github.io/sklearnR/reference/OPTICS.md)
+  : Ordering points to identify the clustering structure (OPTICS)
+- [`HDBSCAN`](https://rprodigest.github.io/sklearnR/reference/HDBSCAN.md)
+  : Hierarchical density-based clustering (HDBSCAN)
+- [`Birch`](https://rprodigest.github.io/sklearnR/reference/Birch.md) :
+  Balanced iterative reducing and clustering using hierarchies (Birch)
+
+## Gaussian mixtures and biclustering
+
+- [`gaussian_mixture`](https://rprodigest.github.io/sklearnR/reference/gaussian_mixture.md)
+  [`GaussianMixture`](https://rprodigest.github.io/sklearnR/reference/gaussian_mixture.md)
+  [`BayesianGaussianMixture`](https://rprodigest.github.io/sklearnR/reference/gaussian_mixture.md)
+  : Gaussian mixture models
+- [`spectral_biclustering`](https://rprodigest.github.io/sklearnR/reference/spectral_biclustering.md)
+  [`SpectralCoclustering`](https://rprodigest.github.io/sklearnR/reference/spectral_biclustering.md)
+  [`SpectralBiclustering`](https://rprodigest.github.io/sklearnR/reference/spectral_biclustering.md)
+  : Spectral co-clustering and biclustering
+
+## Manifold learning
+
+- [`Isomap`](https://rprodigest.github.io/sklearnR/reference/Isomap.md)
+  : Isomap embedding
+- [`LocallyLinearEmbedding`](https://rprodigest.github.io/sklearnR/reference/LocallyLinearEmbedding.md)
+  : Locally linear embedding
+- [`SpectralEmbedding`](https://rprodigest.github.io/sklearnR/reference/SpectralEmbedding.md)
+  : Spectral embedding
+- [`ClassicalMDS`](https://rprodigest.github.io/sklearnR/reference/ClassicalMDS.md)
+  : Classical multidimensional scaling
+- [`MDS`](https://rprodigest.github.io/sklearnR/reference/MDS.md) :
+  Multidimensional scaling by SMACOF
+- [`TSNE`](https://rprodigest.github.io/sklearnR/reference/TSNE.md) :
+  t-distributed stochastic neighbour embedding
+- [`trustworthiness()`](https://rprodigest.github.io/sklearnR/reference/trustworthiness.md)
+  : Trustworthiness of an embedding
+
+## Matrix decomposition
+
+- [`IncrementalPCA`](https://rprodigest.github.io/sklearnR/reference/IncrementalPCA.md)
+  : Incremental principal component analysis
+- [`KernelPCA`](https://rprodigest.github.io/sklearnR/reference/KernelPCA.md)
+  : Kernel principal component analysis
+- [`TruncatedSVD`](https://rprodigest.github.io/sklearnR/reference/TruncatedSVD.md)
+  : Truncated singular value decomposition
+- [`FactorAnalysis`](https://rprodigest.github.io/sklearnR/reference/FactorAnalysis.md)
+  : Factor analysis
+- [`FastICA`](https://rprodigest.github.io/sklearnR/reference/FastICA.md)
+  : Independent component analysis
+- [`sparse_pca`](https://rprodigest.github.io/sklearnR/reference/sparse_pca.md)
+  [`SparsePCA`](https://rprodigest.github.io/sklearnR/reference/sparse_pca.md)
+  [`MiniBatchSparsePCA`](https://rprodigest.github.io/sklearnR/reference/sparse_pca.md)
+  : Sparse principal component analysis
+- [`dictionary_learning`](https://rprodigest.github.io/sklearnR/reference/dictionary_learning.md)
+  [`SparseCoder`](https://rprodigest.github.io/sklearnR/reference/dictionary_learning.md)
+  [`DictionaryLearning`](https://rprodigest.github.io/sklearnR/reference/dictionary_learning.md)
+  [`MiniBatchDictionaryLearning`](https://rprodigest.github.io/sklearnR/reference/dictionary_learning.md)
+  : Sparse coding and dictionary learning
+- [`nmf`](https://rprodigest.github.io/sklearnR/reference/nmf.md)
+  [`NMF`](https://rprodigest.github.io/sklearnR/reference/nmf.md)
+  [`MiniBatchNMF`](https://rprodigest.github.io/sklearnR/reference/nmf.md)
+  : Non-negative matrix factorisation
+- [`LatentDirichletAllocation`](https://rprodigest.github.io/sklearnR/reference/LatentDirichletAllocation.md)
+  : Latent Dirichlet allocation
+
+## Covariance, outliers and density
+
+- [`covariance`](https://rprodigest.github.io/sklearnR/reference/covariance.md)
+  [`EmpiricalCovariance`](https://rprodigest.github.io/sklearnR/reference/covariance.md)
+  [`ShrunkCovariance`](https://rprodigest.github.io/sklearnR/reference/covariance.md)
+  [`LedoitWolf`](https://rprodigest.github.io/sklearnR/reference/covariance.md)
+  [`OAS`](https://rprodigest.github.io/sklearnR/reference/covariance.md)
+  [`GraphicalLasso`](https://rprodigest.github.io/sklearnR/reference/covariance.md)
+  [`GraphicalLassoCV`](https://rprodigest.github.io/sklearnR/reference/covariance.md)
+  [`MinCovDet`](https://rprodigest.github.io/sklearnR/reference/covariance.md)
+  : Covariance estimators
+- [`empirical_covariance()`](https://rprodigest.github.io/sklearnR/reference/covariance_functions.md)
+  [`shrunk_covariance()`](https://rprodigest.github.io/sklearnR/reference/covariance_functions.md)
+  [`ledoit_wolf()`](https://rprodigest.github.io/sklearnR/reference/covariance_functions.md)
+  [`oas()`](https://rprodigest.github.io/sklearnR/reference/covariance_functions.md)
+  : Covariance of the columns of a matrix
+- [`EllipticEnvelope`](https://rprodigest.github.io/sklearnR/reference/EllipticEnvelope.md)
+  : Outlier detection with a robust covariance
+- [`IsolationForest`](https://rprodigest.github.io/sklearnR/reference/IsolationForest.md)
+  : Isolation forest
+- [`LocalOutlierFactor`](https://rprodigest.github.io/sklearnR/reference/LocalOutlierFactor.md)
+  : Local outlier factor
+- [`KernelDensity`](https://rprodigest.github.io/sklearnR/reference/KernelDensity.md)
+  : Kernel density estimation
+- [`BernoulliRBM`](https://rprodigest.github.io/sklearnR/reference/BernoulliRBM.md)
+  : Bernoulli restricted Boltzmann machine
 
 ## Pipelines and model selection
 

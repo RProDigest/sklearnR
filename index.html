@@ -10,8 +10,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Estimators and Pipelines in the Style of scikit-learn">
-<meta name="description" content="Brings the estimator workflow of the Python library scikit-learn &lt;https://scikit-learn.org&gt; to native R, with no Python installation. Provides the supervised models of its user guide (linear, penalised and generalised linear models, discriminant analysis, kernel ridge, support vector machines, nearest neighbours, Gaussian processes, partial least squares, naive Bayes, decision trees, forests, boosting, bagging, voting and stacking, multiclass wrappers, semi-supervised learning, isotonic regression, calibration and neural networks), its clustering algorithms, preprocessing, pipelines, cross-validation, grid search and metrics behind one fit, transform and predict interface. Seeded data splits select the same rows as scikit-learn, and deterministic estimators are tested against its saved results.">
-<meta property="og:description" content="Brings the estimator workflow of the Python library scikit-learn &lt;https://scikit-learn.org&gt; to native R, with no Python installation. Provides the supervised models of its user guide (linear, penalised and generalised linear models, discriminant analysis, kernel ridge, support vector machines, nearest neighbours, Gaussian processes, partial least squares, naive Bayes, decision trees, forests, boosting, bagging, voting and stacking, multiclass wrappers, semi-supervised learning, isotonic regression, calibration and neural networks), its clustering algorithms, preprocessing, pipelines, cross-validation, grid search and metrics behind one fit, transform and predict interface. Seeded data splits select the same rows as scikit-learn, and deterministic estimators are tested against its saved results.">
+<meta name="description" content="Brings the estimator workflow of the Python library scikit-learn &lt;https://scikit-learn.org&gt; to native R, with no Python installation. Provides the supervised models of its user guide (linear, penalised, robust, least angle, stochastic gradient and cross-validated linear models, discriminant analysis, kernel ridge, support vector machines, nearest neighbours, Gaussian processes, cross decomposition, naive Bayes, decision trees, forests, gradient and histogram boosting, bagging, voting and stacking, multiclass and multi-output wrappers, feature selection, semi-supervised learning, isotonic regression, calibration and neural networks) and its unsupervised models (Gaussian mixtures, manifold learning, clustering, biclustering, matrix decomposition, covariance estimation, outlier detection, density estimation and restricted Boltzmann machines), with preprocessing, pipelines, cross-validation, grid search and metrics behind one fit, transform and predict interface. Seeded data splits select the same rows as scikit-learn, and deterministic estimators are tested against its saved results.">
+<meta property="og:description" content="Brings the estimator workflow of the Python library scikit-learn &lt;https://scikit-learn.org&gt; to native R, with no Python installation. Provides the supervised models of its user guide (linear, penalised, robust, least angle, stochastic gradient and cross-validated linear models, discriminant analysis, kernel ridge, support vector machines, nearest neighbours, Gaussian processes, cross decomposition, naive Bayes, decision trees, forests, gradient and histogram boosting, bagging, voting and stacking, multiclass and multi-output wrappers, feature selection, semi-supervised learning, isotonic regression, calibration and neural networks) and its unsupervised models (Gaussian mixtures, manifold learning, clustering, biclustering, matrix decomposition, covariance estimation, outlier detection, density estimation and restricted Boltzmann machines), with preprocessing, pipelines, cross-validation, grid search and metrics behind one fit, transform and predict interface. Seeded data splits select the same rows as scikit-learn, and deterministic estimators are tested against its saved results.">
 <meta property="og:image" content="https://rprodigest.github.io/sklearnR/logo.png">
 </head>
 <body>
@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="index.html">sklearnR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,11 +65,11 @@
 <p>It provides:</p>
 <ul>
 <li>
-<strong>Transformers</strong>: <code>StandardScaler</code>, <code>PCA</code>, <code>SimpleImputer</code>, <code>OneHotEncoder</code>.</li>
+<strong>Transformers</strong>: <code>StandardScaler</code>, <code>PCA</code>, <code>SimpleImputer</code>, <code>OneHotEncoder</code> and the feature selectors (<code>SelectKBest</code>, <code>RFE</code>, <code>RFECV</code>, <code>SelectFromModel</code>, <code>SequentialFeatureSelector</code>, …).</li>
 <li>
-<strong>Supervised models</strong> from sections 1.1 to 1.17 of scikit-learn’s user guide: linear and penalised regression (<code>Ridge</code>, <code>Lasso</code>, <code>ElasticNet</code>, <code>BayesianRidge</code>, <code>HuberRegressor</code>, Poisson, gamma and Tweedie models), <code>LogisticRegression</code>, <code>LinearDiscriminantAnalysis</code>, <code>KernelRidge</code>, support vector machines (<code>SVC</code>, <code>SVR</code>, …), nearest neighbours, Gaussian process regression, <code>PLSRegression</code>, naive Bayes, decision trees, random and extra forests, gradient boosting, AdaBoost, bagging, voting and stacking, one-versus-rest and multi-output wrappers, label propagation, <code>IsotonicRegression</code>, <code>CalibratedClassifierCV</code> and neural networks (<code>MLPClassifier</code>, <code>MLPRegressor</code>).</li>
+<strong>Supervised models</strong> from sections 1.1 to 1.17 of scikit-learn’s user guide: linear and penalised regression (<code>Ridge</code>, <code>Lasso</code>, <code>ElasticNet</code>, their cross-validated and multi-task versions, <code>Lars</code>, <code>LassoLars</code>, <code>BayesianRidge</code>, <code>ARDRegression</code>, <code>HuberRegressor</code>, <code>QuantileRegressor</code>, <code>RANSACRegressor</code>, <code>TheilSenRegressor</code>, Poisson, gamma and Tweedie models), <code>LogisticRegression</code> and <code>LogisticRegressionCV</code>, <code>SGDClassifier</code> and <code>SGDRegressor</code>, <code>LinearDiscriminantAnalysis</code>, <code>KernelRidge</code>, support vector machines (<code>SVC</code>, <code>SVR</code>, <code>LinearSVR</code>, …), nearest neighbours, Gaussian process regression and classification, <code>PLSRegression</code>, <code>PLSCanonical</code>, <code>CCA</code>, naive Bayes, decision trees, random and extra forests, gradient and histogram gradient boosting, AdaBoost, bagging, voting and stacking, one-versus-rest, output-code, multi-output and chain wrappers, label propagation, <code>IsotonicRegression</code>, <code>CalibratedClassifierCV</code> and neural networks (<code>MLPClassifier</code>, <code>MLPRegressor</code>, with early stopping and <code>partial_fit()</code>).</li>
 <li>
-<strong>Clustering</strong> from section 2.3: <code>KMeans</code>, <code>MiniBatchKMeans</code>, <code>BisectingKMeans</code>, <code>AffinityPropagation</code>, <code>MeanShift</code>, <code>SpectralClustering</code>, <code>AgglomerativeClustering</code>, <code>FeatureAgglomeration</code>, <code>DBSCAN</code>.</li>
+<strong>Unsupervised models</strong> from sections 2.1 to 2.9: <code>GaussianMixture</code> and <code>BayesianGaussianMixture</code>; manifold learning (<code>Isomap</code>, <code>LocallyLinearEmbedding</code>, <code>SpectralEmbedding</code>, <code>MDS</code>, <code>TSNE</code>, …); clustering (<code>KMeans</code>, <code>MiniBatchKMeans</code>, <code>BisectingKMeans</code>, <code>AffinityPropagation</code>, <code>MeanShift</code>, <code>SpectralClustering</code>, <code>AgglomerativeClustering</code>, <code>FeatureAgglomeration</code>, <code>DBSCAN</code>, <code>OPTICS</code>, <code>HDBSCAN</code>, <code>Birch</code>); biclustering; decomposition (<code>IncrementalPCA</code>, <code>KernelPCA</code>, <code>TruncatedSVD</code>, <code>FactorAnalysis</code>, <code>FastICA</code>, <code>NMF</code>, <code>LatentDirichletAllocation</code>, dictionary learning, …); covariance estimation (<code>LedoitWolf</code>, <code>GraphicalLasso</code>, <code>MinCovDet</code>, …); outlier detection (<code>IsolationForest</code>, <code>LocalOutlierFactor</code>, <code>EllipticEnvelope</code>); <code>KernelDensity</code> and <code>BernoulliRBM</code>.</li>
 <li>
 <strong>Pipelines and model selection</strong>: <code>Pipeline</code>, <code><a href="reference/train_test_split.html">train_test_split()</a></code>, <code><a href="reference/cross_val_score.html">cross_val_score()</a></code>, <code>GridSearchCV</code>, <code>KFold</code>, <code>StratifiedKFold</code>.</li>
 <li>
@@ -117,7 +117,7 @@
 <div class="section level2">
 <h2 id="how-close-is-it-to-scikit-learn">How close is it to scikit-learn?<a class="anchor" aria-label="anchor" href="#how-close-is-it-to-scikit-learn"></a>
 </h2>
-<p>The test suite compares sklearnR with saved scikit-learn results (1.9.1 for the components of 0.3.0, 1.10.0 for the models added in 0.4.0).</p>
+<p>The test suite compares sklearnR with saved scikit-learn results (1.9.1 for the components of 0.3.0, 1.10.0 for the models added since 0.4.0).</p>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -175,12 +175,21 @@
 <td>Same clusters, possibly numbered differently</td>
 </tr>
 <tr>
-<td>Random forests, extra trees, bagging, neural networks, k-means++ seeding</td>
+<td>Models added in 0.5.0 (LARS, SGD, histogram boosting, feature selection, mixtures, manifold learning, decomposition, covariance, outlier detection)</td>
+<td>Equal to within rounding when deterministic or given a fixed start; see the parity article</td>
+</tr>
+<tr>
+<td>Neural networks, SGD models and several other random models with a whole-number <code>random_state</code>
+</td>
+<td>Same NumPy random draws, so the same fit</td>
+</tr>
+<tr>
+<td>Random forests, extra trees, bagging, k-means++ seeding, <code>IsolationForest</code>, t-SNE</td>
 <td>Similar on average; R’s random numbers differ</td>
 </tr>
 </tbody>
 </table>
-<p><code>NEWS.md</code> lists the scikit-learn models not yet included. There is no <code>ColumnTransformer</code> yet, so a pipeline applies each step to every column; <code><a href="articles/tuning.html">vignette("tuning", package = "sklearnR")</a></code> shows how to handle mixed numeric and text data meanwhile. See <code><a href="articles/parity.html">vignette("parity", package = "sklearnR")</a></code> for the details.</p>
+<p><code>NEWS.md</code> lists what is not included. There is no <code>ColumnTransformer</code> yet, so a pipeline applies each step to every column; <code><a href="articles/tuning.html">vignette("tuning", package = "sklearnR")</a></code> shows how to handle mixed numeric and text data meanwhile. See <code><a href="articles/parity.html">vignette("parity", package = "sklearnR")</a></code> for the details.</p>
 </div>
 <div class="section level2">
 <h2 id="good-to-know">Good to know<a class="anchor" aria-label="anchor" href="#good-to-know"></a>
@@ -241,7 +250,7 @@
 <h2 data-toc-skip>Dev status</h2>
 <ul class="list-unstyled">
 <li><a href="https://github.com/RProDigest/sklearnR/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/RProDigest/sklearnR/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
-<li><a href="https://github.com/RProDigest/sklearnR/blob/main/NEWS.md" class="external-link"><img src="https://img.shields.io/badge/R%20package-v0.4.0-276DC3?logo=r&amp;logoColor=white" alt="R package"></a></li>
+<li><a href="https://github.com/RProDigest/sklearnR/blob/main/NEWS.md" class="external-link"><img src="https://img.shields.io/badge/R%20package-v0.5.0-276DC3?logo=r&amp;logoColor=white" alt="R package"></a></li>
 <li><a href="LICENSE.html"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPL v3"></a></li>
 </ul>
 </div>

@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sklearnR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -73,10 +73,12 @@ it is tested.</p>
 <p><code>data-raw/sklearn_reference.py</code> runs scikit-learn on R’s
 <code>iris</code>, <code>mtcars</code> and <code>airquality</code> data
 and saves the results; <code>data-raw/sklearn_reference_models.py</code>
-does the same for the models added in sklearnR 0.4.0. The test suite
-fits the same models in R and compares them with the saved values, so
-the tests need no Python. The saved results come from scikit-learn 1.9.1
-and, for the newer models, 1.10.0.</p>
+does the same for the models added in sklearnR 0.4.0, and one
+<code>data-raw/sklearn_reference_*.py</code> script per group of models
+does it for those added in 0.5.0. The test suite fits the same models in
+R and compares them with the saved values, so the tests need no Python.
+The saved results come from scikit-learn 1.9.1 and, for the newer
+models, 1.10.0.</p>
 </div>
 <div class="section level2">
 <h2 id="identical">Identical<a class="anchor" aria-label="anchor" href="#identical"></a>
@@ -199,13 +201,54 @@ the ‘randomForest’ package. Bootstrap samples, tie-breaking and
 candidate features differ, so the same <code>random_state</code> gives a
 different forest in each language. Compare average scores rather than
 individual predictions.</p>
-<p>The same holds for every model that draws random numbers:
+<p>The same holds for these models that draw random numbers:
 <code>ExtraTreesClassifier</code> and <code>ExtraTreesRegressor</code>,
-the bagging models, <code>MLPClassifier</code> and
-<code>MLPRegressor</code>, <code>MiniBatchKMeans</code>,
-<code>BisectingKMeans</code>, and <code>KMeans</code> with k-means++ or
-random starts. A fixed <code>random_state</code> makes them reproducible
-in R.</p>
+the bagging models, <code>MiniBatchKMeans</code>,
+<code>BisectingKMeans</code>, <code>KMeans</code> with k-means++ or
+random starts, <code>AdaBoostRegressor</code>,
+<code>IsolationForest</code>, the mini-batch decomposition models,
+<code>LatentDirichletAllocation</code>, the biclustering models, random
+starts of the Gaussian mixtures and the t-SNE optimisation. A fixed
+<code>random_state</code> makes them reproducible in R.</p>
+</div>
+<div class="section level2">
+<h2 id="same-random-numbers">Same random numbers<a class="anchor" aria-label="anchor" href="#same-random-numbers"></a>
+</h2>
+<p>Some random models follow NumPy’s <code>RandomState</code> stream
+when <code>random_state</code> is a whole number, so they make
+scikit-learn’s own draws and reach its fit: <code>MLPClassifier</code>
+and <code>MLPRegressor</code> (initial weights, shuffles and validation
+splits), <code>SGDClassifier</code>, <code>SGDRegressor</code> and
+<code>SGDOneClassSVM</code>, <code>MDS</code> with random starts,
+<code>MinCovDet</code>, <code>EllipticEnvelope</code>,
+<code>BernoulliRBM</code>, <code>KernelDensity$sample()</code>,
+<code>OutputCodeClassifier</code>,
+<code>GaussianProcessClassifier</code> restarts, the mutual information
+scores and the early-stopping splits of the histogram gradient boosting
+models. With <code>random_state = NULL</code> they use R’s generator, so
+<code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> applies.</p>
+</div>
+<div class="section level2">
+<h2 id="models-added-in-0-5-0">Models added in 0.5.0<a class="anchor" aria-label="anchor" href="#models-added-in-0-5-0"></a>
+</h2>
+<p>These match scikit-learn to within rounding when they are
+deterministic or are given a fixed start: the LARS models and
+<code><a href="../reference/lars_path.html">lars_path()</a></code>, <code>ARDRegression</code>,
+<code>QuantileRegressor</code> (on problems with a unique optimum),
+<code>TheilSenRegressor</code> when every subset is used, the
+cross-validated and multi-task linear models, <code>LinearSVR</code>,
+the histogram gradient boosting models,
+<code>GaussianProcessClassifier</code>, the cross decomposition models,
+the chains, the feature selectors and score functions,
+<code>OPTICS</code>, <code>HDBSCAN</code>, <code>Birch</code>, the
+Gaussian mixtures from a given start, the manifold learners (up to the
+sign of each component), the decomposition models with a deterministic
+or given start, the covariance estimators,
+<code>LocalOutlierFactor</code> and <code>KernelDensity</code>. Each
+help page says what was compared and which options are not supported.
+<code>TSNE</code> optimises in double precision, so its embedding
+differs from scikit-learn’s single-precision run while its divergence
+and trustworthiness agree.</p>
 <p><code>predict_proba()</code> reports the share of trees voting for
 each class. scikit-learn averages the class proportions in the leaves,
 which is the same thing when every leaf is pure.</p>
@@ -224,9 +267,10 @@ not distinguish <code>1</code> from <code>1.0</code>. Write
 Predictions are returned as character labels.</li>
 <li>
 <code>Pipeline</code> must end with a model.</li>
-<li>Cluster labels count from 0, as in scikit-learn, but row numbers
-such as <code>support_</code> or <code>core_sample_indices_</code> count
-from 1.</li>
+<li>Cluster labels count from 0, as in scikit-learn, but row and column
+numbers such as <code>support_</code>,
+<code>core_sample_indices_</code>, <code>ordering_</code> or
+<code>active_</code> count from 1.</li>
 <li>Semi-supervised models take <code>NA</code> (or -1 in a numeric
 target) for unlabelled rows.</li>
 </ul>
@@ -238,10 +282,7 @@ target) for unlabelled rows.</li>
 weights, stratified <code><a href="../reference/train_test_split.html">train_test_split()</a></code>, sparse input, the
 <code>min_frequency</code> and <code>max_categories</code> options of
 <code>OneHotEncoder</code>, and every estimator not listed in the
-reference. <code>NEWS.md</code> names the scikit-learn models of the
-supervised learning and clustering guides that are not included yet. The
-neural networks are a first version without early stopping or
-<code>partial_fit()</code>.</p>
+reference. <code>NEWS.md</code> names what is not included yet.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
