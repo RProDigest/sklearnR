@@ -118,6 +118,64 @@ pipeline applies each step to every column; `vignette("tuning", package =
 "sklearnR")` shows how to handle mixed numeric and text data meanwhile. See
 `vignette("parity", package = "sklearnR")` for the details.
 
+## How `sklearnR` relates to `tidymodels` and `mlr3`
+
+R already has two mature, widely adopted machine learning frameworks:
+[tidymodels](https://www.tidymodels.org/) and
+[mlr3](https://mlr3.mlr-org.com/). `sklearnR` is not designed to replace either
+of them. Instead, it serves a different workflow: bringing the `scikit-learn`
+estimator and pipeline API to native R, with numerical results tested against
+`scikit-learn` itself and no Python or `reticulate` dependency.
+
+### At a glance
+
+| Feature | `sklearnR` | `tidymodels` | `mlr3` |
+| :--- | :--- | :--- | :--- |
+| **Design style** | Port of Python's `scikit-learn` API | Functional, pipe-friendly, tidyverse-native | Modular, industrial-grade OOP |
+| **Object model** | Environment-based objects (in-place `$fit()`; use `$clone()` for an unfitted copy) | S3 (immutable; returns new objects) | R6 (in-place `$train()`; built on `data.table`) |
+| **Data interface** | Separate `X` (matrix or data frame) and `y` | Formulas (`y ~ .`) and tibbles via `recipes` | Encapsulated `Task` objects |
+| **Package footprint** | Single package that imports `randomForest` (optional `e1071` for SVMs) | Meta-package (`parsnip`, `recipes`, `tune`, etc.) | Modular suite (`mlr3`, `mlr3learners`, `mlr3pipelines`, etc.) |
+| **Supervised models** | `scikit-learn` User Guide sections 1.1 to 1.17 | Broad via `parsnip` and engine extensions | Broad via `mlr3learners` and `mlr3extralearners` |
+| **Unsupervised models** | Broad unified suite (`scikit-learn` sections 2.1 to 2.9: clustering, mixtures, manifold learning, decomposition, outlier detection) | Focused on clustering (`tidyclust`); other methods live outside the core | Clustering via `mlr3cluster`; other methods via `PipeOp` wrappers |
+| **Mixed-type preprocessing** | `Pipeline` applies steps across columns (`ColumnTransformer` is not yet implemented) | Extensive via `recipes` (`all_nominal_predictors()`, roles, custom steps) | Extensive via `mlr3pipelines` DAG graphs |
+| **Cross-language parity** | Unit-tested against `scikit-learn` (splits, solvers, and selected RNG draws) | R-native implementations and defaults | R-native implementations and defaults |
+
+### Choosing the right tool
+
+- **Use `tidymodels`** if you work primarily in the tidyverse, rely on rich
+  tabular preprocessing for mixed data types (`recipes`), prefer immutable
+  pipe-based code, or want tight integration with packages such as `ggplot2`,
+  `broom`, and `vetiver`.
+- **Use `mlr3`** if you run large-scale multi-task benchmarks, need nested
+  resampling or complex branching preprocessing graphs (`mlr3pipelines`), or
+  work with large `data.table` datasets and high-performance computing backends.
+- **Use `sklearnR`** if you:
+  - **Collaborate across Python and R teams** and want to port, verify, or
+    reproduce `scikit-learn` pipelines in pure R without managing Conda
+    environments or `reticulate`.
+  - **Come from Python** and want a familiar `$fit()` / `$predict()` /
+    `Pipeline` / `GridSearchCV` mental model while working inside R and Quarto.
+  - **Need a single-API unsupervised toolkit** covering clustering (KMeans,
+    DBSCAN, OPTICS, HDBSCAN), Gaussian mixtures, manifold learning, matrix
+    decomposition, covariance estimation, and outlier detection without juggling
+    incompatible package interfaces.
+  - **Teach or learn machine learning** in bilingual R/Python courses where
+    keeping concepts and syntax aligned reduces friction.
+
+### Trade-offs to keep in mind
+
+`sklearnR` follows `scikit-learn` conventions closely, which means a few patterns
+differ from idiomatic R:
+
+- **In-place mutation:** Calling `model$fit(X, y)` modifies `model` in place,
+  similar to `mlr3` and Python. Call `model$clone()` if you need an unfitted
+  copy.
+- **Numeric matrices and column order:** Estimators expect numeric, complete
+  features with identical column ordering at prediction time. Use
+  `SimpleImputer` and `OneHotEncoder` early in your pipeline, or prepare
+  mixed-type data frames beforehand (see
+  `vignette("tuning", package = "sklearnR")`).
+
 ## Good to know
 
 - Support vector machines need the 'e1071' package:
