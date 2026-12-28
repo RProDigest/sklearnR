@@ -10,8 +10,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Estimators and Pipelines in the Style of scikit-learn">
-<meta name="description" content="Brings the estimator workflow of the Python library scikit-learn &lt;https://scikit-learn.org&gt; to native R, with no Python installation. Provides the supervised models of its user guide (linear, penalised, robust, least angle, stochastic gradient and cross-validated linear models, discriminant analysis, kernel ridge, support vector machines, nearest neighbours, Gaussian processes, cross decomposition, naive Bayes, decision trees, forests, gradient and histogram boosting, bagging, voting and stacking, multiclass and multi-output wrappers, feature selection, semi-supervised learning, isotonic regression, calibration and neural networks) and its unsupervised models (Gaussian mixtures, manifold learning, clustering, biclustering, matrix decomposition, covariance estimation, outlier detection, density estimation and restricted Boltzmann machines), with preprocessing, pipelines, cross-validation, grid search and metrics behind one fit, transform and predict interface. Seeded data splits select the same rows as scikit-learn, and deterministic estimators are tested against its saved results.">
-<meta property="og:description" content="Brings the estimator workflow of the Python library scikit-learn &lt;https://scikit-learn.org&gt; to native R, with no Python installation. Provides the supervised models of its user guide (linear, penalised, robust, least angle, stochastic gradient and cross-validated linear models, discriminant analysis, kernel ridge, support vector machines, nearest neighbours, Gaussian processes, cross decomposition, naive Bayes, decision trees, forests, gradient and histogram boosting, bagging, voting and stacking, multiclass and multi-output wrappers, feature selection, semi-supervised learning, isotonic regression, calibration and neural networks) and its unsupervised models (Gaussian mixtures, manifold learning, clustering, biclustering, matrix decomposition, covariance estimation, outlier detection, density estimation and restricted Boltzmann machines), with preprocessing, pipelines, cross-validation, grid search and metrics behind one fit, transform and predict interface. Seeded data splits select the same rows as scikit-learn, and deterministic estimators are tested against its saved results.">
+<meta name="description" content="Brings the estimator workflow of the Python library scikit-learn &lt;https://scikit-learn.org&gt; to native R, with no Python installation. Provides the supervised models of its user guide (linear, penalised, robust, least angle, stochastic gradient and cross-validated linear models, discriminant analysis, kernel ridge, support vector machines, nearest neighbours, Gaussian processes, cross decomposition, naive Bayes, decision trees, forests, gradient and histogram boosting, bagging, voting and stacking, multiclass and multi-output wrappers, feature selection, semi-supervised learning, isotonic regression, calibration and neural networks, neighbourhood components analysis) and its unsupervised models (Gaussian mixtures, manifold learning, clustering, biclustering, matrix decomposition, covariance estimation, outlier detection, density estimation, restricted Boltzmann machines, random trees embedding and nearest-neighbour graphs), with preprocessing, column transformers for mixed data frames, pipelines, cross-validation, grid search and metrics behind one fit, transform and predict interface, sparse Matrix input, sample weights and R methods such as predict(), tidy() and autoplot(). Seeded data splits select the same rows as scikit-learn, and deterministic estimators are tested against its saved results.">
+<meta property="og:description" content="Brings the estimator workflow of the Python library scikit-learn &lt;https://scikit-learn.org&gt; to native R, with no Python installation. Provides the supervised models of its user guide (linear, penalised, robust, least angle, stochastic gradient and cross-validated linear models, discriminant analysis, kernel ridge, support vector machines, nearest neighbours, Gaussian processes, cross decomposition, naive Bayes, decision trees, forests, gradient and histogram boosting, bagging, voting and stacking, multiclass and multi-output wrappers, feature selection, semi-supervised learning, isotonic regression, calibration and neural networks, neighbourhood components analysis) and its unsupervised models (Gaussian mixtures, manifold learning, clustering, biclustering, matrix decomposition, covariance estimation, outlier detection, density estimation, restricted Boltzmann machines, random trees embedding and nearest-neighbour graphs), with preprocessing, column transformers for mixed data frames, pipelines, cross-validation, grid search and metrics behind one fit, transform and predict interface, sparse Matrix input, sample weights and R methods such as predict(), tidy() and autoplot(). Seeded data splits select the same rows as scikit-learn, and deterministic estimators are tested against its saved results.">
 <meta property="og:image" content="https://rprodigest.github.io/sklearnR/logo.png">
 </head>
 <body>
@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="index.html">sklearnR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -180,17 +180,26 @@
 <td>Equal to within rounding when deterministic or given a fixed start; see the parity article</td>
 </tr>
 <tr>
+<td>
+<code>ColumnTransformer</code>, neighbour graph transformers, weighted linear models and trees (0.6.0)</td>
+<td>Equal to within rounding, with the same output feature names</td>
+</tr>
+<tr>
+<td><code>NeighborhoodComponentsAnalysis</code></td>
+<td>Same map from the same starting matrix, to about 1e-5</td>
+</tr>
+<tr>
 <td>Neural networks, SGD models and several other random models with a whole-number <code>random_state</code>
 </td>
 <td>Same NumPy random draws, so the same fit</td>
 </tr>
 <tr>
-<td>Random forests, extra trees, bagging, k-means++ seeding, <code>IsolationForest</code>, t-SNE</td>
+<td>Random forests, extra trees, random trees embedding, bagging, k-means++ seeding, <code>IsolationForest</code>, t-SNE</td>
 <td>Similar on average; R’s random numbers differ</td>
 </tr>
 </tbody>
 </table>
-<p><code>NEWS.md</code> lists what is not included. There is no <code>ColumnTransformer</code> yet, so a pipeline applies each step to every column; <code><a href="articles/tuning.html">vignette("tuning", package = "sklearnR")</a></code> shows how to handle mixed numeric and text data meanwhile. See <code><a href="articles/parity.html">vignette("parity", package = "sklearnR")</a></code> for the details.</p>
+<p><code>NEWS.md</code> lists what is new and what is not included. <code>ColumnTransformer</code> prepares mixed numeric and text data frames, and fitted models also answer R’s <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>, <code>tidy()</code>, <code>glance()</code> and <code>autoplot()</code>. Decision and extra trees are grown in compiled code. See <code><a href="articles/parity.html">vignette("parity", package = "sklearnR")</a></code> for the details.</p>
 </div>
 <div class="section level2">
 <h2 id="how-sklearnr-relates-to-tidymodels-and-mlr3">How <code>sklearnR</code> relates to <code>tidymodels</code> and <code>mlr3</code>
@@ -257,7 +266,8 @@
 <tr>
 <td align="left"><strong>Mixed-type preprocessing</strong></td>
 <td align="left">
-<code>Pipeline</code> applies steps across columns (<code>ColumnTransformer</code> is not yet implemented)</td>
+<code>ColumnTransformer</code> and <code><a href="reference/make_column_selector.html">make_column_selector()</a></code> inside a <code>Pipeline</code>, as in <code>scikit-learn</code>
+</td>
 <td align="left">Extensive via <code>recipes</code> (<code>all_nominal_predictors()</code>, roles, custom steps)</td>
 <td align="left">Extensive via <code>mlr3pipelines</code> DAG graphs</td>
 </tr>
@@ -364,7 +374,7 @@
 <h2 data-toc-skip>Dev status</h2>
 <ul class="list-unstyled">
 <li><a href="https://github.com/RProDigest/sklearnR/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/RProDigest/sklearnR/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
-<li><a href="https://github.com/RProDigest/sklearnR/blob/main/NEWS.md" class="external-link"><img src="https://img.shields.io/badge/R%20package-v0.5.0-276DC3?logo=r&amp;logoColor=white" alt="R package"></a></li>
+<li><a href="https://github.com/RProDigest/sklearnR/blob/main/NEWS.md" class="external-link"><img src="https://img.shields.io/badge/R%20package-v0.6.0-276DC3?logo=r&amp;logoColor=white" alt="R package"></a></li>
 <li><a href="LICENSE.html"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPL v3"></a></li>
 </ul>
 </div>

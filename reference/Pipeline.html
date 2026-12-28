@@ -11,7 +11,7 @@ nothing learned from held-out rows leaks into the model."><meta property="og:ima
 
     <a class="navbar-brand me-2" href="../index.html">sklearnR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,7 +54,10 @@ nothing learned from held-out rows leaks into the model.</p>
 
 
 <p><code>Pipeline$new(steps)</code></p>
-<p><code>steps</code> is a list of estimators that ends with a classifier or regressor.
+<p><code>steps</code> is a list of estimators that ends with a classifier or regressor,
+or a list of transformers only, which makes the pipeline a transformer with
+<code>$transform(X)</code> and <code>$fit_transform(X, y = NULL)</code> (for example to impute and
+then encode inside a <a href="ColumnTransformer.html">ColumnTransformer</a>).
 Steps without a name are called after their class in lower case, for example
 <code>standardscaler</code>. The objects you pass in are cloned, never modified.</p>
     </div>

@@ -7,7 +7,7 @@ on the matching held-out fold, as
 ## Usage
 
 ``` r
-cross_val_score(estimator, X, y, cv = 5, scoring = NULL)
+cross_val_score(estimator, X, y, cv = 5, scoring = NULL, n_jobs = NULL)
 ```
 
 ## Arguments
@@ -40,6 +40,12 @@ cross_val_score(estimator, X, y, cv = 5, scoring = NULL)
   `"f1_macro"`, `"r2"`, `"neg_mean_squared_error"` and
   `"neg_root_mean_squared_error"`, or a function of `(estimator, X, y)`
   that returns one number, where larger is better.
+
+- n_jobs:
+
+  Number of processes for the fold fits, as in
+  [GridSearchCV](https://rprodigest.github.io/sklearnR/reference/GridSearchCV.md):
+  `NULL` or 1 fits here, `-1` uses every core.
 
 ## Value
 

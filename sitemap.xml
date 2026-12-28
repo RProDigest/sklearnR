@@ -17,6 +17,7 @@
 <url><loc>https://rprodigest.github.io/sklearnR/reference/Birch.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/CalibratedClassifierCV.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/ClassicalMDS.html</loc></url>
+<url><loc>https://rprodigest.github.io/sklearnR/reference/ColumnTransformer.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/DBSCAN.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/EllipticEnvelope.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/FactorAnalysis.html</loc></url>
@@ -43,6 +44,7 @@
 <url><loc>https://rprodigest.github.io/sklearnR/reference/LogisticRegressionCV.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/MDS.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/MeanShift.html</loc></url>
+<url><loc>https://rprodigest.github.io/sklearnR/reference/NeighborhoodComponentsAnalysis.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/OPTICS.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/OneHotEncoder.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/OrthogonalMatchingPursuit.html</loc></url>
@@ -54,6 +56,7 @@
 <url><loc>https://rprodigest.github.io/sklearnR/reference/Pipeline.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/QuantileRegressor.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/RANSACRegressor.html</loc></url>
+<url><loc>https://rprodigest.github.io/sklearnR/reference/RandomTreesEmbedding.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/RidgeCV.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/RidgeClassifierCV.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/SelectFromModel.html</loc></url>
@@ -90,12 +93,14 @@
 <url><loc>https://rprodigest.github.io/sklearnR/reference/lars.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/lars_cv.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/lars_path.html</loc></url>
+<url><loc>https://rprodigest.github.io/sklearnR/reference/make_column_selector.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/mlp.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/multi_task_elastic_net.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/multiclass.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/mutual_info.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/naive_bayes.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/neighbors.html</loc></url>
+<url><loc>https://rprodigest.github.io/sklearnR/reference/neighbors_transformers.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/nmf.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/random_forest.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/regression_metrics.html</loc></url>
@@ -104,6 +109,7 @@
 <url><loc>https://rprodigest.github.io/sklearnR/reference/semi_supervised.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/sgd.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/sklearnR-package.html</loc></url>
+<url><loc>https://rprodigest.github.io/sklearnR/reference/sklearnR_generics.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/sparse_pca.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/spectral_biclustering.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/splitters.html</loc></url>

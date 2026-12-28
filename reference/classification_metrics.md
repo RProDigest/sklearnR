@@ -30,8 +30,10 @@ classification_report(y_true, y_pred)
   and predicted classes in columns. Numeric classes are ordered by
   value.
 
-- `classification_report()`: a data frame with `precision`, `recall`,
-  `f1` and `support` for each class. Undefined ratios are reported as 0.
+- `classification_report()`: a data frame (class
+  `sklearnR_classification_report`, with the accuracy as attribute
+  `accuracy`) with `precision`, `recall`, `f1` and `support` for each
+  class. Undefined ratios are reported as 0.
 
 ## Examples
 

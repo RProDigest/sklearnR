@@ -97,26 +97,26 @@ is to stop.
 
 ## Mixed numeric and text columns
 
-A pipeline applies each step to every column, and there is no
-`ColumnTransformer` yet. For mixed data, encode the text columns first
-and join the result to the numeric ones:
+A `ColumnTransformer` encodes the text columns and passes the numeric
+one through, inside the pipeline, so every fold fits its own encoder and
+the test set stays unseen:
 
 ``` r
 
 d <- train_test_split(CO2[c("Type", "Treatment", "conc")], CO2$uptake,
                       test_size = 0.25, random_state = 42)
 
-text <- c("Type", "Treatment")
-encoder <- OneHotEncoder$new(drop = "first")$fit(d$X_train[text])
-prepare <- function(X) cbind(conc = X$conc, encoder$transform(X[text]))
-
-model <- LinearRegression$new()$fit(prepare(d$X_train), d$y_train)
-model$coef_
-#>              conc  Type_Mississippi Treatment_chilled 
-#>        0.01641364      -12.14141468       -6.60007641
-model$score(prepare(d$X_test), d$y_test)
+model <- Pipeline$new(list(
+  prep = ColumnTransformer$new(list(
+    list("text", OneHotEncoder$new(drop = "first"),
+         make_column_selector(dtype_include = "categorical"))
+  ), remainder = "passthrough"),
+  fit = LinearRegression$new()
+))
+model$fit(d$X_train, d$y_train)
+model$steps_$fit$coef_
+#>  text__Type_Mississippi text__Treatment_chilled         remainder__conc 
+#>            -12.14141468             -6.60007641              0.01641364
+model$score(d$X_test, d$y_test)
 #> [1] 0.7098237
 ```
-
-Fit the encoder on the training rows only, as above, so that the test
-set stays unseen.

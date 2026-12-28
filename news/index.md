@@ -1,5 +1,116 @@
 # Changelog
 
+## sklearnR 0.6.0
+
+This release makes sklearnR work on everyday R data frames and with R’s
+own tools, and fills the gaps 0.5.0 listed. New results are tested
+against scikit-learn 1.10.0 output written by
+`data-raw/sklearn_reference_compose.py`.
+
+### Mixed data frames
+
+- `ColumnTransformer`,
+  [`make_column_transformer()`](https://rprodigest.github.io/sklearnR/reference/ColumnTransformer.md)
+  and
+  [`make_column_selector()`](https://rprodigest.github.io/sklearnR/reference/make_column_selector.md)
+  follow `sklearn.compose`: transformers apply to columns chosen by
+  name, position (from 1), logical vector, name pattern or type, with
+  `remainder` (`"drop"`, `"passthrough"` or a transformer),
+  `"passthrough"` and `"drop"` steps, `transformer_weights`,
+  `verbose_feature_names_out`, `sparse_threshold`,
+  `get_feature_names_out()`, `transformers_`, `named_transformers_` and
+  `output_indices_`. Columns are found by name at transform time, so
+  their order may change. They work as a `Pipeline` step and in
+  `GridSearchCV` (`prep__cat__onehotencoder__drop`).
+- A `Pipeline` of transformers only is now itself a transformer, with
+  `$transform()` and `$fit_transform()`, for example an imputer followed
+  by an encoder inside a `ColumnTransformer`.
+
+### R generics
+
+- [`predict()`](https://rdrr.io/r/stats/predict.html) methods for
+  estimators, pipelines and grid searches (`type = "response"`, `"prob"`
+  or `"decision"`) call the `$` methods.
+- [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) gives a
+  grid search’s `cv_results_`.
+- `tidy()` and `glance()` (from ‘generics’, used by ‘broom’) for grid
+  searches, classification reports and fitted estimators (coefficients
+  or feature importances).
+- `autoplot()` (from ‘ggplot2’) for grid searches, classification
+  reports and estimators’ coefficients or importances.
+- [`classification_report()`](https://rprodigest.github.io/sklearnR/reference/classification_metrics.md)
+  now returns a data frame of class `sklearnR_classification_report`,
+  with the accuracy as an attribute; it prints and subsets as before.
+
+### Sparse input, sample weights and n_jobs
+
+- Sparse matrices from the ‘Matrix’ package (`dgCMatrix` and the rest)
+  are accepted wherever a numeric matrix is, and give the same results.
+  They are converted to dense matrices inside, so memory use is that of
+  the dense data.
+- `sample_weight` in `$fit()` for `LinearRegression`, `Ridge`, the
+  decision and extra trees, `ExtraTreesClassifier`,
+  `ExtraTreesRegressor` and `RandomTreesEmbedding`, and in `$score()`
+  for every classifier and regressor. Estimators that do not take
+  weights say so.
+- `n_jobs` in `GridSearchCV` and
+  [`cross_val_score()`](https://rprodigest.github.io/sklearnR/reference/cross_val_score.md)
+  fits candidates and folds in forked processes
+  ([`parallel::mclapply()`](https://rdrr.io/r/parallel/mclapply.html);
+  one process on Windows). Seeded estimators give the same results for
+  any `n_jobs`.
+
+### New models
+
+- `KNeighborsTransformer` and `RadiusNeighborsTransformer` return sparse
+  neighbour graphs (`dgCMatrix`) with distances or connectivity,
+  matching scikit-learn.
+- `NeighborhoodComponentsAnalysis`, fitted with the L-BFGS-B port,
+  matches scikit-learn from the same starting map.
+- `RandomTreesEmbedding` codes rows by the leaves of completely random
+  trees, sparse or dense; it agrees with scikit-learn statistically.
+
+### Dependencies
+
+- ‘methods’ and ‘parallel’ (both part of R) join Imports; ‘generics’,
+  ‘ggplot2’, ‘Matrix’ and ‘tibble’ join Suggests.
+
+## sklearnR 0.5.1
+
+### Faster trees
+
+- Decision trees, extra trees and the trees inside
+  `ExtraTreesClassifier`, `ExtraTreesRegressor`,
+  `GradientBoostingClassifier`, `GradientBoostingRegressor` and
+  `AdaBoostClassifier` are now grown and applied in compiled code (C++
+  through ‘Rcpp’, which joins Imports and LinkingTo). The split search
+  keeps the old arithmetic and the same random stream, so fitted trees
+  and predictions are identical to 0.5.0 (checked on 320 seeded fits)
+  and the scikit-learn comparison tests are unchanged.
+  `RandomForestClassifier` and `RandomForestRegressor` still use
+  ‘randomForest’ and are not affected.
+
+- Time in seconds on one core, before (0.5.0) and after, for fitting on
+  Gaussian data (50 trees for the ensembles, 20 at 10,000 rows):
+
+  | Model                  | Rows x features | Fit 0.5.0 | Fit 0.5.1 | Speed-up |
+  |------------------------|-----------------|-----------|-----------|----------|
+  | DecisionTreeClassifier | 500 x 10        | 0.059     | 0.003     | 20x      |
+  | DecisionTreeRegressor  | 500 x 10        | 0.265     | 0.003     | 88x      |
+  | ExtraTreesClassifier   | 500 x 10        | 1.63      | 0.022     | 74x      |
+  | ExtraTreesRegressor    | 500 x 10        | 6.20      | 0.066     | 94x      |
+  | DecisionTreeClassifier | 2,000 x 20      | 0.288     | 0.019     | 15x      |
+  | DecisionTreeRegressor  | 2,000 x 20      | 2.05      | 0.021     | 98x      |
+  | ExtraTreesClassifier   | 2,000 x 20      | 9.01      | 0.126     | 72x      |
+  | ExtraTreesRegressor    | 2,000 x 20      | 52.2      | 0.566     | 92x      |
+  | DecisionTreeClassifier | 10,000 x 20     | 1.61      | 0.153     | 10x      |
+  | DecisionTreeRegressor  | 10,000 x 20     | 11.9      | 0.149     | 80x      |
+  | ExtraTreesClassifier   | 10,000 x 20     | 14.9      | 0.297     | 50x      |
+  | ExtraTreesRegressor    | 10,000 x 20     | 108       | 1.40      | 77x      |
+
+  Prediction is 3 to 10 times faster for the ensembles (for example
+  0.204 s to 0.036 s for `ExtraTreesRegressor` on 10,000 rows).
+
 ## sklearnR 0.5.0
 
 This release completes the supervised models that 0.4.0 left out and

@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sklearnR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -153,25 +153,26 @@ default is to stop.</p>
 <div class="section level2">
 <h2 id="mixed-numeric-and-text-columns">Mixed numeric and text columns<a class="anchor" aria-label="anchor" href="#mixed-numeric-and-text-columns"></a>
 </h2>
-<p>A pipeline applies each step to every column, and there is no
-<code>ColumnTransformer</code> yet. For mixed data, encode the text
-columns first and join the result to the numeric ones:</p>
+<p>A <code>ColumnTransformer</code> encodes the text columns and passes
+the numeric one through, inside the pipeline, so every fold fits its own
+encoder and the test set stays unseen:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/train_test_split.html">train_test_split</a></span><span class="op">(</span><span class="va">CO2</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Type"</span>, <span class="st">"Treatment"</span>, <span class="st">"conc"</span><span class="op">)</span><span class="op">]</span>, <span class="va">CO2</span><span class="op">$</span><span class="va">uptake</span>,</span>
 <span>                      test_size <span class="op">=</span> <span class="fl">0.25</span>, random_state <span class="op">=</span> <span class="fl">42</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">text</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Type"</span>, <span class="st">"Treatment"</span><span class="op">)</span></span>
-<span><span class="va">encoder</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/OneHotEncoder.html">OneHotEncoder</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span>drop <span class="op">=</span> <span class="st">"first"</span><span class="op">)</span><span class="op">$</span><span class="fu">fit</span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">X_train</span><span class="op">[</span><span class="va">text</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">prepare</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">X</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>conc <span class="op">=</span> <span class="va">X</span><span class="op">$</span><span class="va">conc</span>, <span class="va">encoder</span><span class="op">$</span><span class="fu">transform</span><span class="op">(</span><span class="va">X</span><span class="op">[</span><span class="va">text</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">model</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/LinearRegression.html">LinearRegression</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">fit</span><span class="op">(</span><span class="fu">prepare</span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">X_train</span><span class="op">)</span>, <span class="va">d</span><span class="op">$</span><span class="va">y_train</span><span class="op">)</span></span>
-<span><span class="va">model</span><span class="op">$</span><span class="va">coef_</span></span>
-<span><span class="co">#&gt;              conc  Type_Mississippi Treatment_chilled </span></span>
-<span><span class="co">#&gt;        0.01641364      -12.14141468       -6.60007641</span></span>
-<span><span class="va">model</span><span class="op">$</span><span class="fu">score</span><span class="op">(</span><span class="fu">prepare</span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">X_test</span><span class="op">)</span>, <span class="va">d</span><span class="op">$</span><span class="va">y_test</span><span class="op">)</span></span>
+<span><span class="va">model</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/Pipeline.html">Pipeline</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  prep <span class="op">=</span> <span class="va"><a href="../reference/ColumnTransformer.html">ColumnTransformer</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"text"</span>, <span class="va"><a href="../reference/OneHotEncoder.html">OneHotEncoder</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span>drop <span class="op">=</span> <span class="st">"first"</span><span class="op">)</span>,</span>
+<span>         <span class="fu"><a href="../reference/make_column_selector.html">make_column_selector</a></span><span class="op">(</span>dtype_include <span class="op">=</span> <span class="st">"categorical"</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">)</span>, remainder <span class="op">=</span> <span class="st">"passthrough"</span><span class="op">)</span>,</span>
+<span>  fit <span class="op">=</span> <span class="va"><a href="../reference/LinearRegression.html">LinearRegression</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">model</span><span class="op">$</span><span class="fu">fit</span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">X_train</span>, <span class="va">d</span><span class="op">$</span><span class="va">y_train</span><span class="op">)</span></span>
+<span><span class="va">model</span><span class="op">$</span><span class="va">steps_</span><span class="op">$</span><span class="va">fit</span><span class="op">$</span><span class="va">coef_</span></span>
+<span><span class="co">#&gt;  text__Type_Mississippi text__Treatment_chilled         remainder__conc </span></span>
+<span><span class="co">#&gt;            -12.14141468             -6.60007641              0.01641364</span></span>
+<span><span class="va">model</span><span class="op">$</span><span class="fu">score</span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">X_test</span>, <span class="va">d</span><span class="op">$</span><span class="va">y_test</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.7098237</span></span></code></pre></div>
-<p>Fit the encoder on the training rows only, as above, so that the test
-set stays unseen.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

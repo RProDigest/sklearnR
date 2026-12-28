@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sklearnR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,6 +37,126 @@
       <small>Source: <a href="https://github.com/RProDigest/sklearnR/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.6.0" id="sklearnr-060">sklearnR 0.6.0<a class="anchor" aria-label="anchor" href="#sklearnr-060"></a></h2>
+<p>This release makes sklearnR work on everyday R data frames and with R’s own tools, and fills the gaps 0.5.0 listed. New results are tested against scikit-learn 1.10.0 output written by <code>data-raw/sklearn_reference_compose.py</code>.</p>
+<div class="section level3">
+<h3 id="mixed-data-frames-0-6-0">Mixed data frames<a class="anchor" aria-label="anchor" href="#mixed-data-frames-0-6-0"></a></h3>
+<ul><li>
+<code>ColumnTransformer</code>, <code><a href="../reference/ColumnTransformer.html">make_column_transformer()</a></code> and <code><a href="../reference/make_column_selector.html">make_column_selector()</a></code> follow <code>sklearn.compose</code>: transformers apply to columns chosen by name, position (from 1), logical vector, name pattern or type, with <code>remainder</code> (<code>"drop"</code>, <code>"passthrough"</code> or a transformer), <code>"passthrough"</code> and <code>"drop"</code> steps, <code>transformer_weights</code>, <code>verbose_feature_names_out</code>, <code>sparse_threshold</code>, <code>get_feature_names_out()</code>, <code>transformers_</code>, <code>named_transformers_</code> and <code>output_indices_</code>. Columns are found by name at transform time, so their order may change. They work as a <code>Pipeline</code> step and in <code>GridSearchCV</code> (<code>prep__cat__onehotencoder__drop</code>).</li>
+<li>A <code>Pipeline</code> of transformers only is now itself a transformer, with <code>$transform()</code> and <code>$fit_transform()</code>, for example an imputer followed by an encoder inside a <code>ColumnTransformer</code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="r-generics-0-6-0">R generics<a class="anchor" aria-label="anchor" href="#r-generics-0-6-0"></a></h3>
+<ul><li>
+<code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> methods for estimators, pipelines and grid searches (<code>type = "response"</code>, <code>"prob"</code> or <code>"decision"</code>) call the <code>$</code> methods.</li>
+<li>
+<code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> gives a grid search’s <code>cv_results_</code>.</li>
+<li>
+<code>tidy()</code> and <code>glance()</code> (from ‘generics’, used by ‘broom’) for grid searches, classification reports and fitted estimators (coefficients or feature importances).</li>
+<li>
+<code>autoplot()</code> (from ‘ggplot2’) for grid searches, classification reports and estimators’ coefficients or importances.</li>
+<li>
+<code><a href="../reference/classification_metrics.html">classification_report()</a></code> now returns a data frame of class <code>sklearnR_classification_report</code>, with the accuracy as an attribute; it prints and subsets as before.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="sparse-input-sample-weights-and-n_jobs-0-6-0">Sparse input, sample weights and n_jobs<a class="anchor" aria-label="anchor" href="#sparse-input-sample-weights-and-n_jobs-0-6-0"></a></h3>
+<ul><li>Sparse matrices from the ‘Matrix’ package (<code>dgCMatrix</code> and the rest) are accepted wherever a numeric matrix is, and give the same results. They are converted to dense matrices inside, so memory use is that of the dense data.</li>
+<li>
+<code>sample_weight</code> in <code>$fit()</code> for <code>LinearRegression</code>, <code>Ridge</code>, the decision and extra trees, <code>ExtraTreesClassifier</code>, <code>ExtraTreesRegressor</code> and <code>RandomTreesEmbedding</code>, and in <code>$score()</code> for every classifier and regressor. Estimators that do not take weights say so.</li>
+<li>
+<code>n_jobs</code> in <code>GridSearchCV</code> and <code><a href="../reference/cross_val_score.html">cross_val_score()</a></code> fits candidates and folds in forked processes (<code><a href="https://rdrr.io/r/parallel/mclapply.html" class="external-link">parallel::mclapply()</a></code>; one process on Windows). Seeded estimators give the same results for any <code>n_jobs</code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-models-0-6-0">New models<a class="anchor" aria-label="anchor" href="#new-models-0-6-0"></a></h3>
+<ul><li>
+<code>KNeighborsTransformer</code> and <code>RadiusNeighborsTransformer</code> return sparse neighbour graphs (<code>dgCMatrix</code>) with distances or connectivity, matching scikit-learn.</li>
+<li>
+<code>NeighborhoodComponentsAnalysis</code>, fitted with the L-BFGS-B port, matches scikit-learn from the same starting map.</li>
+<li>
+<code>RandomTreesEmbedding</code> codes rows by the leaves of completely random trees, sparse or dense; it agrees with scikit-learn statistically.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="dependencies-0-6-0">Dependencies<a class="anchor" aria-label="anchor" href="#dependencies-0-6-0"></a></h3>
+<ul><li>‘methods’ and ‘parallel’ (both part of R) join Imports; ‘generics’, ‘ggplot2’, ‘Matrix’ and ‘tibble’ join Suggests.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.5.1" id="sklearnr-051">sklearnR 0.5.1<a class="anchor" aria-label="anchor" href="#sklearnr-051"></a></h2>
+<div class="section level3">
+<h3 id="faster-trees-0-5-1">Faster trees<a class="anchor" aria-label="anchor" href="#faster-trees-0-5-1"></a></h3>
+<ul><li><p>Decision trees, extra trees and the trees inside <code>ExtraTreesClassifier</code>, <code>ExtraTreesRegressor</code>, <code>GradientBoostingClassifier</code>, <code>GradientBoostingRegressor</code> and <code>AdaBoostClassifier</code> are now grown and applied in compiled code (C++ through ‘Rcpp’, which joins Imports and LinkingTo). The split search keeps the old arithmetic and the same random stream, so fitted trees and predictions are identical to 0.5.0 (checked on 320 seeded fits) and the scikit-learn comparison tests are unchanged. <code>RandomForestClassifier</code> and <code>RandomForestRegressor</code> still use ‘randomForest’ and are not affected.</p></li>
+<li>
+<p>Time in seconds on one core, before (0.5.0) and after, for fitting on Gaussian data (50 trees for the ensembles, 20 at 10,000 rows):</p>
+<table class="table"><thead><tr><th>Model</th>
+<th>Rows x features</th>
+<th>Fit 0.5.0</th>
+<th>Fit 0.5.1</th>
+<th>Speed-up</th>
+</tr></thead><tbody><tr><td>DecisionTreeClassifier</td>
+<td>500 x 10</td>
+<td>0.059</td>
+<td>0.003</td>
+<td>20x</td>
+</tr><tr><td>DecisionTreeRegressor</td>
+<td>500 x 10</td>
+<td>0.265</td>
+<td>0.003</td>
+<td>88x</td>
+</tr><tr><td>ExtraTreesClassifier</td>
+<td>500 x 10</td>
+<td>1.63</td>
+<td>0.022</td>
+<td>74x</td>
+</tr><tr><td>ExtraTreesRegressor</td>
+<td>500 x 10</td>
+<td>6.20</td>
+<td>0.066</td>
+<td>94x</td>
+</tr><tr><td>DecisionTreeClassifier</td>
+<td>2,000 x 20</td>
+<td>0.288</td>
+<td>0.019</td>
+<td>15x</td>
+</tr><tr><td>DecisionTreeRegressor</td>
+<td>2,000 x 20</td>
+<td>2.05</td>
+<td>0.021</td>
+<td>98x</td>
+</tr><tr><td>ExtraTreesClassifier</td>
+<td>2,000 x 20</td>
+<td>9.01</td>
+<td>0.126</td>
+<td>72x</td>
+</tr><tr><td>ExtraTreesRegressor</td>
+<td>2,000 x 20</td>
+<td>52.2</td>
+<td>0.566</td>
+<td>92x</td>
+</tr><tr><td>DecisionTreeClassifier</td>
+<td>10,000 x 20</td>
+<td>1.61</td>
+<td>0.153</td>
+<td>10x</td>
+</tr><tr><td>DecisionTreeRegressor</td>
+<td>10,000 x 20</td>
+<td>11.9</td>
+<td>0.149</td>
+<td>80x</td>
+</tr><tr><td>ExtraTreesClassifier</td>
+<td>10,000 x 20</td>
+<td>14.9</td>
+<td>0.297</td>
+<td>50x</td>
+</tr><tr><td>ExtraTreesRegressor</td>
+<td>10,000 x 20</td>
+<td>108</td>
+<td>1.40</td>
+<td>77x</td>
+</tr></tbody></table><p>Prediction is 3 to 10 times faster for the ensembles (for example 0.204 s to 0.036 s for <code>ExtraTreesRegressor</code> on 10,000 rows).</p>
+</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.5.0" id="sklearnr-050">sklearnR 0.5.0<a class="anchor" aria-label="anchor" href="#sklearnr-050"></a></h2>
 <p>This release completes the supervised models that 0.4.0 left out and adds the rest of the unsupervised learning guide (sections 2.1 to 2.9). New fits are tested against scikit-learn 1.10.0 results written by the <code>data-raw/sklearn_reference_*.py</code> scripts.</p>

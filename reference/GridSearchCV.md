@@ -6,7 +6,7 @@ refits the best one on all the data, following
 
 ## Construction
 
-`GridSearchCV$new(estimator, param_grid, scoring = NULL, refit = TRUE, cv = 5, error_score = NA, return_train_score = FALSE)`
+`GridSearchCV$new(estimator, param_grid, scoring = NULL, refit = TRUE, cv = 5, error_score = NA, return_train_score = FALSE, n_jobs = NULL)`
 
 - `estimator`: a classifier, regressor or
   [Pipeline](https://rprodigest.github.io/sklearnR/reference/Pipeline.md).
@@ -32,6 +32,13 @@ refits the best one on all the data, following
 
 - `return_train_score`: whether to record scores on the training folds
   too.
+
+- `n_jobs`: number of processes for the candidate and fold fits; `NULL`
+  or 1 fits in this process and `-1` uses every core. Processes are
+  forked with
+  [`parallel::mclapply()`](https://rdrr.io/r/parallel/mclapply.html), so
+  on Windows the fits stay in one process. Seeded estimators give the
+  same results whatever `n_jobs` is.
 
 ## Methods
 

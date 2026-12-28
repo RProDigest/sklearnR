@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sklearnR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -160,6 +160,50 @@ an underscore:</p>
 without shuffling. That is scikit-learn’s default, and it is misleading
 when rows are sorted, which is why this example passes a shuffled
 splitter.</p>
+</div>
+<div class="section level2">
+<h2 id="mixed-data-frames">Mixed data frames<a class="anchor" aria-label="anchor" href="#mixed-data-frames"></a>
+</h2>
+<p><code>ColumnTransformer</code> prepares each kind of column its own
+way, so a data frame with numbers and text goes straight into a
+pipeline. Columns can be picked by name, by position or by type with
+<code><a href="../reference/make_column_selector.html">make_column_selector()</a></code>.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="va">mtcars</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mpg"</span>, <span class="st">"wt"</span>, <span class="st">"hp"</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>                   gears <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">mtcars</span><span class="op">$</span><span class="va">gear</span><span class="op">)</span>,</span>
+<span>                   am <span class="op">=</span> <span class="va">mtcars</span><span class="op">$</span><span class="va">am</span><span class="op">)</span></span>
+<span><span class="va">prep</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/ColumnTransformer.html">ColumnTransformer</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"num"</span>, <span class="va"><a href="../reference/StandardScaler.html">StandardScaler</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>       <span class="fu"><a href="../reference/make_column_selector.html">make_column_selector</a></span><span class="op">(</span>dtype_include <span class="op">=</span> <span class="st">"numeric"</span>, pattern <span class="op">=</span> <span class="st">"^[^a]"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"cat"</span>, <span class="va"><a href="../reference/OneHotEncoder.html">OneHotEncoder</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span>handle_unknown <span class="op">=</span> <span class="st">"ignore"</span><span class="op">)</span>, <span class="st">"gears"</span><span class="op">)</span></span>
+<span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">model</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/Pipeline.html">Pipeline</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>prep <span class="op">=</span> <span class="va">prep</span>, classify <span class="op">=</span> <span class="va"><a href="../reference/LogisticRegression.html">LogisticRegression</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">model</span><span class="op">$</span><span class="fu">fit</span><span class="op">(</span><span class="va">cars</span>, <span class="va">cars</span><span class="op">$</span><span class="va">am</span><span class="op">)</span></span>
+<span><span class="va">model</span><span class="op">$</span><span class="va">steps_</span><span class="op">$</span><span class="va">prep</span><span class="op">$</span><span class="fu">get_feature_names_out</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "num__mpg"     "num__wt"      "num__hp"      "cat__gears_3" "cat__gears_4"</span></span>
+<span><span class="co">#&gt; [6] "cat__gears_5"</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="working-with-rs-own-tools">Working with R’s own tools<a class="anchor" aria-label="anchor" href="#working-with-rs-own-tools"></a>
+</h2>
+<p>Fitted models answer R’s generics as well as the scikit-learn
+methods: <code>predict(model, newdata, type = "prob")</code>,
+<code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> for a grid search, <code>tidy()</code> and
+<code>glance()</code> (from ‘generics’, as used by ‘broom’) and
+<code>autoplot()</code> (from ‘ggplot2’).</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">model</span>, <span class="va">cars</span>, type <span class="op">=</span> <span class="st">"prob"</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;              0         1</span></span>
+<span><span class="co">#&gt; [1,] 0.3539323 0.6460677</span></span>
+<span><span class="co">#&gt; [2,] 0.4556293 0.5443707</span></span>
+<span><span class="co">#&gt; [3,] 0.2439085 0.7560915</span></span>
+<span><span class="va">report</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/classification_metrics.html">classification_report</a></span><span class="op">(</span><span class="va">cars</span><span class="op">$</span><span class="va">am</span>, <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">model</span>, <span class="va">cars</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"generics"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">report</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 5</span></span></span>
+<span><span class="co">#&gt;   class precision recall    f1 support</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> 0             1      1     1      19</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> 1             1      1     1      13</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

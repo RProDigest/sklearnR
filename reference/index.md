@@ -11,6 +11,13 @@
 - [`PCA`](https://rprodigest.github.io/sklearnR/reference/PCA.md) :
   Principal component analysis
 
+## Column transformers
+
+- [`make_column_transformer()`](https://rprodigest.github.io/sklearnR/reference/ColumnTransformer.md)
+  : Apply transformers to columns of a data frame
+- [`make_column_selector()`](https://rprodigest.github.io/sklearnR/reference/make_column_selector.md)
+  : Select data frame columns by name pattern or type
+
 ## Feature selection
 
 - [`VarianceThreshold`](https://rprodigest.github.io/sklearnR/reference/VarianceThreshold.md)
@@ -155,6 +162,12 @@
   [`NearestCentroid`](https://rprodigest.github.io/sklearnR/reference/neighbors.md)
   [`NearestNeighbors`](https://rprodigest.github.io/sklearnR/reference/neighbors.md)
   : Nearest-neighbour models
+- [`neighbors_transformers`](https://rprodigest.github.io/sklearnR/reference/neighbors_transformers.md)
+  [`KNeighborsTransformer`](https://rprodigest.github.io/sklearnR/reference/neighbors_transformers.md)
+  [`RadiusNeighborsTransformer`](https://rprodigest.github.io/sklearnR/reference/neighbors_transformers.md)
+  : Nearest-neighbour graphs as transformers
+- [`NeighborhoodComponentsAnalysis`](https://rprodigest.github.io/sklearnR/reference/NeighborhoodComponentsAnalysis.md)
+  : Neighbourhood components analysis
 
 ## Trees and ensembles
 
@@ -172,6 +185,8 @@
   [`ExtraTreesClassifier`](https://rprodigest.github.io/sklearnR/reference/extra_trees.md)
   [`ExtraTreesRegressor`](https://rprodigest.github.io/sklearnR/reference/extra_trees.md)
   : Extremely randomised trees
+- [`RandomTreesEmbedding`](https://rprodigest.github.io/sklearnR/reference/RandomTreesEmbedding.md)
+  : Random trees embedding
 - [`gradient_boosting`](https://rprodigest.github.io/sklearnR/reference/gradient_boosting.md)
   [`GradientBoostingRegressor`](https://rprodigest.github.io/sklearnR/reference/gradient_boosting.md)
   [`GradientBoostingClassifier`](https://rprodigest.github.io/sklearnR/reference/gradient_boosting.md)
@@ -365,3 +380,20 @@
 - [`mean_squared_error()`](https://rprodigest.github.io/sklearnR/reference/regression_metrics.md)
   [`r2_score()`](https://rprodigest.github.io/sklearnR/reference/regression_metrics.md)
   : Regression metrics
+
+## R generics
+
+- [`predict(`*`<sklearnR_estimator>`*`)`](https://rprodigest.github.io/sklearnR/reference/sklearnR_generics.md)
+  [`predict(`*`<sklearnR_pipeline>`*`)`](https://rprodigest.github.io/sklearnR/reference/sklearnR_generics.md)
+  [`predict(`*`<sklearnR_search>`*`)`](https://rprodigest.github.io/sklearnR/reference/sklearnR_generics.md)
+  [`as.data.frame(`*`<sklearnR_search>`*`)`](https://rprodigest.github.io/sklearnR/reference/sklearnR_generics.md)
+  [`tidy(`*`<sklearnR_search>`*`)`](https://rprodigest.github.io/sklearnR/reference/sklearnR_generics.md)
+  [`glance(`*`<sklearnR_search>`*`)`](https://rprodigest.github.io/sklearnR/reference/sklearnR_generics.md)
+  [`tidy(`*`<sklearnR_classification_report>`*`)`](https://rprodigest.github.io/sklearnR/reference/sklearnR_generics.md)
+  [`glance(`*`<sklearnR_classification_report>`*`)`](https://rprodigest.github.io/sklearnR/reference/sklearnR_generics.md)
+  [`tidy(`*`<sklearnR_estimator>`*`)`](https://rprodigest.github.io/sklearnR/reference/sklearnR_generics.md)
+  [`glance(`*`<sklearnR_estimator>`*`)`](https://rprodigest.github.io/sklearnR/reference/sklearnR_generics.md)
+  [`autoplot(`*`<sklearnR_search>`*`)`](https://rprodigest.github.io/sklearnR/reference/sklearnR_generics.md)
+  [`autoplot(`*`<sklearnR_classification_report>`*`)`](https://rprodigest.github.io/sklearnR/reference/sklearnR_generics.md)
+  [`autoplot(`*`<sklearnR_estimator>`*`)`](https://rprodigest.github.io/sklearnR/reference/sklearnR_generics.md)
+  : R generics for sklearnR models

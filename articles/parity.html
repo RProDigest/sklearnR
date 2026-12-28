@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sklearnR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -278,8 +278,11 @@ target) for unlabelled rows.</li>
 <div class="section level2">
 <h2 id="not-available">Not available<a class="anchor" aria-label="anchor" href="#not-available"></a>
 </h2>
-<p><code>ColumnTransformer</code>, parallel fitting, sample and class
-weights, stratified <code><a href="../reference/train_test_split.html">train_test_split()</a></code>, sparse input, the
+<p>Class weights, <code>sample_weight</code> outside the estimators
+<code>NEWS.md</code> names, parallel fitting outside
+<code>GridSearchCV</code> and <code><a href="../reference/cross_val_score.html">cross_val_score()</a></code>,
+memory-saving sparse computation (sparse input is accepted but made
+dense), stratified <code><a href="../reference/train_test_split.html">train_test_split()</a></code>, the
 <code>min_frequency</code> and <code>max_categories</code> options of
 <code>OneHotEncoder</code>, and every estimator not listed in the
 reference. <code>NEWS.md</code> names what is not included yet.</p>

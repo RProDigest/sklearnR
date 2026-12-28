@@ -172,9 +172,12 @@ same thing when every leaf is pure.
 
 ## Not available
 
-`ColumnTransformer`, parallel fitting, sample and class weights,
-stratified
+Class weights, `sample_weight` outside the estimators `NEWS.md` names,
+parallel fitting outside `GridSearchCV` and
+[`cross_val_score()`](https://rprodigest.github.io/sklearnR/reference/cross_val_score.md),
+memory-saving sparse computation (sparse input is accepted but made
+dense), stratified
 [`train_test_split()`](https://rprodigest.github.io/sklearnR/reference/train_test_split.md),
-sparse input, the `min_frequency` and `max_categories` options of
-`OneHotEncoder`, and every estimator not listed in the reference.
-`NEWS.md` names what is not included yet.
+the `min_frequency` and `max_categories` options of `OneHotEncoder`, and
+every estimator not listed in the reference. `NEWS.md` names what is not
+included yet.

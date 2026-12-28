@@ -11,7 +11,7 @@ sklearn.model_selection.GridSearchCV."><meta property="og:image" content="https:
 
     <a class="navbar-brand me-2" href="../index.html">sklearnR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,7 +53,7 @@ the best one on all the data, following
     <h2 id="construction">Construction<a class="anchor" aria-label="anchor" href="#construction"></a></h2>
 
 
-<p><code>GridSearchCV$new(estimator, param_grid, scoring = NULL, refit = TRUE, cv = 5, error_score = NA, return_train_score = FALSE)</code></p><ul><li><p><code>estimator</code>: a classifier, regressor or <a href="Pipeline.html">Pipeline</a>. It is not modified.</p></li>
+<p><code>GridSearchCV$new(estimator, param_grid, scoring = NULL, refit = TRUE, cv = 5, error_score = NA, return_train_score = FALSE, n_jobs = NULL)</code></p><ul><li><p><code>estimator</code>: a classifier, regressor or <a href="Pipeline.html">Pipeline</a>. It is not modified.</p></li>
 <li><p><code>param_grid</code>: a named list of candidate values, for example
 <code>list(C = c(0.1, 1, 10))</code>. For a pipeline, join the step and the parameter
 with two underscores: <code>list(pca__n_components = 1:3)</code>. Use a list for
@@ -66,6 +66,10 @@ turn.</p></li>
 <li><p><code>error_score</code>: score given, with a warning, to a fold where fitting fails.
 Use <code>"raise"</code> to stop instead.</p></li>
 <li><p><code>return_train_score</code>: whether to record scores on the training folds too.</p></li>
+<li><p><code>n_jobs</code>: number of processes for the candidate and fold fits; <code>NULL</code> or
+1 fits in this process and <code>-1</code> uses every core. Processes are forked
+with <code><a href="https://rdrr.io/r/parallel/mclapply.html" class="external-link">parallel::mclapply()</a></code>, so on Windows the fits stay in one process.
+Seeded estimators give the same results whatever <code>n_jobs</code> is.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="methods">Methods<a class="anchor" aria-label="anchor" href="#methods"></a></h2>

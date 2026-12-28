@@ -119,13 +119,17 @@ for the components of 0.3.0, 1.10.0 for the models added since 0.4.0).
 | `KMeans` (given starting centres), `DBSCAN`, `MeanShift`, `AffinityPropagation` | Same clusters and labels |
 | Hierarchical and spectral clustering | Same clusters, possibly numbered differently |
 | Models added in 0.5.0 (LARS, SGD, histogram boosting, feature selection, mixtures, manifold learning, decomposition, covariance, outlier detection) | Equal to within rounding when deterministic or given a fixed start; see the parity article |
+| `ColumnTransformer`, neighbour graph transformers, weighted linear models and trees (0.6.0) | Equal to within rounding, with the same output feature names |
+| `NeighborhoodComponentsAnalysis` | Same map from the same starting matrix, to about 1e-5 |
 | Neural networks, SGD models and several other random models with a whole-number `random_state` | Same NumPy random draws, so the same fit |
-| Random forests, extra trees, bagging, k-means++ seeding, `IsolationForest`, t-SNE | Similar on average; R’s random numbers differ |
+| Random forests, extra trees, random trees embedding, bagging, k-means++ seeding, `IsolationForest`, t-SNE | Similar on average; R’s random numbers differ |
 
-`NEWS.md` lists what is not included. There is no `ColumnTransformer`
-yet, so a pipeline applies each step to every column;
-[`vignette("tuning", package = "sklearnR")`](https://rprodigest.github.io/sklearnR/articles/tuning.md)
-shows how to handle mixed numeric and text data meanwhile. See
+`NEWS.md` lists what is new and what is not included.
+`ColumnTransformer` prepares mixed numeric and text data frames, and
+fitted models also answer R’s
+[`predict()`](https://rdrr.io/r/stats/predict.html), `tidy()`,
+`glance()` and `autoplot()`. Decision and extra trees are grown in
+compiled code. See
 [`vignette("parity", package = "sklearnR")`](https://rprodigest.github.io/sklearnR/articles/parity.md)
 for the details.
 
@@ -149,7 +153,7 @@ results tested against `scikit-learn` itself and no Python or
 | **Package footprint** | Single package that imports `randomForest` (optional `e1071` for SVMs) | Meta-package (`parsnip`, `recipes`, `tune`, etc.) | Modular suite (`mlr3`, `mlr3learners`, `mlr3pipelines`, etc.) |
 | **Supervised models** | `scikit-learn` User Guide sections 1.1 to 1.17 | Broad via `parsnip` and engine extensions | Broad via `mlr3learners` and `mlr3extralearners` |
 | **Unsupervised models** | Broad unified suite (`scikit-learn` sections 2.1 to 2.9: clustering, mixtures, manifold learning, decomposition, outlier detection) | Focused on clustering (`tidyclust`); other methods live outside the core | Clustering via `mlr3cluster`; other methods via `PipeOp` wrappers |
-| **Mixed-type preprocessing** | `Pipeline` applies steps across columns (`ColumnTransformer` is not yet implemented) | Extensive via `recipes` (`all_nominal_predictors()`, roles, custom steps) | Extensive via `mlr3pipelines` DAG graphs |
+| **Mixed-type preprocessing** | `ColumnTransformer` and [`make_column_selector()`](https://rprodigest.github.io/sklearnR/reference/make_column_selector.md) inside a `Pipeline`, as in `scikit-learn` | Extensive via `recipes` (`all_nominal_predictors()`, roles, custom steps) | Extensive via `mlr3pipelines` DAG graphs |
 | **Cross-language parity** | Unit-tested against `scikit-learn` (splits, solvers, and selected RNG draws) | R-native implementations and defaults | R-native implementations and defaults |
 
 ### Choosing the right tool
