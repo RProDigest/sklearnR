@@ -13,7 +13,9 @@ check_pair <- function(y_true, y_pred) {
 #' * `accuracy_score()`: the share of correct predictions.
 #' * `confusion_matrix()`: a table of counts with observed classes in rows and
 #'   predicted classes in columns. Numeric classes are ordered by value.
-#' * `classification_report()`: a data frame with `precision`, `recall`, `f1`
+#' * `classification_report()`: a data frame (class
+#'   `sklearnR_classification_report`, with the accuracy as attribute
+#'   `accuracy`) with `precision`, `recall`, `f1`
 #'   and `support` for each class. Undefined ratios are reported as 0.
 #' @name classification_metrics
 #' @examples
@@ -45,13 +47,16 @@ confusion_matrix <- function(y_true, y_pred) {
 classification_report <- function(y_true, y_pred) {
   cm <- confusion_matrix(y_true, y_pred)
   hit <- diag(cm)
-  data.frame(
+  report <- data.frame(
     precision = hit / pmax(1, colSums(cm)),
     recall = hit / pmax(1, rowSums(cm)),
     f1 = 2 * hit / pmax(1, rowSums(cm) + colSums(cm)),
     support = rowSums(cm),
     row.names = rownames(cm)
   )
+  attr(report, "accuracy") <- sum(hit) / sum(cm)
+  class(report) <- c("sklearnR_classification_report", "data.frame")
+  report
 }
 
 #' Regression metrics

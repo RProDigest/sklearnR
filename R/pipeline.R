@@ -7,7 +7,10 @@
 #' @section Construction:
 #' `Pipeline$new(steps)`
 #'
-#' `steps` is a list of estimators that ends with a classifier or regressor.
+#' `steps` is a list of estimators that ends with a classifier or regressor,
+#' or a list of transformers only, which makes the pipeline a transformer with
+#' `$transform(X)` and `$fit_transform(X, y = NULL)` (for example to impute and
+#' then encode inside a [ColumnTransformer]).
 #' Steps without a name are called after their class in lower case, for example
 #' `standardscaler`. The objects you pass in are cloned, never modified.
 #'
@@ -63,28 +66,58 @@ Pipeline <- list(new = function(steps) {
     set_kind()
     invisible(obj)
   }
-  obj$fit <- function(X, y) {
+  obj$fit <- function(X, y = NULL) {
+    fit_all(X, y)
+    invisible(obj)
+  }
+  fit_all <- function(X, y) {
     fresh <- lapply(obj$steps, function(s) s$clone())
     for (i in seq_len(n - 1)) X <- fresh[[i]]$fit_transform(X, y)
-    fresh[[n]]$fit(X, y)
+    out <- if (obj$kind == "transformer") {
+      fresh[[n]]$fit_transform(X, y)
+    } else {
+      fresh[[n]]$fit(X, y)
+      NULL
+    }
     obj$steps_ <- fresh
     obj$classes_ <- fresh[[n]]$classes_
-    invisible(obj)
+    out
   }
   apply_steps <- function(X) {
     if (is.null(obj$steps_)) stop("Call fit first", call. = FALSE)
     for (i in seq_len(n - 1)) X <- obj$steps_[[i]]$transform(X)
     X
   }
-  obj$predict <- function(X) {
+  predict_fn <- function(X) {
     X <- apply_steps(X)
     obj$steps_[[n]]$predict(X)
   }
-  obj$score <- function(X, y) {
+  score_fn <- function(X, y) {
     X <- apply_steps(X)
     obj$steps_[[n]]$score(X, y)
   }
   set_kind <- function() {
+    last <- obj$steps[[n]]
+    obj$kind <- if (is.function(last$predict)) "model" else "transformer"
+    if (obj$kind == "transformer") {
+      # a pipeline of transformers is itself a transformer
+      obj$classifier <- FALSE
+      obj$predict <- obj$score <- obj$predict_proba <- NULL
+      obj$transform <- function(X) {
+        X <- apply_steps(X)
+        obj$steps_[[n]]$transform(X)
+      }
+      obj$fit_transform <- function(X, y = NULL) fit_all(X, y)
+      obj$get_feature_names_out <- function(input_features = NULL) {
+        if (is.null(obj$steps_)) stop("Call fit first", call. = FALSE)
+        f <- obj$steps_[[n]]$get_feature_names_out
+        if (is.function(f)) f() else NULL
+      }
+      return(invisible())
+    }
+    obj$transform <- obj$fit_transform <- obj$get_feature_names_out <- NULL
+    obj$predict <- predict_fn
+    obj$score <- score_fn
     obj$classifier <- obj$steps[[n]]$classifier
     obj$predict_proba <- if (obj$classifier) function(X) {
       X <- apply_steps(X)
@@ -98,10 +131,10 @@ Pipeline <- list(new = function(steps) {
 check_steps <- function(steps) {
   n <- length(steps)
   ok <- is.list(steps) && n >= 1 && all(vapply(steps, is.environment, NA)) &&
-    is.function(steps[[n]]$predict) &&
+    (is.function(steps[[n]]$predict) || is.function(steps[[n]]$transform)) &&
     all(vapply(steps[-n], function(s) is.function(s$transform), NA))
   if (!ok) {
-    stop("steps must be a list of transformers ending with a model",
+    stop("steps must be a list of transformers, optionally ending with a model",
          call. = FALSE)
   }
   given <- names(steps)

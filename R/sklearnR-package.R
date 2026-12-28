@@ -12,3 +12,6 @@
 #' @useDynLib sklearnR, .registration = TRUE
 #' @importFrom Rcpp sourceCpp
 "_PACKAGE"
+
+
+utils::globalVariables(".data")

@@ -42,7 +42,12 @@ test_that("pipelines fit clones and name their steps", {
   expect_identical(p$classes_, levels(species))
   expect_identical(p$score(flowers, species),
                    accuracy_score(species, p$predict(flowers)))
-  expect_error(Pipeline$new(list(StandardScaler$new())), "ending with a model")
+  # transformers alone make a transformer pipeline
+  tp <- Pipeline$new(list(StandardScaler$new(), PCA$new(n_components = 2)))
+  expect_null(tp$predict)
+  expect_identical(dim(tp$fit_transform(flowers)), c(150L, 2L))
+  expect_equal(tp$transform(flowers), tp$fit_transform(flowers))
+  expect_error(Pipeline$new(list(StandardScaler$new(), "x")), "optionally")
 })
 
 test_that("printing shows the settings", {

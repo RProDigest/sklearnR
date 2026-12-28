@@ -13,7 +13,10 @@ nothing learned from held-out rows leaks into the model.
 
 \code{Pipeline$new(steps)}
 
-\code{steps} is a list of estimators that ends with a classifier or regressor.
+\code{steps} is a list of estimators that ends with a classifier or regressor,
+or a list of transformers only, which makes the pipeline a transformer with
+\verb{$transform(X)} and \verb{$fit_transform(X, y = NULL)} (for example to impute and
+then encode inside a \link{ColumnTransformer}).
 Steps without a name are called after their class in lower case, for example
 \code{standardscaler}. The objects you pass in are cloned, never modified.
 }

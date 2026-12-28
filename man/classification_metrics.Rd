@@ -23,7 +23,9 @@ classification_report(y_true, y_pred)
 \item \code{accuracy_score()}: the share of correct predictions.
 \item \code{confusion_matrix()}: a table of counts with observed classes in rows and
 predicted classes in columns. Numeric classes are ordered by value.
-\item \code{classification_report()}: a data frame with \code{precision}, \code{recall}, \code{f1}
+\item \code{classification_report()}: a data frame (class
+\code{sklearnR_classification_report}, with the accuracy as attribute
+\code{accuracy}) with \code{precision}, \code{recall}, \code{f1}
 and \code{support} for each class. Undefined ratios are reported as 0.
 }
 }

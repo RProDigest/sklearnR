@@ -90,7 +90,7 @@ static Split find_split_impl(const double* Xp, int nr, const double* y,
   std::vector<int> o(n);
   std::vector<double> C;      // cumulative stats, n x K, column major
   std::vector<double> L(K), R(K), T(K);
-  for (int fi = 0; fi < features.size(); fi++) {
+  for (int fi = 0; fi < (int) features.size(); fi++) {
     int f = features[fi] - 1;
     const double* col = Xp + (size_t) f * nr;
     double lo = R_PosInf, hi = R_NegInf;

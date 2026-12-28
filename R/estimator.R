@@ -161,6 +161,13 @@ param_label <- function(value) {
     return(paste0(value$name, "(",
                   paste(names(shown), shown, sep = " = ", collapse = ", "), ")"))
   }
+  if (inherits(value, "sklearnR_column_transformer")) {
+    shown <- vapply(value$params$transformers, function(t) {
+      paste0(t[[1]], " = ", if (is.character(t[[2]])) t[[2]] else
+        param_label(t[[2]]))
+    }, "")
+    return(paste0("ColumnTransformer(", paste(shown, collapse = ", "), ")"))
+  }
   if (is.environment(value)) return(paste0("<", class(value)[1], ">"))
   paste(deparse(value), collapse = "")
 }
