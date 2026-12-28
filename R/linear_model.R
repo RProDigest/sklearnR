@@ -26,8 +26,22 @@
 LinearRegression <- list(new = function(fit_intercept = TRUE) {
   new_estimator(
     "LinearRegression", "regressor", list(fit_intercept = fit_intercept),
-    fit = function(X, y, params) {
+    weighted = TRUE,
+    fit = function(X, y, params, sample_weight = NULL) {
       stopifnot(is_flag(params$fit_intercept))
+      if (!is.null(sample_weight)) {
+        s <- weighted_lsq(X, y, sample_weight, params$fit_intercept,
+                          function(Xs, ys) {
+          d <- svd(Xs)
+          keep <- d$d > max(dim(Xs)) * .Machine$double.eps * d$d[1]
+          list(coef = drop(d$v[, keep, drop = FALSE] %*%
+            (crossprod(d$u[, keep, drop = FALSE], ys) / d$d[keep])),
+            rank = sum(keep), d = d$d)
+        })
+        coef <- stats::setNames(s$fit$coef, colnames(X))
+        return(list(coef_ = coef, intercept_ = s$y_mean - sum(s$x_mean * coef),
+                    rank_ = s$fit$rank, singular_ = s$fit$d))
+      }
       x_mean <- if (params$fit_intercept) colMeans(X) else numeric(ncol(X))
       y_mean <- if (params$fit_intercept) mean(y) else 0
       s <- svd(sweep(X, 2, x_mean))

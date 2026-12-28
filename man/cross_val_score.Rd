@@ -4,7 +4,7 @@
 \alias{cross_val_score}
 \title{Score a model by cross-validation}
 \usage{
-cross_val_score(estimator, X, y, cv = 5, scoring = NULL)
+cross_val_score(estimator, X, y, cv = 5, scoring = NULL, n_jobs = NULL)
 }
 \arguments{
 \item{estimator}{A classifier, regressor or \link{Pipeline}. It is not modified.}
@@ -23,6 +23,9 @@ accuracy for classifiers, R squared for regressors. Otherwise one of
 \code{"accuracy"}, \code{"f1_macro"}, \code{"r2"}, \code{"neg_mean_squared_error"} and
 \code{"neg_root_mean_squared_error"}, or a function of \verb{(estimator, X, y)} that
 returns one number, where larger is better.}
+
+\item{n_jobs}{Number of processes for the fold fits, as in
+\link{GridSearchCV}: \code{NULL} or 1 fits here, \code{-1} uses every core.}
 }
 \value{
 A numeric vector with one score per fold.

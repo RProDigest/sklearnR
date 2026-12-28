@@ -28,8 +28,11 @@
 #'   `"drop"`, `"passthrough"` or a transformer.
 #' * `transformer_weights`: a named numeric vector multiplying each
 #'   transformer's output.
-#' * `sparse_threshold` and `n_jobs` are accepted for compatibility; the output
-#'   is always dense and the transformers are fitted one after another.
+#' * `sparse_threshold`: when a transformer returns a sparse 'Matrix' and the
+#'   share of stored values in the whole output is below this, the output is a
+#'   sparse `dgCMatrix`, as in scikit-learn; otherwise it is dense.
+#' * `n_jobs` is accepted for compatibility; the transformers are fitted one
+#'   after another.
 #' * `verbose_feature_names_out`: `TRUE` names output columns
 #'   `<transformer>__<feature>`; `FALSE` keeps the features' own names, which
 #'   must then be unique.
@@ -40,7 +43,8 @@
 #' `$set_params()` takes `remainder`, a transformer's name to replace it, or
 #' `<name>__<parameter>` to change one of its settings.
 #'
-#' The output is a numeric matrix, or a data frame when a transformer returns
+#' The output is a numeric matrix (sparse as `sparse_threshold` says), or a
+#' data frame when a transformer returns
 #' text (for example `"passthrough"` on a text column). Columns are named by
 #' `$get_feature_names_out()`: a transformer's own output names, or, when it
 #' has none, its class in lower case followed by a number from 0, as in
@@ -281,6 +285,7 @@ take_columns <- function(X, at) X[, at, drop = FALSE]
 
 # Output of one transformer as a matrix or data frame with names
 step_output <- function(step, out, n) {
+  if (inherits(out, "Matrix")) return(out)
   if (is.null(dim(out))) out <- matrix(out, n)
   if (!is.data.frame(out)) out <- as.matrix(out)
   out
@@ -402,8 +407,18 @@ new_column_transformer <- function(params) {
     obj$n_features_in_ <- length(labels)
     obj$feature_names_out_ <- column_names_out(fitted,
                                                p$verbose_feature_names_out)
+    sparse <- vapply(blocks, inherits, NA, "Matrix")
+    obj$sparse_output_ <- FALSE
+    if (any(sparse)) {
+      nnz <- sum(vapply(blocks, function(b) {
+        if (inherits(b, "Matrix")) as.numeric(Matrix::nnzero(b)) else
+          as.numeric(prod(dim(b)))
+      }, 0))
+      total <- sum(vapply(blocks, function(b) as.numeric(prod(dim(b))), 0))
+      obj$sparse_output_ <- nnz / total < p$sparse_threshold
+    }
     combine_blocks(blocks, fitted, p$transformer_weights,
-                   obj$feature_names_out_, nrow(X))
+                   obj$feature_names_out_, nrow(X), obj$sparse_output_)
   }
   obj$fit_transform <- function(X, y = NULL) {
     out <- fit_steps(X, y)
@@ -450,7 +465,7 @@ new_column_transformer <- function(params) {
       blocks[[s$name]] <- step_output(s$step, out, nrow(X))
     }
     combine_blocks(blocks, obj$fitted_, obj$params$transformer_weights,
-                   obj$feature_names_out_, nrow(X))
+                   obj$feature_names_out_, nrow(X), obj$sparse_output_)
   }
   obj$get_feature_names_out <- function(input_features = NULL) {
     if (is.null(obj$feature_names_out_)) stop("Call fit first", call. = FALSE)
@@ -486,7 +501,8 @@ column_names_out <- function(fitted, verbose) {
   as.character(out)
 }
 
-combine_blocks <- function(blocks, fitted, weights, names_out, n) {
+combine_blocks <- function(blocks, fitted, weights, names_out, n,
+                           sparse = FALSE) {
   if (!is.null(weights)) {
     for (key in intersect(names(weights), names(blocks))) {
       b <- blocks[[key]]
@@ -498,6 +514,19 @@ combine_blocks <- function(blocks, fitted, weights, names_out, n) {
   if (!length(blocks)) {
     return(matrix(numeric(), n, 0))
   }
+  if (sparse) {
+    parts <- lapply(blocks, function(b) {
+      if (inherits(b, "Matrix")) b else
+        Matrix::Matrix(unname(as.matrix(b)) + 0, sparse = TRUE)
+    })
+    out <- methods::as(do.call(cbind, parts), "generalMatrix")
+    out <- methods::as(out, "CsparseMatrix")
+    dimnames(out) <- list(NULL, names_out)
+    return(out)
+  }
+  blocks <- lapply(blocks, function(b) {
+    if (inherits(b, "Matrix")) as.matrix(b) else b
+  })
   numeric_block <- function(b) {
     if (is.data.frame(b)) all(vapply(b, function(v) {
       is.numeric(v) || is.logical(v)

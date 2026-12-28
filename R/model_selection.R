@@ -152,6 +152,8 @@ new_splitter <- function(n_splits, shuffle, random_state, assign_folds) {
 #'   `"accuracy"`, `"f1_macro"`, `"r2"`, `"neg_mean_squared_error"` and
 #'   `"neg_root_mean_squared_error"`, or a function of `(estimator, X, y)` that
 #'   returns one number, where larger is better.
+#' @param n_jobs Number of processes for the fold fits, as in
+#'   [GridSearchCV]: `NULL` or 1 fits here, `-1` uses every core.
 #' @return A numeric vector with one score per fold.
 #' @export
 #' @examples
@@ -160,13 +162,15 @@ new_splitter <- function(n_splits, shuffle, random_state, assign_folds) {
 #' cv <- KFold$new(4, shuffle = TRUE, random_state = 7)
 #' cross_val_score(LinearRegression$new(), mtcars[c("wt", "hp")], mtcars$mpg,
 #'                 cv = cv)
-cross_val_score <- function(estimator, X, y, cv = 5, scoring = NULL) {
+cross_val_score <- function(estimator, X, y, cv = 5, scoring = NULL,
+                            n_jobs = NULL) {
   X <- as_rows(X)
   check_target(X, y)
   score <- make_scorer(scoring)
-  vapply(make_folds(cv, estimator$classifier, X, y), function(fold) {
+  scores <- run_jobs(make_folds(cv, estimator$classifier, X, y), function(fold) {
     fit_and_score(estimator$clone(), X, y, fold, score)
-  }, numeric(1))
+  }, n_jobs)
+  vapply(scores, function(s) as.numeric(s), numeric(1))
 }
 
 make_folds <- function(cv, classifier, X, y) {

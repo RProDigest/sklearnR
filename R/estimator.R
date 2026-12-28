@@ -18,11 +18,11 @@ new_estimator <- function(name, kind, params, fit, transform = NULL,
                           predict = NULL, predict_proba = NULL,
                           input = features, decision_function = NULL,
                           targets = "single", unlabeled = FALSE,
-                          extra = NULL) {
+                          extra = NULL, weighted = FALSE) {
   spec <- list(fit = fit, transform = transform, predict = predict,
                predict_proba = predict_proba, input = input,
                decision_function = decision_function, targets = targets,
-               unlabeled = unlabeled, extra = extra)
+               unlabeled = unlabeled, extra = extra, weighted = weighted)
   obj <- structure(new.env(parent = emptyenv()), class = "sklearnR_estimator")
   obj$name <- name
   obj$params <- params
@@ -45,8 +45,14 @@ new_estimator <- function(name, kind, params, fit, transform = NULL,
     obj$params <- params
     invisible(obj)
   }
-  obj$fit <- function(X, y = NULL) {
+  obj$fit <- function(X, y = NULL, sample_weight = NULL) {
     X <- input(X)
+    if (!is.null(sample_weight)) {
+      if (!weighted) {
+        stop(name, " does not take sample_weight", call. = FALSE)
+      }
+      sample_weight <- check_sample_weight(sample_weight, nrow(X))
+    }
     if (kind %in% c("regressor", "classifier")) {
       if (targets == "multi" && is.matrix(y)) {
         if (nrow(y) != nrow(X) || !is.numeric(y) || any(!is.finite(y))) {
@@ -76,7 +82,8 @@ new_estimator <- function(name, kind, params, fit, transform = NULL,
         stop("A classifier needs at least two classes", call. = FALSE)
       }
     }
-    fitted <- fit(X, y, obj$params)
+    fitted <- if (weighted) fit(X, y, obj$params, sample_weight) else
+      fit(X, y, obj$params)
     rm(list = grep("_$", ls(obj), value = TRUE), envir = obj)
     list2env(fitted, envir = obj)
     if (kind == "classifier") obj$classes_ <- labels
@@ -133,11 +140,20 @@ new_estimator <- function(name, kind, params, fit, transform = NULL,
       }
       obj$classes_[max.col(obj$predict_proba(X), ties.method = "first")]
     }
-    obj$score <- function(X, y) accuracy_score(y, obj$predict(X))
+    obj$score <- function(X, y, sample_weight = NULL) {
+      p <- obj$predict(X)
+      if (is.null(sample_weight)) return(accuracy_score(y, p))
+      w <- check_sample_weight(sample_weight, length(y))
+      sum(w * (as.character(y) == as.character(p))) / sum(w)
+    }
   } else {
     obj$predict <- function(X) predict(obj, check(X))
-    obj$score <- function(X, y) {
+    obj$score <- function(X, y, sample_weight = NULL) {
       p <- obj$predict(X)
+      if (!is.null(sample_weight)) {
+        w <- check_sample_weight(sample_weight, NROW(y))
+        return(weighted_r2(y, p, w))
+      }
       if (is.matrix(y)) return(mean(vapply(seq_len(ncol(y)), function(j)
         r2_score(y[, j], as.matrix(p)[, j]), 0)))
       r2_score(y, p)
@@ -176,4 +192,39 @@ param_label <- function(value) {
 print.sklearnR_estimator <- function(x, ...) {
   cat(param_label(x), "\n", sep = "")
   invisible(x)
+}
+
+check_sample_weight <- function(w, n) {
+  if (!is.numeric(w) || length(w) != n || any(!is.finite(w)) || any(w < 0) ||
+      sum(w) <= 0) {
+    stop("sample_weight must be one non-negative number per row, not all ",
+         "zero", call. = FALSE)
+  }
+  as.double(w)
+}
+
+weighted_r2 <- function(y, p, w) {
+  r2 <- function(a, b) {
+    m <- sum(w * a) / sum(w)
+    1 - sum(w * (a - b)^2) / sum(w * (a - m)^2)
+  }
+  if (is.matrix(y)) {
+    p <- as.matrix(p)
+    return(mean(vapply(seq_len(ncol(y)), function(j) r2(y[, j], p[, j]), 0)))
+  }
+  r2(y, p)
+}
+
+# Weighted least squares as scikit-learn does it: centre with weighted means,
+# scale rows by the square root of the weights, solve without an intercept
+weighted_lsq <- function(X, y, w, fit_intercept, solve) {
+  w <- w %||% rep(1, nrow(X))
+  x_mean <- if (fit_intercept) colSums(X * w) / sum(w) else numeric(ncol(X))
+  y_mean <- if (!fit_intercept) 0 else if (is.matrix(y)) {
+    colSums(y * w) / sum(w)
+  } else sum(w * y) / sum(w)
+  r <- sqrt(w)
+  Xs <- sweep(X, 2, x_mean) * r
+  ys <- if (is.matrix(y)) sweep(y, 2, y_mean) * r else (y - y_mean) * r
+  list(fit = solve(Xs, ys), x_mean = x_mean, y_mean = y_mean)
 }

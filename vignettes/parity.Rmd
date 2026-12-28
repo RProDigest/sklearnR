@@ -169,7 +169,9 @@ leaf is pure.
 
 ## Not available
 
-`ColumnTransformer`, parallel fitting, sample and class weights, stratified
-`train_test_split()`, sparse input, the `min_frequency` and `max_categories`
-options of `OneHotEncoder`, and every estimator not listed in the reference.
-`NEWS.md` names what is not included yet.
+Class weights, `sample_weight` outside the estimators `NEWS.md` names,
+parallel fitting outside `GridSearchCV` and `cross_val_score()`, memory-saving
+sparse computation (sparse input is accepted but made dense), stratified
+`train_test_split()`, the `min_frequency` and `max_categories` options of
+`OneHotEncoder`, and every estimator not listed in the reference. `NEWS.md`
+names what is not included yet.

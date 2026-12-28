@@ -80,10 +80,12 @@ new_tree <- function(name, kind, params, splitter) {
   regression <- kind == "regressor"
   new_estimator(
     name, kind, params,
-    fit = function(X, y, params) {
+    weighted = TRUE,
+    fit = function(X, y, params, sample_weight = NULL) {
       params <- tree_params_check(params, regression)
       tree <- with_seed(params$random_state, grow_tree(
-        X, if (regression) y else as.integer(y), rep(1, nrow(X)), params,
+        X, if (regression) y else as.integer(y),
+        sample_weight %||% rep(1, nrow(X)), params,
         regression, if (regression) 0 else nlevels(y), splitter))
       list(tree_ = tree, feature_importances_ = stats::setNames(
         tree$importances, colnames(X)),

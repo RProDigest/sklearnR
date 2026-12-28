@@ -44,8 +44,8 @@
 \method{autoplot}{sklearnR_estimator}(object, ...)
 }
 \arguments{
-\item{object, x}{A fitted estimator, \link{Pipeline}, \link{GridSearchCV} or
-\link{RandomizedSearchCV}, or the result of \code{\link[=classification_report]{classification_report()}}.}
+\item{object, x}{A fitted estimator, \link{Pipeline} or \link{GridSearchCV}, or the
+result of \code{\link[=classification_report]{classification_report()}}.}
 
 \item{newdata}{Features to predict for.}
 
@@ -70,7 +70,7 @@ scikit-learn methods stay as they are: \code{predict(model, newdata)} calls
 \itemize{
 \item \code{predict()} for estimators, pipelines and searches, with \code{type = "response"} (\verb{$predict()}), \code{"prob"} (\verb{$predict_proba()}) or
 \code{"decision"} (\verb{$decision_function()}).
-\item \code{as.data.frame()} for a grid or randomised search gives \code{cv_results_}.
+\item \code{as.data.frame()} for a grid search gives \code{cv_results_}.
 \item \code{tidy()} and \code{glance()} (generics from the 'generics' package, used by
 'broom') for searches, classification reports and fitted estimators:
 one row per candidate, class or term, and a one-row summary.

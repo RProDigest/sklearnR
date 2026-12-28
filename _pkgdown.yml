@@ -8,6 +8,10 @@ reference:
   - SimpleImputer
   - OneHotEncoder
   - PCA
+- title: Column transformers
+  contents:
+  - ColumnTransformer
+  - make_column_selector
 - title: Feature selection
   contents:
   - VarianceThreshold
@@ -57,11 +61,14 @@ reference:
 - title: Nearest neighbours
   contents:
   - neighbors
+  - neighbors_transformers
+  - NeighborhoodComponentsAnalysis
 - title: Trees and ensembles
   contents:
   - decision_tree
   - random_forest
   - extra_trees
+  - RandomTreesEmbedding
   - gradient_boosting
   - hist_gradient_boosting
   - AdaBoostClassifier
@@ -135,6 +142,9 @@ reference:
   contents:
   - classification_metrics
   - regression_metrics
+- title: R generics
+  contents:
+  - sklearnR_generics
 articles:
 - title: Get started
   navbar: ~

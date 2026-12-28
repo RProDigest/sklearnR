@@ -1,3 +1,67 @@
+# sklearnR 0.6.0
+
+This release makes sklearnR work on everyday R data frames and with R's own
+tools, and fills the gaps 0.5.0 listed. New results are tested against
+scikit-learn 1.10.0 output written by `data-raw/sklearn_reference_compose.py`.
+
+## Mixed data frames
+
+* `ColumnTransformer`, `make_column_transformer()` and
+  `make_column_selector()` follow `sklearn.compose`: transformers apply to
+  columns chosen by name, position (from 1), logical vector, name pattern or
+  type, with `remainder` (`"drop"`, `"passthrough"` or a transformer),
+  `"passthrough"` and `"drop"` steps, `transformer_weights`,
+  `verbose_feature_names_out`, `sparse_threshold`, `get_feature_names_out()`,
+  `transformers_`, `named_transformers_` and `output_indices_`. Columns are
+  found by name at transform time, so their order may change. They work as a
+  `Pipeline` step and in `GridSearchCV` (`prep__cat__onehotencoder__drop`).
+* A `Pipeline` of transformers only is now itself a transformer, with
+  `$transform()` and `$fit_transform()`, for example an imputer followed by an
+  encoder inside a `ColumnTransformer`.
+
+## R generics
+
+* `predict()` methods for estimators, pipelines and grid searches
+  (`type = "response"`, `"prob"` or `"decision"`) call the `$` methods.
+* `as.data.frame()` gives a grid search's `cv_results_`.
+* `tidy()` and `glance()` (from 'generics', used by 'broom') for grid
+  searches, classification reports and fitted estimators (coefficients or
+  feature importances).
+* `autoplot()` (from 'ggplot2') for grid searches, classification reports and
+  estimators' coefficients or importances.
+* `classification_report()` now returns a data frame of class
+  `sklearnR_classification_report`, with the accuracy as an attribute; it
+  prints and subsets as before.
+
+## Sparse input, sample weights and n_jobs
+
+* Sparse matrices from the 'Matrix' package (`dgCMatrix` and the rest) are
+  accepted wherever a numeric matrix is, and give the same results. They are
+  converted to dense matrices inside, so memory use is that of the dense
+  data.
+* `sample_weight` in `$fit()` for `LinearRegression`, `Ridge`, the decision
+  and extra trees, `ExtraTreesClassifier`, `ExtraTreesRegressor` and
+  `RandomTreesEmbedding`, and in `$score()` for every classifier and
+  regressor. Estimators that do not take weights say so.
+* `n_jobs` in `GridSearchCV` and `cross_val_score()` fits candidates and folds
+  in forked processes (`parallel::mclapply()`; one process on Windows).
+  Seeded estimators give the same results for any `n_jobs`.
+
+## New models
+
+* `KNeighborsTransformer` and `RadiusNeighborsTransformer` return sparse
+  neighbour graphs (`dgCMatrix`) with distances or connectivity, matching
+  scikit-learn.
+* `NeighborhoodComponentsAnalysis`, fitted with the L-BFGS-B port, matches
+  scikit-learn from the same starting map.
+* `RandomTreesEmbedding` codes rows by the leaves of completely random trees,
+  sparse or dense; it agrees with scikit-learn statistically.
+
+## Dependencies
+
+* 'methods' and 'parallel' (both part of R) join Imports; 'generics',
+  'ggplot2', 'Matrix' and 'tibble' join Suggests.
+
 # sklearnR 0.5.1
 
 ## Faster trees

@@ -11,7 +11,7 @@ the best one on all the data, following
 }
 \section{Construction}{
 
-\code{GridSearchCV$new(estimator, param_grid, scoring = NULL, refit = TRUE, cv = 5, error_score = NA, return_train_score = FALSE)}
+\code{GridSearchCV$new(estimator, param_grid, scoring = NULL, refit = TRUE, cv = 5, error_score = NA, return_train_score = FALSE, n_jobs = NULL)}
 \itemize{
 \item \code{estimator}: a classifier, regressor or \link{Pipeline}. It is not modified.
 \item \code{param_grid}: a named list of candidate values, for example
@@ -26,6 +26,10 @@ turn.
 \item \code{error_score}: score given, with a warning, to a fold where fitting fails.
 Use \code{"raise"} to stop instead.
 \item \code{return_train_score}: whether to record scores on the training folds too.
+\item \code{n_jobs}: number of processes for the candidate and fold fits; \code{NULL} or
+1 fits in this process and \code{-1} uses every core. Processes are forked
+with \code{\link[parallel:mclapply]{parallel::mclapply()}}, so on Windows the fits stay in one process.
+Seeded estimators give the same results whatever \code{n_jobs} is.
 }
 }
 

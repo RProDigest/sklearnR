@@ -1,6 +1,6 @@
 Package: sklearnR
 Title: Estimators and Pipelines in the Style of 'scikit-learn'
-Version: 0.5.1
+Version: 0.6.0
 Authors@R: person("Mubanga", "Nsofu", role = c("aut", "cre", "cph"), email = "RProDigest@protonmail.com")
 Description: Brings the estimator workflow of the 'Python' library
     'scikit-learn' <https://scikit-learn.org> to native R, with no 'Python'
@@ -11,12 +11,15 @@ Description: Brings the estimator workflow of the 'Python' library
     naive Bayes, decision trees, forests, gradient and histogram boosting,
     bagging, voting and stacking, multiclass and multi-output wrappers,
     feature selection, semi-supervised learning, isotonic regression,
-    calibration and neural networks) and its unsupervised models (Gaussian
+    calibration and neural networks, neighbourhood components analysis) and
+    its unsupervised models (Gaussian
     mixtures, manifold learning, clustering, biclustering, matrix
     decomposition, covariance estimation, outlier detection, density
-    estimation and restricted Boltzmann machines), with preprocessing,
-    pipelines, cross-validation, grid search and metrics behind one fit,
-    transform and predict interface. Seeded data splits select the same rows
+    estimation, restricted Boltzmann machines, random trees embedding and
+    nearest-neighbour graphs), with preprocessing, column transformers for
+    mixed data frames, pipelines, cross-validation, grid search and metrics
+    behind one fit, transform and predict interface, sparse 'Matrix' input,
+    sample weights and R methods such as predict(), tidy() and autoplot(). Seeded data splits select the same rows
     as 'scikit-learn', and deterministic estimators are tested against its
     saved results.
 License: GPL-3
@@ -24,7 +27,7 @@ Language: en-GB
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Depends: R (>= 4.1)
-Imports: Rcpp, randomForest, stats
+Imports: methods, parallel, Rcpp, randomForest, stats
 LinkingTo: Rcpp
 Suggests: e1071, generics, ggplot2, knitr, Matrix, rmarkdown, testthat (>=
     3.0.0), tibble

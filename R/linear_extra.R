@@ -87,8 +87,21 @@ solve_symmetric_matrix <- function(A, B) {
 Ridge <- list(new = function(alpha = 1, fit_intercept = TRUE) {
   new_estimator(
     "Ridge", "regressor", list(alpha = alpha, fit_intercept = fit_intercept),
-    fit = function(X, y, params) {
-      s <- ridge_solve(X, y, params$alpha, params$fit_intercept)
+    weighted = TRUE,
+    fit = function(X, y, params, sample_weight = NULL) {
+      s <- if (is.null(sample_weight)) {
+        ridge_solve(X, y, params$alpha, params$fit_intercept)
+      } else {
+        wl <- weighted_lsq(X, y, sample_weight, params$fit_intercept,
+                           function(Xs, ys) ridge_solve(Xs, ys, params$alpha,
+                                                        FALSE))
+        coef <- wl$fit$coef
+        cm <- if (is.matrix(y)) matrix(coef, ncol(X)) else matrix(coef)
+        list(coef = coef,
+             intercept = if (params$fit_intercept) {
+               wl$y_mean - drop(crossprod(cm, wl$x_mean))
+             } else wl$fit$intercept)
+      }
       coef <- s$coef
       if (is.matrix(y)) {
         coef <- t(matrix(coef, ncol(X)))

@@ -7,7 +7,7 @@
 #' * `predict()` for estimators, pipelines and searches, with `type =
 #'   "response"` (`$predict()`), `"prob"` (`$predict_proba()`) or
 #'   `"decision"` (`$decision_function()`).
-#' * `as.data.frame()` for a grid or randomised search gives `cv_results_`.
+#' * `as.data.frame()` for a grid search gives `cv_results_`.
 #' * `tidy()` and `glance()` (generics from the 'generics' package, used by
 #'   'broom') for searches, classification reports and fitted estimators:
 #'   one row per candidate, class or term, and a one-row summary.
@@ -19,8 +19,8 @@
 #' registered when those packages are loaded, and `tidy()` and `glance()`
 #' return tibbles when 'tibble' is installed, data frames otherwise.
 #'
-#' @param object,x A fitted estimator, [Pipeline], [GridSearchCV] or
-#'   [RandomizedSearchCV], or the result of [classification_report()].
+#' @param object,x A fitted estimator, [Pipeline] or [GridSearchCV], or the
+#'   result of [classification_report()].
 #' @param newdata Features to predict for.
 #' @param type `"response"`, `"prob"` or `"decision"`.
 #' @param ... Not used.

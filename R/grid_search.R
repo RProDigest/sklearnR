@@ -6,7 +6,7 @@
 #'
 #' @section Construction:
 #' `GridSearchCV$new(estimator, param_grid, scoring = NULL, refit = TRUE, cv = 5,
-#' error_score = NA, return_train_score = FALSE)`
+#' error_score = NA, return_train_score = FALSE, n_jobs = NULL)`
 #'
 #' * `estimator`: a classifier, regressor or [Pipeline]. It is not modified.
 #' * `param_grid`: a named list of candidate values, for example
@@ -21,6 +21,10 @@
 #' * `error_score`: score given, with a warning, to a fold where fitting fails.
 #'   Use `"raise"` to stop instead.
 #' * `return_train_score`: whether to record scores on the training folds too.
+#' * `n_jobs`: number of processes for the candidate and fold fits; `NULL` or
+#'   1 fits in this process and `-1` uses every core. Processes are forked
+#'   with [parallel::mclapply()], so on Windows the fits stay in one process.
+#'   Seeded estimators give the same results whatever `n_jobs` is.
 #'
 #' @section Methods:
 #' `$fit(X, y)`, then `$predict(X)`, `$predict_proba(X)` and `$score(X, y)` with
@@ -51,7 +55,8 @@
 #'                      "rank_test_score")]
 GridSearchCV <- list(new = function(estimator, param_grid, scoring = NULL,
                                     refit = TRUE, cv = 5, error_score = NA,
-                                    return_train_score = FALSE) {
+                                    return_train_score = FALSE,
+                                    n_jobs = NULL) {
   if (!is.environment(estimator) || !is.function(estimator$predict) ||
       !is.function(estimator$set_params)) {
     stop("estimator must be a classifier, regressor or pipeline", call. = FALSE)
@@ -72,7 +77,7 @@ GridSearchCV <- list(new = function(estimator, param_grid, scoring = NULL,
   obj$classifier <- estimator$classifier
   obj$clone <- function() {
     GridSearchCV$new(estimator, param_grid, scoring, refit, cv, error_score,
-                     return_train_score)
+                     return_train_score, n_jobs)
   }
   configure <- function(params) do.call(estimator$clone()$set_params, params)
 
@@ -83,24 +88,33 @@ GridSearchCV <- list(new = function(estimator, param_grid, scoring = NULL,
     folds <- make_folds(cv, estimator$classifier, X, y)
     test <- matrix(NA_real_, length(models), length(folds))
     train <- test
-    failures <- character()
-    for (i in seq_along(models)) for (k in seq_along(folds)) {
+    jobs <- expand.grid(k = seq_along(folds), i = seq_along(models))
+    one <- function(j) {
+      i <- jobs$i[j]
+      k <- jobs$k[j]
       run <- function() {
         model <- models[[i]]$clone()
-        test[i, k] <<- fit_and_score(model, X, y, folds[[k]], score)
+        te <- fit_and_score(model, X, y, folds[[k]], score)
+        tr <- NA_real_
         if (return_train_score) {
           rows <- folds[[k]]$train
-          train[i, k] <<- score(model, X[rows, , drop = FALSE], y[rows])
+          tr <- score(model, X[rows, , drop = FALSE], y[rows])
         }
+        list(test = te, train = tr, error = NULL)
       }
-      if (raise) {
-        run()
-      } else {
-        tryCatch(run(), error = function(e) {
-          failures <<- c(failures, conditionMessage(e))
-          test[i, k] <<- train[i, k] <<- as.numeric(error_score)
-        })
-      }
+      if (raise) return(run())
+      tryCatch(run(), error = function(e) {
+        list(test = as.numeric(error_score), train = as.numeric(error_score),
+             error = conditionMessage(e))
+      })
+    }
+    results <- run_jobs(seq_len(nrow(jobs)), one, n_jobs)
+    failures <- character()
+    for (j in seq_len(nrow(jobs))) {
+      r <- results[[j]]
+      test[jobs$i[j], jobs$k[j]] <- r$test
+      train[jobs$i[j], jobs$k[j]] <- r$train
+      if (!is.null(r$error)) failures <- c(failures, r$error)
     }
     if (length(failures) == length(test)) {
       stop("Every fit failed. The first error was: ", failures[1],
@@ -213,4 +227,23 @@ print.sklearnR_search <- function(x, ...) {
         " (mean score ", format(x$best_score_, digits = 4), ")\n", sep = "")
   }
   invisible(x)
+}
+
+# lapply(), or parallel::mclapply() over n_jobs forked processes
+run_jobs <- function(x, fun, n_jobs) {
+  cores <- if (is.null(n_jobs)) 1L else {
+    if (!is.numeric(n_jobs) || length(n_jobs) != 1 || n_jobs == 0 ||
+        n_jobs != floor(n_jobs)) {
+      stop("n_jobs must be NULL, a positive whole number or -1", call. = FALSE)
+    }
+    if (n_jobs < 0) max(1L, parallel::detectCores() + 1L + n_jobs) else
+      as.integer(n_jobs)
+  }
+  if (cores <= 1 || length(x) < 2 || .Platform$OS.type != "unix") {
+    return(lapply(x, fun))
+  }
+  out <- parallel::mclapply(x, fun, mc.cores = min(cores, length(x)))
+  bad <- vapply(out, inherits, NA, "try-error")
+  if (any(bad)) stop(attr(out[[which(bad)[1]]], "condition")) # nocov
+  out
 }

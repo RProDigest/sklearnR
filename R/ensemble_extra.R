@@ -33,7 +33,8 @@ new_tree_ensemble <- function(name, kind, params, splitter) {
   regression <- kind == "regressor"
   new_estimator(
     name, kind, params,
-    fit = function(X, y, params) {
+    weighted = TRUE,
+    fit = function(X, y, params, sample_weight = NULL) {
       stopifnot(is_count(params$n_estimators), is_flag(params$bootstrap))
       tp <- tree_params_check(c(params, list(min_impurity_decrease = 0)),
                               regression)
@@ -43,6 +44,7 @@ new_tree_ensemble <- function(name, kind, params, splitter) {
           w <- if (params$bootstrap) {
             tabulate(sample.int(nrow(X), replace = TRUE), nrow(X))
           } else rep(1, nrow(X))
+          if (!is.null(sample_weight)) w <- w * sample_weight
           keep <- w > 0
           grow_tree(X[keep, , drop = FALSE], codes[keep], w[keep], tp,
                     regression, if (regression) 0 else nlevels(y), splitter)

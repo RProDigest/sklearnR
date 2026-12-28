@@ -84,6 +84,59 @@ model = make_pipeline(imp, LogisticRegression())
 model.fit(X.iloc[:30], y[:30])
 out["model_proba"] = model.predict_proba(X.iloc[30:])
 
+# Sample weights, neighbour graphs and NCA on R's iris and mtcars
+from sklearn.linear_model import LinearRegression, Ridge
+from sklearn.neighbors import (KNeighborsTransformer,
+                               NeighborhoodComponentsAnalysis,
+                               RadiusNeighborsTransformer)
+from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
+
+DATA = "data-raw/reference-data/"
+iris = np.genfromtxt(DATA + "iris.csv", delimiter=",", skip_header=1,
+                     usecols=range(4))
+species = np.repeat([0, 1, 2], 50)
+mtcars = np.loadtxt(DATA + "mtcars.csv", delimiter=",", skiprows=1)
+mpg, cars = mtcars[:, 0], mtcars[:, 1:]
+wc = np.arange(1, 33) % 4 + 0.5          # 1.5, 2.5, 3.5, 0.5, ...
+wi = np.tile([1.0, 2.0, 3.0], 50)
+out["sw_linear_coef"] = LinearRegression().fit(cars, mpg, sample_weight=wc).coef_
+out["sw_linear_intercept"] = LinearRegression().fit(
+    cars, mpg, sample_weight=wc).intercept_
+r = Ridge(alpha=2.0).fit(cars, mpg, sample_weight=wc)
+out["sw_ridge_coef"], out["sw_ridge_intercept"] = r.coef_, r.intercept_
+t = DecisionTreeRegressor(max_depth=3, random_state=0).fit(
+    cars[:, [5, 3]], mpg, sample_weight=wc)
+out["sw_tree_reg"] = t.predict(cars[:, [5, 3]])
+t = DecisionTreeClassifier(max_depth=3, random_state=0).fit(
+    iris, species, sample_weight=wi)
+out["sw_tree_cls"] = t.predict_proba(iris)
+out["sw_ridge_score"] = r.score(cars, mpg, sample_weight=wc)
+
+Xs = (iris - iris.mean(0)) / iris.std(0)
+q = Xs[::10]
+out["knt_distance"] = KNeighborsTransformer(n_neighbors=4).fit(Xs).transform(
+    q).toarray()
+out["knt_connectivity"] = KNeighborsTransformer(
+    n_neighbors=4, mode="connectivity").fit(Xs).transform(q).toarray()
+out["knt_manhattan"] = KNeighborsTransformer(
+    n_neighbors=3, metric="manhattan").fit(Xs).transform(q).toarray()
+out["rnt_distance"] = RadiusNeighborsTransformer(radius=0.6).fit(
+    Xs).transform(q).toarray()
+out["rnt_connectivity"] = RadiusNeighborsTransformer(
+    radius=0.6, mode="connectivity").fit(Xs).transform(q).toarray()
+
+nca = NeighborhoodComponentsAnalysis(init="identity").fit(Xs, species)
+out["nca_identity"], out["nca_identity_iter"] = nca.components_, nca.n_iter_
+start = np.array([[1.0, 0.5, -0.5, 0.2], [0.1, -1.0, 0.3, 0.8]])
+nca = NeighborhoodComponentsAnalysis(n_components=2, init=start,
+                                     max_iter=100).fit(Xs, species)
+out["nca_matrix"], out["nca_matrix_iter"] = nca.components_, nca.n_iter_
+out["nca_matrix_transform"] = nca.transform(q)
+cs = (cars - cars.mean(0)) / cars.std(0)
+cyl = mtcars[:, 1]
+nca = NeighborhoodComponentsAnalysis(init="identity", tol=1e-8).fit(cs, cyl)
+out["nca_cars"] = nca.components_
+
 with open(FIX + "sklearn_compose.csv", "w", newline="") as f:
     w = csv.writer(f, lineterminator="\n")
     w.writerow(["name", "row", "col", "value"])

@@ -47,8 +47,11 @@ one made by \code{\link[=make_column_selector]{make_column_selector()}}.
 \code{"drop"}, \code{"passthrough"} or a transformer.
 \item \code{transformer_weights}: a named numeric vector multiplying each
 transformer's output.
-\item \code{sparse_threshold} and \code{n_jobs} are accepted for compatibility; the output
-is always dense and the transformers are fitted one after another.
+\item \code{sparse_threshold}: when a transformer returns a sparse 'Matrix' and the
+share of stored values in the whole output is below this, the output is a
+sparse \code{dgCMatrix}, as in scikit-learn; otherwise it is dense.
+\item \code{n_jobs} is accepted for compatibility; the transformers are fitted one
+after another.
 \item \code{verbose_feature_names_out}: \code{TRUE} names output columns
 \verb{<transformer>__<feature>}; \code{FALSE} keeps the features' own names, which
 must then be unique.
@@ -62,7 +65,8 @@ must then be unique.
 \verb{$set_params()} takes \code{remainder}, a transformer's name to replace it, or
 \verb{<name>__<parameter>} to change one of its settings.
 
-The output is a numeric matrix, or a data frame when a transformer returns
+The output is a numeric matrix (sparse as \code{sparse_threshold} says), or a
+data frame when a transformer returns
 text (for example \code{"passthrough"} on a text column). Columns are named by
 \verb{$get_feature_names_out()}: a transformer's own output names, or, when it
 has none, its class in lower case followed by a number from 0, as in
