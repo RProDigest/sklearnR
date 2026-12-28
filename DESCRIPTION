@@ -1,6 +1,6 @@
 Package: sklearnR
 Title: Estimators and Pipelines in the Style of 'scikit-learn'
-Version: 0.5.0
+Version: 0.5.1
 Authors@R: person("Mubanga", "Nsofu", role = c("aut", "cre", "cph"), email = "RProDigest@protonmail.com")
 Description: Brings the estimator workflow of the 'Python' library
     'scikit-learn' <https://scikit-learn.org> to native R, with no 'Python'
@@ -24,7 +24,8 @@ Language: en-GB
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Depends: R (>= 4.1)
-Imports: randomForest, stats
+Imports: Rcpp, randomForest, stats
+LinkingTo: Rcpp
 Suggests: e1071, knitr, rmarkdown, testthat (>= 3.0.0)
 VignetteBuilder: knitr
 Config/testthat/edition: 3

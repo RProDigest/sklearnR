@@ -9,4 +9,6 @@
 #' `$clone()` for a fresh, unfitted copy with the same settings.
 #'
 #' @keywords internal
+#' @useDynLib sklearnR, .registration = TRUE
+#' @importFrom Rcpp sourceCpp
 "_PACKAGE"

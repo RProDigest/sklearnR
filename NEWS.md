@@ -1,3 +1,37 @@
+# sklearnR 0.5.1
+
+## Faster trees
+
+* Decision trees, extra trees and the trees inside `ExtraTreesClassifier`,
+  `ExtraTreesRegressor`, `GradientBoostingClassifier`,
+  `GradientBoostingRegressor` and `AdaBoostClassifier` are now grown and
+  applied in compiled code (C++ through 'Rcpp', which joins Imports and
+  LinkingTo). The split search keeps the old arithmetic and the same random
+  stream, so fitted trees and predictions are identical to 0.5.0 (checked on
+  320 seeded fits) and the scikit-learn comparison tests are unchanged.
+  `RandomForestClassifier` and `RandomForestRegressor` still use
+  'randomForest' and are not affected.
+* Time in seconds on one core, before (0.5.0) and after, for fitting on
+  Gaussian data (50 trees for the ensembles, 20 at 10,000 rows):
+
+  | Model | Rows x features | Fit 0.5.0 | Fit 0.5.1 | Speed-up |
+  |---|---|---|---|---|
+  | DecisionTreeClassifier | 500 x 10 | 0.059 | 0.003 | 20x |
+  | DecisionTreeRegressor | 500 x 10 | 0.265 | 0.003 | 88x |
+  | ExtraTreesClassifier | 500 x 10 | 1.63 | 0.022 | 74x |
+  | ExtraTreesRegressor | 500 x 10 | 6.20 | 0.066 | 94x |
+  | DecisionTreeClassifier | 2,000 x 20 | 0.288 | 0.019 | 15x |
+  | DecisionTreeRegressor | 2,000 x 20 | 2.05 | 0.021 | 98x |
+  | ExtraTreesClassifier | 2,000 x 20 | 9.01 | 0.126 | 72x |
+  | ExtraTreesRegressor | 2,000 x 20 | 52.2 | 0.566 | 92x |
+  | DecisionTreeClassifier | 10,000 x 20 | 1.61 | 0.153 | 10x |
+  | DecisionTreeRegressor | 10,000 x 20 | 11.9 | 0.149 | 80x |
+  | ExtraTreesClassifier | 10,000 x 20 | 14.9 | 0.297 | 50x |
+  | ExtraTreesRegressor | 10,000 x 20 | 108 | 1.40 | 77x |
+
+  Prediction is 3 to 10 times faster for the ensembles (for example 0.204 s
+  to 0.036 s for `ExtraTreesRegressor` on 10,000 rows).
+
 # sklearnR 0.5.0
 
 This release completes the supervised models that 0.4.0 left out and adds the

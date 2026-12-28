@@ -25,76 +25,20 @@ resolve_max_features <- function(max_features, p) {
 
 grow_tree <- function(X, y, w, params, regression, n_classes = 0,
                       splitter = "best") {
-  criterion <- params$criterion
+  # grown in compiled code (src/tree.cpp), breadth first, drawing the random
+  # feature order and thresholds from R's random stream
+  if (!is.double(X)) storage.mode(X) <- "double"
   max_depth <- if (is.null(params$max_depth)) Inf else params$max_depth
-  min_split <- params$min_samples_split
-  min_leaf <- params$min_samples_leaf
-  min_decrease <- params$min_impurity_decrease
-  n_total <- sum(w)
-  p <- ncol(X)
-  max_features <- resolve_max_features(params$max_features, p)
-  stats_of <- function(rows) {
-    if (regression) {
-      ww <- w[rows]
-      return(matrix(c(sum(ww), sum(ww * y[rows]), sum(ww * y[rows]^2)), 1))
-    }
-    matrix(vapply(seq_len(n_classes), function(k) sum(w[rows][y[rows] == k]),
-                  0), 1)
-  }
-  value_of <- function(s) {
-    if (regression) return(s[1, 2] / s[1, 1])
-    s[1, ] / sum(s)
-  }
-  nodes <- list(feature = integer(), threshold = numeric(), left = integer(),
-                right = integer(), n = integer(), weight = numeric(),
-                impurity = numeric(), depth = integer())
-  values <- list()
-  importances <- numeric(p)
-  add_node <- function(rows, depth) {
-    s <- stats_of(rows)
-    id <- length(nodes$feature) + 1L
-    nodes$feature[id] <<- 0L
-    nodes$threshold[id] <<- NA_real_
-    nodes$left[id] <<- NA_integer_
-    nodes$right[id] <<- NA_integer_
-    nodes$n[id] <<- length(rows)
-    nodes$weight[id] <<- sum(w[rows])
-    nodes$impurity[id] <<- node_impurity(s, criterion)
-    nodes$depth[id] <<- depth
-    values[[id]] <<- value_of(s)
-    id
-  }
-  root <- add_node(seq_len(nrow(X)), 0L)
-  queue <- list(list(id = root, rows = seq_len(nrow(X))))
-  while (length(queue)) {
-    item <- queue[[1]]
-    queue <- queue[-1]
-    id <- item$id
-    rows <- item$rows
-    n <- length(rows)
-    if (nodes$depth[id] >= max_depth || n < min_split || n < 2 * min_leaf ||
-        nodes$impurity[id] <= 1e-7) next
-    best <- find_split(X, y, w, rows, regression, n_classes, criterion,
-                       min_leaf, max_features, splitter)
-    if (is.null(best)) next
-    wt <- nodes$weight[id]
-    decrease <- wt / n_total * (nodes$impurity[id] - best$child_impurity)
-    if (decrease + 1e-7 < min_decrease) next
-    go_left <- X[rows, best$feature] <= best$threshold
-    left <- add_node(rows[go_left], nodes$depth[id] + 1L)
-    right <- add_node(rows[!go_left], nodes$depth[id] + 1L)
-    nodes$feature[id] <- best$feature
-    nodes$threshold[id] <- best$threshold
-    nodes$left[id] <- left
-    nodes$right[id] <- right
-    importances[best$feature] <- importances[best$feature] +
-      wt * nodes$impurity[id] - nodes$weight[left] * nodes$impurity[left] -
-      nodes$weight[right] * nodes$impurity[right]
-    queue <- c(queue, list(list(id = left, rows = rows[go_left]),
-                           list(id = right, rows = rows[!go_left])))
-  }
-  nodes$value <- do.call(rbind, lapply(values, function(v) matrix(v, 1)))
-  nodes$raw_importances <- importances
+  crit <- switch(params$criterion, gini = 1L, entropy = 2L, 3L)
+  nodes <- .tree_grow(X, as.double(y), as.double(w), regression,
+                      as.integer(n_classes), crit, as.double(max_depth),
+                      as.double(params$min_samples_split),
+                      as.double(params$min_samples_leaf),
+                      as.double(params$min_impurity_decrease),
+                      as.double(resolve_max_features(params$max_features,
+                                                     ncol(X))),
+                      splitter == "random")
+  importances <- nodes$raw_importances
   total <- sum(importances)
   nodes$importances <- if (total > 0) importances / total else importances
   nodes
@@ -102,97 +46,19 @@ grow_tree <- function(X, y, w, params, regression, n_classes = 0,
 
 find_split <- function(X, y, w, rows, regression, n_classes, criterion,
                        min_leaf, max_features, splitter) {
-  n <- length(rows)
-  best <- NULL
-  best_score <- -Inf
-  visited <- 0
-  for (f in sample.int(ncol(X))) {
-    x <- X[rows, f]
-    lo <- min(x)
-    hi <- max(x)
-    if (hi <= lo + 1e-7) next
-    visited <- visited + 1
-    if (splitter == "random") {
-      t <- stats::runif(1, lo, hi)
-      if (t == hi) t <- lo
-      left <- x <= t
-      nl <- sum(left)
-      if (nl >= min_leaf && n - nl >= min_leaf) {
-        imp <- split_impurity(y[rows], w[rows], left, regression, n_classes,
-                              criterion)
-        if (-imp > best_score) {
-          best_score <- -imp
-          best <- list(feature = f, threshold = t, child_impurity = imp)
-        }
-      }
-    } else {
-      o <- order(x)
-      xs <- x[o]
-      ys <- y[rows][o]
-      ws <- w[rows][o]
-      pos <- which(xs[-1] > xs[-n] + 1e-7)
-      pos <- pos[pos >= min_leaf & pos <= n - min_leaf]
-      if (length(pos)) {
-        if (regression) {
-          cw <- cumsum(ws)
-          cs <- cumsum(ws * ys)
-          cq <- cumsum(ws * ys^2)
-          L <- cbind(cw, cs, cq)[pos, , drop = FALSE]
-          R <- sweep(-L, 2, c(cw[n], cs[n], cq[n]), "+")
-          wl <- L[, 1]
-          wr <- R[, 1]
-        } else {
-          onehot <- matrix(0, n, n_classes)
-          onehot[cbind(seq_len(n), ys)] <- ws
-          C <- apply(onehot, 2, cumsum)
-          if (n == 1) C <- matrix(C, 1)
-          L <- C[pos, , drop = FALSE]
-          R <- sweep(-L, 2, C[n, ], "+")
-          wl <- rowSums(L)
-          wr <- rowSums(R)
-        }
-        imp <- (wl * node_impurity(L, criterion) +
-                  wr * node_impurity(R, criterion)) / (wl + wr)
-        k <- which.min(imp)
-        if (-imp[k] > best_score + 1e-12) {
-          best_score <- -imp[k]
-          i <- pos[k]
-          t <- (xs[i] + xs[i + 1]) / 2
-          if (t == xs[i + 1]) t <- xs[i]
-          best <- list(feature = f, threshold = t, child_impurity = imp[k])
-        }
-      }
-    }
-    if (visited >= max_features) break
-  }
-  best
-}
-
-split_impurity <- function(y, w, left, regression, n_classes, criterion) {
-  side <- function(m) {
-    if (regression) {
-      matrix(c(sum(w[m]), sum(w[m] * y[m]), sum(w[m] * y[m]^2)), 1)
-    } else {
-      matrix(vapply(seq_len(n_classes), function(k) sum(w[m][y[m] == k]), 0), 1)
-    }
-  }
-  wl <- sum(w[left])
-  wr <- sum(w[!left])
-  (wl * node_impurity(side(left), criterion) +
-     wr * node_impurity(side(!left), criterion)) / (wl + wr)
+  # the search itself runs in compiled code (src/tree.cpp); the random
+  # feature order is drawn here so the random stream is unchanged
+  crit <- switch(criterion, gini = 1L, entropy = 2L, 3L)
+  .tree_find_split(X, as.double(y), as.double(w), as.integer(rows),
+                   sample.int(ncol(X)), regression, as.integer(n_classes),
+                   crit, as.integer(min_leaf), as.integer(max_features),
+                   splitter == "random")
 }
 
 tree_apply <- function(tree, X) {
-  node <- rep(1L, nrow(X))
-  repeat {
-    internal <- tree$feature[node] > 0
-    if (!any(internal)) break
-    i <- which(internal)
-    f <- tree$feature[node[i]]
-    go <- X[cbind(i, f)] <= tree$threshold[node[i]]
-    node[i] <- ifelse(go, tree$left[node[i]], tree$right[node[i]])
-  }
-  node
+  if (!is.matrix(X) || !is.double(X)) X <- as.matrix(X) + 0
+  .tree_apply(X, as.integer(tree$feature), as.double(tree$threshold),
+              as.integer(tree$left), as.integer(tree$right))
 }
 
 tree_params_check <- function(params, regression) {
