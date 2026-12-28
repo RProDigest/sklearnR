@@ -48,9 +48,18 @@ test_that("neighbour transformers match scikit-learn", {
   expect_ref(dense(KNeighborsTransformer$new(n_neighbors = 4,
                                              mode = "connectivity")$
                      fit(Xs)$transform(q10)), "compose_knt_connectivity")
-  expect_ref(dense(KNeighborsTransformer$new(n_neighbors = 3,
-                                             metric = "manhattan")$
-                     fit(Xs)$transform(q10)), "compose_knt_manhattan", 1e-7)
+  # For query row 9, training rows 54 and 90 are at the same Manhattan
+  # distance in theory and only one of them fits in the graph. Rounding picks
+  # one on the machine that wrote the scikit-learn results and the other on
+  # macOS, so that row is compared by its sorted distances.
+  man <- dense(KNeighborsTransformer$new(n_neighbors = 3,
+                                         metric = "manhattan")$
+                 fit(Xs)$transform(q10))
+  man_ref <- ref("compose_knt_manhattan")
+  expect_identical(dim(unname(man)), dim(man_ref))
+  expect_lt(max(abs(unname(man)[-9, ] - man_ref[-9, ])), 1e-7)
+  expect_lt(max(abs(sort(man[9, ]) - sort(man_ref[9, ]))), 1e-7)
+  expect_identical(sum(man[9, c(54, 90)] > 0), 1L)
   expect_ref(dense(RadiusNeighborsTransformer$new(radius = 0.6)$fit(Xs)$
                      transform(q10)), "compose_rnt_distance", 1e-7)
   expect_ref(dense(RadiusNeighborsTransformer$new(radius = 0.6,
