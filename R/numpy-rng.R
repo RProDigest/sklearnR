@@ -28,8 +28,16 @@ numpy_state <- function(seed) {
 
 # Returns a shuffler. Successive calls continue the same stream. Without a seed
 # it uses R's own generator, so set.seed() applies.
-make_shuffler <- function(seed = NULL) {
-  if (is.null(seed)) return(function(x) x[sample.int(length(x))])
+make_shuffler <- function(seed = NULL) numpy_stream(seed)$shuffle
+
+# Draws from numpy.random.RandomState(seed): `below(n)` is randint(0, n),
+# `double()` is random_sample() and `shuffle(x)` shuffles x.
+numpy_stream <- function(seed = NULL) {
+  if (is.null(seed)) {
+    return(list(below = function(n) sample.int(n, 1) - 1,
+                double = function() stats::runif(1),
+                shuffle = function(x) x[sample.int(length(x))]))
+  }
   state <- numpy_state(seed)
   buffer <- numeric()
   used <- 0
@@ -41,20 +49,55 @@ make_shuffler <- function(seed = NULL) {
     state <<- get_seed()
     used <<- 0
   }
-  function(x) {
-    n <- length(x)
-    for (i in rev(seq_len(max(n - 1, 0)))) {
-      size <- 2^(floor(log2(i)) + 1)
-      repeat {                       # masked rejection sampling on 0..i
-        if (used == length(buffer)) refill(max(64, n))
-        used <<- used + 1
-        j <- buffer[used] %% size
-        if (j <= i) break
-      }
-      swap <- x[i + 1]
-      x[i + 1] <- x[j + 1]
-      x[j + 1] <- swap
-    }
-    x
+  word <- function(n = 64) {
+    if (used == length(buffer)) refill(max(64, n))
+    used <<- used + 1
+    buffer[used]
   }
+  upto <- function(i, n = 64) {      # masked rejection sampling on 0..i
+    if (i == 0) return(0)
+    size <- 2^(floor(log2(i)) + 1)
+    repeat {
+      j <- word(n) %% size
+      if (j <= i) return(j)
+    }
+  }
+  list(
+    below = function(n) upto(n - 1),
+    double = function() {
+      a <- word() %/% 32
+      (a * 67108864 + word() %/% 64) / 9007199254740992
+    },
+    shuffle = function(x) {
+      n <- length(x)
+      for (i in rev(seq_len(max(n - 1, 0)))) {
+        j <- upto(i, n)
+        swap <- x[i + 1]
+        x[i + 1] <- x[j + 1]
+        x[j + 1] <- swap
+      }
+      x
+    }
+  )
+}
+
+# sklearn.utils.random.sample_without_replacement(size, n), counted from 1
+numpy_sample <- function(stream, size, n) {
+  share <- n / size
+  if (share < 0.01) {
+    out <- numeric()
+    while (length(out) < n) {
+      j <- stream$below(size)
+      if (!j %in% out) out <- c(out, j)
+    }
+  } else if (share < 0.99) {
+    out <- stream$shuffle(seq_len(size) - 1)[seq_len(n)]
+  } else {
+    out <- seq_len(n) - 1
+    for (i in seq_len(size - n) + n - 1) {
+      j <- stream$below(i + 1)
+      if (j < n) out[j + 1] <- i
+    }
+  }
+  out + 1
 }

@@ -48,7 +48,8 @@ It provides:
   detection (`IsolationForest`, `LocalOutlierFactor`, `EllipticEnvelope`);
   `KernelDensity` and `BernoulliRBM`.
 - **Pipelines and model selection**: `Pipeline`, `train_test_split()`,
-  `cross_val_score()`, `cross_validate()`, `GridSearchCV`, `KFold`,
+  `cross_val_score()`, `cross_validate()`, `GridSearchCV`,
+  `RandomizedSearchCV`, `HalvingGridSearchCV`, `KFold`,
   `StratifiedKFold`, `GroupKFold`, `TimeSeriesSplit`, `all_estimators()`.
 - **Baselines**: `DummyClassifier`, `DummyRegressor`.
 - **Methods** as in scikit-learn beyond the basics: `$partial_fit()`,

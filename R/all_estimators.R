@@ -88,9 +88,10 @@ estimator_types <- list(
   other = c(
     "BayesianGaussianMixture", "ClassicalMDS", "EllipticEnvelope",
     "EmpiricalCovariance", "GaussianMixture", "GraphicalLasso",
-    "GraphicalLassoCV", "GridSearchCV", "IsolationForest", "KernelDensity",
-    "LedoitWolf", "LocalOutlierFactor", "MDS", "MinCovDet",
-    "NearestNeighbors", "OAS", "OneClassSVM", "Pipeline", "SGDOneClassSVM",
+    "GraphicalLassoCV", "GridSearchCV", "HalvingGridSearchCV",
+    "IsolationForest", "KernelDensity", "LedoitWolf", "LocalOutlierFactor",
+    "MDS", "MinCovDet", "NearestNeighbors", "OAS", "OneClassSVM", "Pipeline",
+    "RandomizedSearchCV", "SGDOneClassSVM",
     "ShrunkCovariance", "SpectralBiclustering", "SpectralCoclustering",
     "SpectralEmbedding")
 )

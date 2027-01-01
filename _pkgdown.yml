@@ -141,6 +141,9 @@ reference:
   - cross_val_score
   - cross_validate
   - GridSearchCV
+  - RandomizedSearchCV
+  - HalvingGridSearchCV
+  - loguniform
   - splitters
   - all_estimators
 - title: Metrics
