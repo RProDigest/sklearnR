@@ -27,8 +27,10 @@ fit; they vanish as `tol` is reduced in Python.
 
 ## Methods
 
-`$fit(X, y)`, `$predict(X)`, `$predict_proba(X)`, `$score(X, y)`
-(accuracy), `$set_params(...)` and `$clone()`.
+`$fit(X, y)`, `$predict(X)`, `$predict_proba(X)`,
+`$decision_function(X)` (the linear scores: a vector for two classes,
+otherwise one column per class), `$score(X, y)` (accuracy),
+`$set_params(...)` and `$clone()`.
 
 ## Fitted attributes
 

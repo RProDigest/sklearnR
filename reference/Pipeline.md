@@ -20,8 +20,8 @@ modified.
 
 ## Methods
 
-`$fit(X, y)`, `$predict(X)`, `$score(X, y)`, `$clone()` and, when the
-last step is a classifier, `$predict_proba(X)`.
+`$fit(X, y)`, `$predict(X)`, `$clone()` and, when the last step has
+them, `$score(X, y)`, `$predict_proba(X)` and `$decision_function(X)`.
 
 `$set_params(...)` changes settings for the next fit. Join a step and
 its parameter with two underscores, as in

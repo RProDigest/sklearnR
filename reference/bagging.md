@@ -19,7 +19,8 @@ means a decision tree.
 ## Methods
 
 `$fit(X, y)`, `$predict(X)`, `$score(X, y)`, `$set_params(...)`,
-`$clone()` and, for the classifier, `$predict_proba(X)`.
+`$clone()` and, for the classifier, `$predict_proba(X)` and, when the
+copies have it, `$decision_function(X)` (the average of theirs).
 
 ## Fitted attributes
 

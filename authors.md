@@ -9,14 +9,14 @@
 Source:
 [`DESCRIPTION`](https://github.com/RProDigest/sklearnR/blob/main/DESCRIPTION)
 
-Nsofu M (2026). *sklearnR: Estimators and Pipelines in the Style of
+Nsofu M (2027). *sklearnR: Estimators and Pipelines in the Style of
 'scikit-learn'*. R package version 0.6.0,
 <https://github.com/RProDigest/sklearnR>.
 
     @Manual{,
       title = {sklearnR: Estimators and Pipelines in the Style of 'scikit-learn'},
       author = {Mubanga Nsofu},
-      year = {2026},
+      year = {2027},
       note = {R package version 0.6.0},
       url = {https://github.com/RProDigest/sklearnR},
     }

@@ -69,7 +69,8 @@ means a decision tree.</p><ul><li><p><code>max_samples</code>: rows drawn for ea
 
 
 <p><code>$fit(X, y)</code>, <code>$predict(X)</code>, <code>$score(X, y)</code>, <code>$set_params(...)</code>,
-<code>$clone()</code> and, for the classifier, <code>$predict_proba(X)</code>.</p>
+<code>$clone()</code> and, for the classifier, <code>$predict_proba(X)</code> and, when the copies
+have it, <code>$decision_function(X)</code> (the average of theirs).</p>
     </div>
     <div class="section level2">
     <h2 id="fitted-attributes">Fitted attributes<a class="anchor" aria-label="anchor" href="#fitted-attributes"></a></h2>

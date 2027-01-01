@@ -42,7 +42,11 @@ are broken by training row order.
 ## Methods
 
 `$fit(X, y)`, `$predict(X)`, `$score(X, y)`, `$set_params(...)`,
-`$clone()`; `$predict_proba(X)` for the neighbour classifiers;
+`$clone()`; `$predict_proba(X)` for the neighbour classifiers and, with
+the Euclidean metric, `NearestCentroid`, which then also has
+`$decision_function(X)`. These two scale each feature by its spread
+within the classes and `$predict(X)` does not, as in scikit-learn, so
+they can favour different classes;
 `$kneighbors(X = NULL, n_neighbors = NULL)` (a list of `distances` and
 1-based `indices`; with no `X` each training row's own neighbours,
 excluding itself) for the k-neighbour models and `NearestNeighbors`,
@@ -50,8 +54,9 @@ which also has `$radius_neighbors(X = NULL, radius = NULL)`.
 
 ## Fitted attributes
 
-`n_samples_fit_`, `classes_` (classifiers), `centroids_`
-(`NearestCentroid`), `n_features_in_` and `feature_names_in_`.
+`n_samples_fit_`, `classes_` (classifiers), `centroids_` and
+`within_class_std_dev_` (`NearestCentroid`), `n_features_in_` and
+`feature_names_in_`.
 
 ## Examples
 

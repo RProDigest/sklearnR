@@ -38,6 +38,20 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="sklearnr-development-version">sklearnR (development version)<a class="anchor" aria-label="anchor" href="#sklearnr-development-version"></a></h2>
+<ul><li>
+<code>Pipeline</code> and <code>GridSearchCV</code> now offer <code>$decision_function()</code> when their model has it, as in scikit-learn.</li>
+<li>
+<code>LogisticRegression</code> has <code>$decision_function()</code>, tested against scikit-learn.</li>
+<li>
+<code>NearestCentroid</code> has <code>$decision_function()</code> and <code>$predict_proba()</code> with the Euclidean metric, and <code>within_class_std_dev_</code>, tested against scikit-learn.</li>
+<li>
+<code>BaggingClassifier</code> has <code>$decision_function()</code> when its base model does.</li>
+<li>
+<code>Pipeline</code> and <code>GridSearchCV</code> no longer offer a <code>$predict_proba()</code> that fails with “attempt to apply non-function” when their model has none (<code>LinearSVC</code>, <code>Perceptron</code>, <code>RidgeClassifier</code>, <code>RidgeClassifierCV</code>). <code>predict(type = "prob")</code> says which method is missing, and <code>CalibratedClassifierCV</code> and <code>StackingClassifier</code> accept such pipelines.</li>
+<li>One-versus-rest and similar wrappers around a pipeline now combine its <code>$decision_function()</code> values when it has them, as they already did for a model on its own.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.0" id="sklearnr-060">sklearnR 0.6.0<a class="anchor" aria-label="anchor" href="#sklearnr-060"></a></h2>
 <p>This release makes sklearnR work on everyday R data frames and with R’s own tools, and fills the gaps 0.5.0 listed. New results are tested against scikit-learn 1.10.0 output written by <code>data-raw/sklearn_reference_compose.py</code>.</p>
 <div class="section level3">

@@ -83,7 +83,11 @@ zero take all the weight) or a function of a distance matrix.</p></li>
 
 
 <p><code>$fit(X, y)</code>, <code>$predict(X)</code>, <code>$score(X, y)</code>, <code>$set_params(...)</code>,
-<code>$clone()</code>; <code>$predict_proba(X)</code> for the neighbour classifiers;
+<code>$clone()</code>; <code>$predict_proba(X)</code> for the neighbour classifiers and, with the
+Euclidean metric, <code>NearestCentroid</code>, which then also has
+<code>$decision_function(X)</code>. These two scale each feature by its spread within
+the classes and <code>$predict(X)</code> does not, as in scikit-learn, so they can
+favour different classes;
 <code>$kneighbors(X = NULL, n_neighbors = NULL)</code> (a list of <code>distances</code> and
 1-based <code>indices</code>; with no <code>X</code> each training row's own neighbours,
 excluding itself) for the k-neighbour models and <code>NearestNeighbors</code>,
@@ -93,8 +97,8 @@ which also has <code>$radius_neighbors(X = NULL, radius = NULL)</code>.</p>
     <h2 id="fitted-attributes">Fitted attributes<a class="anchor" aria-label="anchor" href="#fitted-attributes"></a></h2>
 
 
-<p><code>n_samples_fit_</code>, <code>classes_</code> (classifiers), <code>centroids_</code>
-(<code>NearestCentroid</code>), <code>n_features_in_</code> and <code>feature_names_in_</code>.</p>
+<p><code>n_samples_fit_</code>, <code>classes_</code> (classifiers), <code>centroids_</code> and
+<code>within_class_std_dev_</code> (<code>NearestCentroid</code>), <code>n_features_in_</code> and <code>feature_names_in_</code>.</p>
     </div>
 
     <div class="section level2">
