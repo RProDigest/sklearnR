@@ -46,9 +46,15 @@ It provides:
 - **Pipelines and model selection**: `Pipeline`,
   [`train_test_split()`](https://rprodigest.github.io/sklearnR/reference/train_test_split.md),
   [`cross_val_score()`](https://rprodigest.github.io/sklearnR/reference/cross_val_score.md),
-  `GridSearchCV`, `KFold`, `StratifiedKFold`.
+  [`cross_validate()`](https://rprodigest.github.io/sklearnR/reference/cross_validate.md),
+  `GridSearchCV`, `KFold`, `StratifiedKFold`, `GroupKFold`,
+  `TimeSeriesSplit`,
+  [`all_estimators()`](https://rprodigest.github.io/sklearnR/reference/all_estimators.md).
+- **Baselines**: `DummyClassifier`, `DummyRegressor`.
 - **Metrics**:
   [`accuracy_score()`](https://rprodigest.github.io/sklearnR/reference/classification_metrics.md),
+  [`balanced_accuracy_score()`](https://rprodigest.github.io/sklearnR/reference/classification_metrics.md),
+  [`roc_auc_score()`](https://rprodigest.github.io/sklearnR/reference/roc_auc_score.md),
   [`confusion_matrix()`](https://rprodigest.github.io/sklearnR/reference/classification_metrics.md),
   [`classification_report()`](https://rprodigest.github.io/sklearnR/reference/classification_metrics.md),
   [`mean_squared_error()`](https://rprodigest.github.io/sklearnR/reference/regression_metrics.md),
@@ -108,7 +114,7 @@ for the components of 0.3.0, 1.10.0 for the models added since 0.4.0).
 
 | Component | Agreement |
 |----|----|
-| [`train_test_split()`](https://rprodigest.github.io/sklearnR/reference/train_test_split.md), `KFold`, `StratifiedKFold` | Identical rows for the same `random_state` |
+| [`train_test_split()`](https://rprodigest.github.io/sklearnR/reference/train_test_split.md), `KFold`, `StratifiedKFold`, `GroupKFold`, `TimeSeriesSplit` | Identical rows for the same `random_state` |
 | `StandardScaler`, `PCA`, `SimpleImputer`, `OneHotEncoder`, `LinearRegression`, metrics | Equal to within rounding, including PCA signs and collinear data |
 | `LogisticRegression` | Same optimum; about 1e-4 from a default Python fit, whose solver stops earlier |
 | `GridSearchCV` | Same candidates, fold scores, ranks and winner on the tested grids |
@@ -207,7 +213,7 @@ patterns differ from idiomatic R:
   `KFold$new(5, shuffle = TRUE, random_state = 42)`.
 - For time-ordered or repeated-site data, such as telecoms measurements,
   hold out later periods or whole sites so that related rows do not leak
-  into training.
+  into training: see `TimeSeriesSplit` and `GroupKFold`.
 
 ## Reporting problems
 

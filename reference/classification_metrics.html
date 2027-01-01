@@ -48,7 +48,9 @@
 <span></span>
 <span><span class="fu">confusion_matrix</span><span class="op">(</span><span class="va">y_true</span>, <span class="va">y_pred</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">classification_report</span><span class="op">(</span><span class="va">y_true</span>, <span class="va">y_pred</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">classification_report</span><span class="op">(</span><span class="va">y_true</span>, <span class="va">y_pred</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">balanced_accuracy_score</span><span class="op">(</span><span class="va">y_true</span>, <span class="va">y_pred</span>, sample_weight <span class="op">=</span> <span class="cn">NULL</span>, adjusted <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -62,6 +64,14 @@
 <dt id="arg-y-pred">y_pred<a class="anchor" aria-label="anchor" href="#arg-y-pred"></a></dt>
 <dd><p>Predicted classes.</p></dd>
 
+
+<dt id="arg-sample-weight">sample_weight<a class="anchor" aria-label="anchor" href="#arg-sample-weight"></a></dt>
+<dd><p>Optional weight of each row.</p></dd>
+
+
+<dt id="arg-adjusted">adjusted<a class="anchor" aria-label="anchor" href="#arg-adjusted"></a></dt>
+<dd><p>Whether to correct for chance.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -73,6 +83,9 @@ predicted classes in columns. Numeric classes are ordered by value.</p></li>
 <code>sklearnR_classification_report</code>, with the accuracy as attribute
 <code>accuracy</code>) with <code>precision</code>, <code>recall</code>, <code>f1</code>
 and <code>support</code> for each class. Undefined ratios are reported as 0.</p></li>
+<li><p><code>balanced_accuracy_score()</code>: the average recall of the observed classes,
+so every class counts the same however rare it is. With
+<code>adjusted = TRUE</code>, guessing scores 0 and perfection 1.</p></li>
 </ul></div>
 
     <div class="section level2">
@@ -92,6 +105,8 @@ and <code>support</code> for each class. Undefined ratios are reported as 0.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> bird       1.0    1.0 1.0000000       1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> cat        0.5    1.0 0.6666667       1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> dog        1.0    0.5 0.6666667       2</span>
+<span class="r-in"><span><span class="fu">balanced_accuracy_score</span><span class="op">(</span><span class="va">truth</span>, <span class="va">guess</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.8333333</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

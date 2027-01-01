@@ -42,9 +42,11 @@ refits the best one on all the data, following
 
 ## Methods
 
-`$fit(X, y)`, then `$predict(X)`, `$score(X, y)` and, when the model has
-them, `$predict_proba(X)` and `$decision_function(X)` with the refitted
-model, and `$clone()`. A grid search can itself be passed to
+`$fit(X, y, groups = NULL)` (`groups` is for a
+[GroupKFold](https://rprodigest.github.io/sklearnR/reference/splitters.md)
+`cv`), then `$predict(X)`, `$score(X, y)` and, when the model has them,
+`$predict_proba(X)` and `$decision_function(X)` with the refitted model,
+and `$clone()`. A grid search can itself be passed to
 [`cross_val_score()`](https://rprodigest.github.io/sklearnR/reference/cross_val_score.md)
 for nested cross-validation.
 

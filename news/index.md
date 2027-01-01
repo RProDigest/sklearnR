@@ -2,6 +2,46 @@
 
 ## sklearnR (development version)
 
+### Comparing many models
+
+- [`all_estimators()`](https://rprodigest.github.io/sklearnR/reference/all_estimators.md)
+  lists the package’s estimators by type, for trying many in one loop.
+- `DummyClassifier` and `DummyRegressor` are baselines that ignore the
+  features. They take several outputs, sample weights and a single
+  class.
+- [`cross_validate()`](https://rprodigest.github.io/sklearnR/reference/cross_validate.md)
+  scores several metrics on the same fits, with timings, and can carry
+  on when a fit fails.
+- `GroupKFold` keeps the rows of a group in one fold and
+  `TimeSeriesSplit` tests on later rows than it trains on. Folds are
+  identical to scikit-learn’s.
+  [`cross_val_score()`](https://rprodigest.github.io/sklearnR/reference/cross_val_score.md)
+  and the `$fit()` of `GridSearchCV` take `groups`.
+- [`balanced_accuracy_score()`](https://rprodigest.github.io/sklearnR/reference/classification_metrics.md)
+  and
+  [`roc_auc_score()`](https://rprodigest.github.io/sklearnR/reference/roc_auc_score.md),
+  also as `scoring` names (`"balanced_accuracy"`, `"roc_auc"`,
+  `"roc_auc_ovr"`, `"roc_auc_ovo"` and the two `_weighted` versions).
+  Both take `sample_weight`, and
+  [`roc_auc_score()`](https://rprodigest.github.io/sklearnR/reference/roc_auc_score.md)
+  has `max_fpr`, all of scikit-learn’s averages and targets with several
+  labels.
+
+### Predictors that also transform
+
+- `LinearDiscriminantAnalysis`, `IsotonicRegression`, `VotingClassifier`
+  and `VotingRegressor` have `$transform()` and `$fit_transform()`, as
+  in scikit-learn. `LinearDiscriminantAnalysis` has `n_components`,
+  `tol`, `scalings_` and `explained_variance_ratio_`, and
+  `VotingClassifier` has `flatten_transform`.
+- `StackingClassifier` and `StackingRegressor` have `$fit_transform()`,
+  so they work as a step before another model in a `Pipeline`, which
+  used to fail.
+- `PLSRegression` has `$fit_transform()` and `y_rotations_`, and its
+  `$transform()` takes `Y`.
+
+### Scoring methods
+
 - `Pipeline` and `GridSearchCV` now offer `$decision_function()` when
   their model has it, as in scikit-learn.
 - `LogisticRegression` has `$decision_function()`, tested against

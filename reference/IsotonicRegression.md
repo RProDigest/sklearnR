@@ -18,6 +18,7 @@ points.
 ## Methods
 
 `$fit(X, y)` (`X` a vector or one-column matrix), `$predict(X)`,
+`$transform(X)` (the same values), `$fit_transform(X, y)`,
 `$score(X, y)`, `$set_params(...)` and `$clone()`.
 
 ## Fitted attributes

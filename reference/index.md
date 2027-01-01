@@ -245,6 +245,13 @@
 - [`CalibratedClassifierCV`](https://rprodigest.github.io/sklearnR/reference/CalibratedClassifierCV.md)
   : Probability calibration
 
+## Baselines
+
+- [`dummy`](https://rprodigest.github.io/sklearnR/reference/dummy.md)
+  [`DummyClassifier`](https://rprodigest.github.io/sklearnR/reference/dummy.md)
+  [`DummyRegressor`](https://rprodigest.github.io/sklearnR/reference/dummy.md)
+  : Baselines that ignore the features
+
 ## Clustering
 
 - [`kmeans`](https://rprodigest.github.io/sklearnR/reference/kmeans.md)
@@ -364,19 +371,28 @@
   : Split data into training and test sets
 - [`cross_val_score()`](https://rprodigest.github.io/sklearnR/reference/cross_val_score.md)
   : Score a model by cross-validation
+- [`cross_validate()`](https://rprodigest.github.io/sklearnR/reference/cross_validate.md)
+  : Cross-validate with several metrics and timings
 - [`GridSearchCV`](https://rprodigest.github.io/sklearnR/reference/GridSearchCV.md)
   : Tune parameters by cross-validated grid search
 - [`splitters`](https://rprodigest.github.io/sklearnR/reference/splitters.md)
   [`KFold`](https://rprodigest.github.io/sklearnR/reference/splitters.md)
   [`StratifiedKFold`](https://rprodigest.github.io/sklearnR/reference/splitters.md)
+  [`GroupKFold`](https://rprodigest.github.io/sklearnR/reference/splitters.md)
+  [`TimeSeriesSplit`](https://rprodigest.github.io/sklearnR/reference/splitters.md)
   : Cross-validation splitters
+- [`all_estimators()`](https://rprodigest.github.io/sklearnR/reference/all_estimators.md)
+  : List the package's estimators
 
 ## Metrics
 
 - [`accuracy_score()`](https://rprodigest.github.io/sklearnR/reference/classification_metrics.md)
   [`confusion_matrix()`](https://rprodigest.github.io/sklearnR/reference/classification_metrics.md)
   [`classification_report()`](https://rprodigest.github.io/sklearnR/reference/classification_metrics.md)
+  [`balanced_accuracy_score()`](https://rprodigest.github.io/sklearnR/reference/classification_metrics.md)
   : Classification metrics
+- [`roc_auc_score()`](https://rprodigest.github.io/sklearnR/reference/roc_auc_score.md)
+  : Area under the ROC curve
 - [`mean_squared_error()`](https://rprodigest.github.io/sklearnR/reference/regression_metrics.md)
   [`r2_score()`](https://rprodigest.github.io/sklearnR/reference/regression_metrics.md)
   : Regression metrics

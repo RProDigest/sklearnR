@@ -7,7 +7,15 @@ on the matching held-out fold, as
 ## Usage
 
 ``` r
-cross_val_score(estimator, X, y, cv = 5, scoring = NULL, n_jobs = NULL)
+cross_val_score(
+  estimator,
+  X,
+  y,
+  cv = 5,
+  scoring = NULL,
+  n_jobs = NULL,
+  groups = NULL
+)
 ```
 
 ## Arguments
@@ -37,15 +45,23 @@ cross_val_score(estimator, X, y, cv = 5, scoring = NULL, n_jobs = NULL)
 
   How to score. `NULL` uses the estimator's own `$score()`: accuracy for
   classifiers, R squared for regressors. Otherwise one of `"accuracy"`,
-  `"f1_macro"`, `"r2"`, `"neg_mean_squared_error"` and
+  `"balanced_accuracy"`, `"f1_macro"`, `"roc_auc"`, `"roc_auc_ovr"`,
+  `"roc_auc_ovr_weighted"`, `"roc_auc_ovo"`, `"roc_auc_ovo_weighted"`,
+  `"r2"`, `"neg_mean_squared_error"` and
   `"neg_root_mean_squared_error"`, or a function of `(estimator, X, y)`
-  that returns one number, where larger is better.
+  that returns one number, where larger is better. `"roc_auc"` is for
+  two classes; the others are averages over more (see
+  [`roc_auc_score()`](https://rprodigest.github.io/sklearnR/reference/roc_auc_score.md)).
 
 - n_jobs:
 
   Number of processes for the fold fits, as in
   [GridSearchCV](https://rprodigest.github.io/sklearnR/reference/GridSearchCV.md):
   `NULL` or 1 fits here, `-1` uses every core.
+
+- groups:
+
+  Optional group of each row, for `cv = GroupKFold$new()`.
 
 ## Value
 

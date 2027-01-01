@@ -60,8 +60,9 @@ and its scaling of features and responses to unit variance.</p>
 
 
 <p><code>$fit(X, y)</code> (<code>y</code> a vector or a matrix of responses), <code>$predict(X)</code>,
-<code>$transform(X)</code> (the X scores), <code>$score(X, y)</code>, <code>$set_params(...)</code> and
-<code>$clone()</code>.</p>
+<code>$transform(X, Y = NULL)</code> (the X scores or, with <code>Y</code>, a list of <code>x_scores</code>
+and <code>y_scores</code>), <code>$fit_transform(X, Y)</code> (that list), <code>$score(X, y)</code>,
+<code>$set_params(...)</code> and <code>$clone()</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="fitted-attributes">Fitted attributes<a class="anchor" aria-label="anchor" href="#fitted-attributes"></a></h2>
@@ -69,7 +70,8 @@ and its scaling of features and responses to unit variance.</p>
 
 <p><code>coef_</code> (responses by features), <code>intercept_</code>, <code>x_weights_</code>,
 <code>y_weights_</code>, <code>x_loadings_</code>, <code>y_loadings_</code>, <code>x_scores_</code>, <code>y_scores_</code>,
-<code>x_rotations_</code>, <code>n_iter_</code>, <code>n_features_in_</code> and <code>feature_names_in_</code>.</p>
+<code>x_rotations_</code>, <code>y_rotations_</code>, <code>n_iter_</code>, <code>n_features_in_</code> and
+<code>feature_names_in_</code>.</p>
     </div>
 
     <div class="section level2">

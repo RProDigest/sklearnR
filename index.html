@@ -72,9 +72,11 @@
 <li>
 <strong>Unsupervised models</strong> from sections 2.1 to 2.9: <code>GaussianMixture</code> and <code>BayesianGaussianMixture</code>; manifold learning (<code>Isomap</code>, <code>LocallyLinearEmbedding</code>, <code>SpectralEmbedding</code>, <code>MDS</code>, <code>TSNE</code>, …); clustering (<code>KMeans</code>, <code>MiniBatchKMeans</code>, <code>BisectingKMeans</code>, <code>AffinityPropagation</code>, <code>MeanShift</code>, <code>SpectralClustering</code>, <code>AgglomerativeClustering</code>, <code>FeatureAgglomeration</code>, <code>DBSCAN</code>, <code>OPTICS</code>, <code>HDBSCAN</code>, <code>Birch</code>); biclustering; decomposition (<code>IncrementalPCA</code>, <code>KernelPCA</code>, <code>TruncatedSVD</code>, <code>FactorAnalysis</code>, <code>FastICA</code>, <code>NMF</code>, <code>LatentDirichletAllocation</code>, dictionary learning, …); covariance estimation (<code>LedoitWolf</code>, <code>GraphicalLasso</code>, <code>MinCovDet</code>, …); outlier detection (<code>IsolationForest</code>, <code>LocalOutlierFactor</code>, <code>EllipticEnvelope</code>); <code>KernelDensity</code> and <code>BernoulliRBM</code>.</li>
 <li>
-<strong>Pipelines and model selection</strong>: <code>Pipeline</code>, <code><a href="reference/train_test_split.html">train_test_split()</a></code>, <code><a href="reference/cross_val_score.html">cross_val_score()</a></code>, <code>GridSearchCV</code>, <code>KFold</code>, <code>StratifiedKFold</code>.</li>
+<strong>Pipelines and model selection</strong>: <code>Pipeline</code>, <code><a href="reference/train_test_split.html">train_test_split()</a></code>, <code><a href="reference/cross_val_score.html">cross_val_score()</a></code>, <code><a href="reference/cross_validate.html">cross_validate()</a></code>, <code>GridSearchCV</code>, <code>KFold</code>, <code>StratifiedKFold</code>, <code>GroupKFold</code>, <code>TimeSeriesSplit</code>, <code><a href="reference/all_estimators.html">all_estimators()</a></code>.</li>
 <li>
-<strong>Metrics</strong>: <code><a href="reference/classification_metrics.html">accuracy_score()</a></code>, <code><a href="reference/classification_metrics.html">confusion_matrix()</a></code>, <code><a href="reference/classification_metrics.html">classification_report()</a></code>, <code><a href="reference/regression_metrics.html">mean_squared_error()</a></code>, <code><a href="reference/regression_metrics.html">r2_score()</a></code>.</li>
+<strong>Baselines</strong>: <code>DummyClassifier</code>, <code>DummyRegressor</code>.</li>
+<li>
+<strong>Metrics</strong>: <code><a href="reference/classification_metrics.html">accuracy_score()</a></code>, <code><a href="reference/classification_metrics.html">balanced_accuracy_score()</a></code>, <code><a href="reference/roc_auc_score.html">roc_auc_score()</a></code>, <code><a href="reference/classification_metrics.html">confusion_matrix()</a></code>, <code><a href="reference/classification_metrics.html">classification_report()</a></code>, <code><a href="reference/regression_metrics.html">mean_squared_error()</a></code>, <code><a href="reference/regression_metrics.html">r2_score()</a></code>.</li>
 </ul>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
@@ -131,7 +133,7 @@
 <tbody>
 <tr>
 <td>
-<code><a href="reference/train_test_split.html">train_test_split()</a></code>, <code>KFold</code>, <code>StratifiedKFold</code>
+<code><a href="reference/train_test_split.html">train_test_split()</a></code>, <code>KFold</code>, <code>StratifiedKFold</code>, <code>GroupKFold</code>, <code>TimeSeriesSplit</code>
 </td>
 <td>Identical rows for the same <code>random_state</code>
 </td>
@@ -325,7 +327,7 @@
 <li>
 <code>$fit()</code> changes the object it is called on. Use <code>$clone()</code> for a fresh, unfitted copy.</li>
 <li>A whole-number <code>cv</code> does not shuffle. For sorted rows, pass <code>KFold$new(5, shuffle = TRUE, random_state = 42)</code>.</li>
-<li>For time-ordered or repeated-site data, such as telecoms measurements, hold out later periods or whole sites so that related rows do not leak into training.</li>
+<li>For time-ordered or repeated-site data, such as telecoms measurements, hold out later periods or whole sites so that related rows do not leak into training: see <code>TimeSeriesSplit</code> and <code>GroupKFold</code>.</li>
 </ul>
 </div>
 <div class="section level2">

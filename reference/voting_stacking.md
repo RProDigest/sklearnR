@@ -19,7 +19,7 @@ Combine several fitted models, following
 
 ## Construction
 
-`VotingClassifier$new(estimators, voting = "hard", weights = NULL)`
+`VotingClassifier$new(estimators, voting = "hard", weights = NULL, flatten_transform = TRUE)`
 
 `VotingRegressor$new(estimators, weights = NULL)`
 
@@ -29,13 +29,21 @@ Combine several fitted models, following
 `StackingRegressor$new(estimators, final_estimator = NULL, cv = 5, passthrough = FALSE)`
 (final model `RidgeCV$new()` by default)
 
-`estimators` is a named list of unfitted models.
+`estimators` is a named list of unfitted models. `flatten_transform`
+only affects `$transform()` with soft voting.
 
 ## Methods
 
 `$fit(X, y)`, `$predict(X)`, `$score(X, y)`, `$set_params(...)`,
-`$clone()`, `$transform(X)` (the stacked features, stacking only) and,
-for soft voting and stacking classifiers, `$predict_proba(X)`.
+`$clone()`, `$transform(X)`, `$fit_transform(X, y)` and, for soft voting
+and stacking classifiers, `$predict_proba(X)`.
+
+`$transform(X)` gives the stacked features for stacking and each model's
+predictions, one column per model, for `VotingRegressor`. For
+`VotingClassifier` it gives each model's predicted class, as its
+position in `classes_` counted from 0, with hard voting; and each
+model's probabilities with soft voting, side by side or, with
+`flatten_transform = FALSE`, in an array of models by rows by classes.
 
 ## Fitted attributes
 

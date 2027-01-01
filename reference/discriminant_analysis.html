@@ -62,9 +62,13 @@ covariance by \(n_k\)), as in scikit-learn 1.10.</p>
     <h2 id="construction">Construction<a class="anchor" aria-label="anchor" href="#construction"></a></h2>
 
 
-<p><code>LinearDiscriminantAnalysis$new(priors = NULL)</code></p>
+<p><code>LinearDiscriminantAnalysis$new(priors = NULL, n_components = NULL, tol = 1e-4)</code></p>
 <p><code>QuadraticDiscriminantAnalysis$new(priors = NULL, reg_param = 0)</code></p><ul><li><p><code>priors</code>: class probabilities; by default the class shares in the
 training data.</p></li>
+<li><p><code>n_components</code>: columns that <code>$transform()</code> returns, at most one fewer than
+the classes and no more than the features. The default is that maximum.
+It does not affect predictions.</p></li>
+<li><p><code>tol</code>: singular values below this count as zero in the projection.</p></li>
 <li><p><code>reg_param</code>: shrinks each class covariance towards the identity,
 \((1 - r)\Sigma_k + rI\).</p></li>
 </ul></div>
@@ -73,15 +77,18 @@ training data.</p></li>
 
 
 <p><code>$fit(X, y)</code>, <code>$predict(X)</code>, <code>$predict_proba(X)</code>, <code>$decision_function(X)</code>,
-<code>$score(X, y)</code>, <code>$set_params(...)</code> and <code>$clone()</code>. The dimension-reducing
-<code><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform()</a></code> of the linear model is not provided yet.</p>
+<code>$score(X, y)</code>, <code>$set_params(...)</code> and <code>$clone()</code>. The linear model also has
+<code>$transform(X)</code> and <code>$fit_transform(X, y)</code>, which project the rows onto the
+directions that separate the classes best. The sign of a direction is
+arbitrary.</p>
     </div>
     <div class="section level2">
     <h2 id="fitted-attributes">Fitted attributes<a class="anchor" aria-label="anchor" href="#fitted-attributes"></a></h2>
 
 
 <p><code>means_</code>, <code>priors_</code>, <code>classes_</code>, <code>n_features_in_</code>, <code>feature_names_in_</code>;
-<code>coef_</code>, <code>intercept_</code> and <code>covariance_</code> for the linear model;
+<code>coef_</code>, <code>intercept_</code>, <code>covariance_</code>, <code>xbar_</code>, <code>scalings_</code> and
+<code>explained_variance_ratio_</code> for the linear model;
 <code>covariance_</code> (a list) for the quadratic one.</p>
     </div>
 

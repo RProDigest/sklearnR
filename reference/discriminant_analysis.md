@@ -9,12 +9,18 @@ each class covariance by \\n_k\\), as in scikit-learn 1.10.
 
 ## Construction
 
-`LinearDiscriminantAnalysis$new(priors = NULL)`
+`LinearDiscriminantAnalysis$new(priors = NULL, n_components = NULL, tol = 1e-4)`
 
 `QuadraticDiscriminantAnalysis$new(priors = NULL, reg_param = 0)`
 
 - `priors`: class probabilities; by default the class shares in the
   training data.
+
+- `n_components`: columns that `$transform()` returns, at most one fewer
+  than the classes and no more than the features. The default is that
+  maximum. It does not affect predictions.
+
+- `tol`: singular values below this count as zero in the projection.
 
 - `reg_param`: shrinks each class covariance towards the identity,
   \\(1 - r)\Sigma_k + rI\\.
@@ -23,15 +29,16 @@ each class covariance by \\n_k\\), as in scikit-learn 1.10.
 
 `$fit(X, y)`, `$predict(X)`, `$predict_proba(X)`,
 `$decision_function(X)`, `$score(X, y)`, `$set_params(...)` and
-`$clone()`. The dimension-reducing
-[`transform()`](https://rdrr.io/r/base/transform.html) of the linear
-model is not provided yet.
+`$clone()`. The linear model also has `$transform(X)` and
+`$fit_transform(X, y)`, which project the rows onto the directions that
+separate the classes best. The sign of a direction is arbitrary.
 
 ## Fitted attributes
 
 `means_`, `priors_`, `classes_`, `n_features_in_`, `feature_names_in_`;
-`coef_`, `intercept_` and `covariance_` for the linear model;
-`covariance_` (a list) for the quadratic one.
+`coef_`, `intercept_`, `covariance_`, `xbar_`, `scalings_` and
+`explained_variance_ratio_` for the linear model; `covariance_` (a list)
+for the quadratic one.
 
 ## Examples
 

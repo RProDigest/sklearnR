@@ -50,7 +50,15 @@ the matching held-out fold, as
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">cross_val_score</span><span class="op">(</span><span class="va">estimator</span>, <span class="va">X</span>, <span class="va">y</span>, cv <span class="op">=</span> <span class="fl">5</span>, scoring <span class="op">=</span> <span class="cn">NULL</span>, n_jobs <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">cross_val_score</span><span class="op">(</span></span>
+<span>  <span class="va">estimator</span>,</span>
+<span>  <span class="va">X</span>,</span>
+<span>  <span class="va">y</span>,</span>
+<span>  cv <span class="op">=</span> <span class="fl">5</span>,</span>
+<span>  scoring <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  n_jobs <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  groups <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -79,14 +87,21 @@ them.</p></dd>
 <dt id="arg-scoring">scoring<a class="anchor" aria-label="anchor" href="#arg-scoring"></a></dt>
 <dd><p>How to score. <code>NULL</code> uses the estimator's own <code>$score()</code>:
 accuracy for classifiers, R squared for regressors. Otherwise one of
-<code>"accuracy"</code>, <code>"f1_macro"</code>, <code>"r2"</code>, <code>"neg_mean_squared_error"</code> and
+<code>"accuracy"</code>, <code>"balanced_accuracy"</code>, <code>"f1_macro"</code>, <code>"roc_auc"</code>,
+<code>"roc_auc_ovr"</code>, <code>"roc_auc_ovr_weighted"</code>, <code>"roc_auc_ovo"</code>,
+<code>"roc_auc_ovo_weighted"</code>, <code>"r2"</code>, <code>"neg_mean_squared_error"</code> and
 <code>"neg_root_mean_squared_error"</code>, or a function of <code>(estimator, X, y)</code> that
-returns one number, where larger is better.</p></dd>
+returns one number, where larger is better. <code>"roc_auc"</code> is for two
+classes; the others are averages over more (see <code><a href="roc_auc_score.html">roc_auc_score()</a></code>).</p></dd>
 
 
 <dt id="arg-n-jobs">n_jobs<a class="anchor" aria-label="anchor" href="#arg-n-jobs"></a></dt>
 <dd><p>Number of processes for the fold fits, as in
 <a href="GridSearchCV.html">GridSearchCV</a>: <code>NULL</code> or 1 fits here, <code>-1</code> uses every core.</p></dd>
+
+
+<dt id="arg-groups">groups<a class="anchor" aria-label="anchor" href="#arg-groups"></a></dt>
+<dd><p>Optional group of each row, for <code>cv = GroupKFold$new()</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

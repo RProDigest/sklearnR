@@ -62,19 +62,26 @@ preference, as scikit-learn's <code>stack_method = "auto"</code>.</p></li>
     <h2 id="construction">Construction<a class="anchor" aria-label="anchor" href="#construction"></a></h2>
 
 
-<p><code>VotingClassifier$new(estimators, voting = "hard", weights = NULL)</code></p>
+<p><code>VotingClassifier$new(estimators, voting = "hard", weights = NULL, flatten_transform = TRUE)</code></p>
 <p><code>VotingRegressor$new(estimators, weights = NULL)</code></p>
 <p><code>StackingClassifier$new(estimators, final_estimator = NULL, cv = 5, passthrough = FALSE)</code> (final model <code>LogisticRegression$new()</code> by default)</p>
 <p><code>StackingRegressor$new(estimators, final_estimator = NULL, cv = 5, passthrough = FALSE)</code> (final model <code>RidgeCV$new()</code> by default)</p>
-<p><code>estimators</code> is a named list of unfitted models.</p>
+<p><code>estimators</code> is a named list of unfitted models. <code>flatten_transform</code> only
+affects <code>$transform()</code> with soft voting.</p>
     </div>
     <div class="section level2">
     <h2 id="methods">Methods<a class="anchor" aria-label="anchor" href="#methods"></a></h2>
 
 
 <p><code>$fit(X, y)</code>, <code>$predict(X)</code>, <code>$score(X, y)</code>, <code>$set_params(...)</code>,
-<code>$clone()</code>, <code>$transform(X)</code> (the stacked features, stacking only) and, for
-soft voting and stacking classifiers, <code>$predict_proba(X)</code>.</p>
+<code>$clone()</code>, <code>$transform(X)</code>, <code>$fit_transform(X, y)</code> and, for soft voting and
+stacking classifiers, <code>$predict_proba(X)</code>.</p>
+<p><code>$transform(X)</code> gives the stacked features for stacking and each model's
+predictions, one column per model, for <code>VotingRegressor</code>. For
+<code>VotingClassifier</code> it gives each model's predicted class, as its position in
+<code>classes_</code> counted from 0, with hard voting; and each model's probabilities
+with soft voting, side by side or, with <code>flatten_transform = FALSE</code>, in an
+array of models by rows by classes.</p>
     </div>
     <div class="section level2">
     <h2 id="fitted-attributes">Fitted attributes<a class="anchor" aria-label="anchor" href="#fitted-attributes"></a></h2>

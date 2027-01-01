@@ -70,6 +70,7 @@
 <url><loc>https://rprodigest.github.io/sklearnR/reference/TruncatedSVD.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/VarianceThreshold.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/agglomerative.html</loc></url>
+<url><loc>https://rprodigest.github.io/sklearnR/reference/all_estimators.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/bagging.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/chains.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/classification_metrics.html</loc></url>
@@ -77,9 +78,11 @@
 <url><loc>https://rprodigest.github.io/sklearnR/reference/covariance_functions.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/cross_decomposition.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/cross_val_score.html</loc></url>
+<url><loc>https://rprodigest.github.io/sklearnR/reference/cross_validate.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/decision_tree.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/dictionary_learning.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/discriminant_analysis.html</loc></url>
+<url><loc>https://rprodigest.github.io/sklearnR/reference/dummy.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/elastic_net.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/elastic_net_cv.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/estimate_bandwidth.html</loc></url>
@@ -106,6 +109,7 @@
 <url><loc>https://rprodigest.github.io/sklearnR/reference/regression_metrics.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/rfe.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/ridge.html</loc></url>
+<url><loc>https://rprodigest.github.io/sklearnR/reference/roc_auc_score.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/semi_supervised.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/sgd.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/sklearnR-package.html</loc></url>

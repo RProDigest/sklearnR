@@ -39,6 +39,30 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="sklearnr-development-version">sklearnR (development version)<a class="anchor" aria-label="anchor" href="#sklearnr-development-version"></a></h2>
+<div class="section level3">
+<h3 id="comparing-many-models-development-version">Comparing many models<a class="anchor" aria-label="anchor" href="#comparing-many-models-development-version"></a></h3>
+<ul><li>
+<code><a href="../reference/all_estimators.html">all_estimators()</a></code> lists the package’s estimators by type, for trying many in one loop.</li>
+<li>
+<code>DummyClassifier</code> and <code>DummyRegressor</code> are baselines that ignore the features. They take several outputs, sample weights and a single class.</li>
+<li>
+<code><a href="../reference/cross_validate.html">cross_validate()</a></code> scores several metrics on the same fits, with timings, and can carry on when a fit fails.</li>
+<li>
+<code>GroupKFold</code> keeps the rows of a group in one fold and <code>TimeSeriesSplit</code> tests on later rows than it trains on. Folds are identical to scikit-learn’s. <code><a href="../reference/cross_val_score.html">cross_val_score()</a></code> and the <code>$fit()</code> of <code>GridSearchCV</code> take <code>groups</code>.</li>
+<li>
+<code><a href="../reference/classification_metrics.html">balanced_accuracy_score()</a></code> and <code><a href="../reference/roc_auc_score.html">roc_auc_score()</a></code>, also as <code>scoring</code> names (<code>"balanced_accuracy"</code>, <code>"roc_auc"</code>, <code>"roc_auc_ovr"</code>, <code>"roc_auc_ovo"</code> and the two <code>_weighted</code> versions). Both take <code>sample_weight</code>, and <code><a href="../reference/roc_auc_score.html">roc_auc_score()</a></code> has <code>max_fpr</code>, all of scikit-learn’s averages and targets with several labels.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="predictors-that-also-transform-development-version">Predictors that also transform<a class="anchor" aria-label="anchor" href="#predictors-that-also-transform-development-version"></a></h3>
+<ul><li>
+<code>LinearDiscriminantAnalysis</code>, <code>IsotonicRegression</code>, <code>VotingClassifier</code> and <code>VotingRegressor</code> have <code>$transform()</code> and <code>$fit_transform()</code>, as in scikit-learn. <code>LinearDiscriminantAnalysis</code> has <code>n_components</code>, <code>tol</code>, <code>scalings_</code> and <code>explained_variance_ratio_</code>, and <code>VotingClassifier</code> has <code>flatten_transform</code>.</li>
+<li>
+<code>StackingClassifier</code> and <code>StackingRegressor</code> have <code>$fit_transform()</code>, so they work as a step before another model in a <code>Pipeline</code>, which used to fail.</li>
+<li>
+<code>PLSRegression</code> has <code>$fit_transform()</code> and <code>y_rotations_</code>, and its <code>$transform()</code> takes <code>Y</code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="scoring-methods-development-version">Scoring methods<a class="anchor" aria-label="anchor" href="#scoring-methods-development-version"></a></h3>
 <ul><li>
 <code>Pipeline</code> and <code>GridSearchCV</code> now offer <code>$decision_function()</code> when their model has it, as in scikit-learn.</li>
 <li>
@@ -51,6 +75,7 @@
 <code>Pipeline</code> and <code>GridSearchCV</code> no longer offer a <code>$predict_proba()</code> that fails with “attempt to apply non-function” when their model has none (<code>LinearSVC</code>, <code>Perceptron</code>, <code>RidgeClassifier</code>, <code>RidgeClassifierCV</code>). <code>predict(type = "prob")</code> says which method is missing, and <code>CalibratedClassifierCV</code> and <code>StackingClassifier</code> accept such pipelines.</li>
 <li>One-versus-rest and similar wrappers around a pipeline now combine its <code>$decision_function()</code> values when it has them, as they already did for a model on its own.</li>
 </ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.0" id="sklearnr-060">sklearnR 0.6.0<a class="anchor" aria-label="anchor" href="#sklearnr-060"></a></h2>
 <p>This release makes sklearnR work on everyday R data frames and with R’s own tools, and fills the gaps 0.5.0 listed. New results are tested against scikit-learn 1.10.0 output written by <code>data-raw/sklearn_reference_compose.py</code>.</p>
