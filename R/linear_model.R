@@ -78,8 +78,9 @@ LinearRegression <- list(new = function(fit_intercept = TRUE) {
 #' * `tol`: stop when no gradient entry exceeds this.
 #'
 #' @section Methods:
-#' `$fit(X, y)`, `$predict(X)`, `$predict_proba(X)`, `$score(X, y)` (accuracy),
-#' `$set_params(...)` and `$clone()`.
+#' `$fit(X, y)`, `$predict(X)`, `$predict_proba(X)`, `$decision_function(X)`
+#' (the linear scores: a vector for two classes, otherwise one column per
+#' class), `$score(X, y)` (accuracy), `$set_params(...)` and `$clone()`.
 #'
 #' @section Fitted attributes:
 #' `coef_` (one row for two classes, otherwise one row per class),
@@ -131,7 +132,8 @@ LogisticRegression <- list(new = function(C = 1, fit_intercept = TRUE,
         return(cbind(stats::plogis(-eta), stats::plogis(eta)))
       }
       softmax(eta)
-    }
+    },
+    decision_function = linear_decision
   )
 })
 

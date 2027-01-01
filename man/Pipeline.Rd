@@ -23,8 +23,8 @@ Steps without a name are called after their class in lower case, for example
 
 \section{Methods}{
 
-\verb{$fit(X, y)}, \verb{$predict(X)}, \verb{$score(X, y)}, \verb{$clone()} and, when the last
-step is a classifier, \verb{$predict_proba(X)}.
+\verb{$fit(X, y)}, \verb{$predict(X)}, \verb{$clone()} and, when the last step has them,
+\verb{$score(X, y)}, \verb{$predict_proba(X)} and \verb{$decision_function(X)}.
 
 \verb{$set_params(...)} changes settings for the next fit. Join a step and its
 parameter with two underscores, as in \verb{$set_params(pca__n_components = 3)},

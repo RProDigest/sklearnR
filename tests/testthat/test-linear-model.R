@@ -36,7 +36,19 @@ test_that("LogisticRegression reaches scikit-learn's optimum", {
     expect_ref(m$coef_, paste0(key, "_coef"), 1e-5)
     expect_ref(m$intercept_, paste0(key, "_intercept"), 1e-5)
     expect_ref(m$predict_proba(X_new), paste0(key, "_proba"), 1e-6)
+    expect_ref(m$decision_function(X_new), paste0(key, "_decision"), 1e-4)
   }
+})
+
+test_that("LogisticRegression passes its scores on through a pipeline", {
+  pipe <- Pipeline$new(list(StandardScaler$new(), LogisticRegression$new()))
+  pipe$fit(flowers, species)
+  expect_identical(colnames(pipe$decision_function(flowers)), levels(species))
+  expect_identical(predict(pipe, flowers, type = "decision"),
+                   pipe$decision_function(flowers))
+  search <- GridSearchCV$new(pipe, list(logisticregression__C = c(0.1, 1)))
+  expect_equal(dim(search$fit(flowers, species)$decision_function(flowers)),
+               c(150, 3))
 })
 
 test_that("LogisticRegression is close to a default scikit-learn fit", {

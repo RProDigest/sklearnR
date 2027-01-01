@@ -41,6 +41,7 @@ def logistic(name, X, y, **args):
     out[name + "_coef"] = m.coef_
     out[name + "_intercept"] = m.intercept_
     out[name + "_proba"] = m.predict_proba(X)
+    out[name + "_decision"] = m.decision_function(X)
     return m
 
 

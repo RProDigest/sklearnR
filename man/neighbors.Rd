@@ -52,7 +52,11 @@ zero take all the weight) or a function of a distance matrix.
 \section{Methods}{
 
 \verb{$fit(X, y)}, \verb{$predict(X)}, \verb{$score(X, y)}, \verb{$set_params(...)},
-\verb{$clone()}; \verb{$predict_proba(X)} for the neighbour classifiers;
+\verb{$clone()}; \verb{$predict_proba(X)} for the neighbour classifiers and, with the
+Euclidean metric, \code{NearestCentroid}, which then also has
+\verb{$decision_function(X)}. These two scale each feature by its spread within
+the classes and \verb{$predict(X)} does not, as in scikit-learn, so they can
+favour different classes;
 \verb{$kneighbors(X = NULL, n_neighbors = NULL)} (a list of \code{distances} and
 1-based \code{indices}; with no \code{X} each training row's own neighbours,
 excluding itself) for the k-neighbour models and \code{NearestNeighbors},
@@ -61,8 +65,8 @@ which also has \verb{$radius_neighbors(X = NULL, radius = NULL)}.
 
 \section{Fitted attributes}{
 
-\code{n_samples_fit_}, \code{classes_} (classifiers), \code{centroids_}
-(\code{NearestCentroid}), \code{n_features_in_} and \code{feature_names_in_}.
+\code{n_samples_fit_}, \code{classes_} (classifiers), \code{centroids_} and
+\code{within_class_std_dev_} (\code{NearestCentroid}), \code{n_features_in_} and \code{feature_names_in_}.
 }
 
 \examples{

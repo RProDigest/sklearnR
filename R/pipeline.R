@@ -15,8 +15,8 @@
 #' `standardscaler`. The objects you pass in are cloned, never modified.
 #'
 #' @section Methods:
-#' `$fit(X, y)`, `$predict(X)`, `$score(X, y)`, `$clone()` and, when the last
-#' step is a classifier, `$predict_proba(X)`.
+#' `$fit(X, y)`, `$predict(X)`, `$clone()` and, when the last step has them,
+#' `$score(X, y)`, `$predict_proba(X)` and `$decision_function(X)`.
 #'
 #' `$set_params(...)` changes settings for the next fit. Join a step and its
 #' parameter with two underscores, as in `$set_params(pca__n_components = 3)`,
@@ -81,6 +81,7 @@ Pipeline <- list(new = function(steps) {
     }
     obj$steps_ <- fresh
     obj$classes_ <- fresh[[n]]$classes_
+    if (obj$kind == "model") set_methods()
     out
   }
   apply_steps <- function(X) {
@@ -92,9 +93,15 @@ Pipeline <- list(new = function(steps) {
     X <- apply_steps(X)
     obj$steps_[[n]]$predict(X)
   }
-  score_fn <- function(X, y) {
-    X <- apply_steps(X)
-    obj$steps_[[n]]$score(X, y)
+  set_methods <- function() {
+    # until the next fit, a fitted pipeline answers with the model it has
+    offer_methods(obj, (obj$steps_ %||% obj$steps)[[n]], function(method) {
+      force(method)
+      function(X, ...) {
+        X <- apply_steps(X)
+        obj$steps_[[n]][[method]](X, ...)
+      }
+    })
   }
   set_kind <- function() {
     last <- obj$steps[[n]]
@@ -102,7 +109,8 @@ Pipeline <- list(new = function(steps) {
     if (obj$kind == "transformer") {
       # a pipeline of transformers is itself a transformer
       obj$classifier <- FALSE
-      obj$predict <- obj$score <- obj$predict_proba <- NULL
+      obj$predict <- obj$score <- NULL
+      obj$predict_proba <- obj$decision_function <- NULL
       obj$transform <- function(X) {
         X <- apply_steps(X)
         obj$steps_[[n]]$transform(X)
@@ -117,16 +125,23 @@ Pipeline <- list(new = function(steps) {
     }
     obj$transform <- obj$fit_transform <- obj$get_feature_names_out <- NULL
     obj$predict <- predict_fn
-    obj$score <- score_fn
     obj$classifier <- obj$steps[[n]]$classifier
-    obj$predict_proba <- if (obj$classifier) function(X) {
-      X <- apply_steps(X)
-      obj$steps_[[n]]$predict_proba(X)
-    }
+    set_methods()
   }
   set_kind()
   obj
 })
+
+# Give `obj` those optional methods that `model` has, and remove the others, so
+# that is.function(obj$predict_proba) tells the truth. `delegate(method)`
+# returns the function that passes a call on.
+offer_methods <- function(obj, model, delegate,
+                          methods = c("score", "predict_proba",
+                                      "decision_function")) {
+  for (method in methods) {
+    obj[[method]] <- if (is.function(model[[method]])) delegate(method)
+  }
+}
 
 check_steps <- function(steps) {
   n <- length(steps)

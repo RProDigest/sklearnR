@@ -162,6 +162,13 @@ new_estimator <- function(name, kind, params, fit, transform = NULL,
   finish()
 }
 
+# A method that exists only while available() is TRUE, like scikit-learn's
+# available_if: obj$name is NULL otherwise, also after set_params()
+method_if <- function(obj, name, available, method) {
+  force(method)
+  makeActiveBinding(name, function() if (available()) method, obj)
+}
+
 named_params <- function(params) {
   if (length(params) && (is.null(names(params)) || !all(nzchar(names(params))) ||
                          anyDuplicated(names(params)))) {

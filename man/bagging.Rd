@@ -28,7 +28,8 @@ means a decision tree.
 \section{Methods}{
 
 \verb{$fit(X, y)}, \verb{$predict(X)}, \verb{$score(X, y)}, \verb{$set_params(...)},
-\verb{$clone()} and, for the classifier, \verb{$predict_proba(X)}.
+\verb{$clone()} and, for the classifier, \verb{$predict_proba(X)} and, when the copies
+have it, \verb{$decision_function(X)} (the average of theirs).
 }
 
 \section{Fitted attributes}{

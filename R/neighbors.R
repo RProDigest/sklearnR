@@ -93,15 +93,19 @@ neighbour_params <- function(params) {
 #'
 #' @section Methods:
 #' `$fit(X, y)`, `$predict(X)`, `$score(X, y)`, `$set_params(...)`,
-#' `$clone()`; `$predict_proba(X)` for the neighbour classifiers;
+#' `$clone()`; `$predict_proba(X)` for the neighbour classifiers and, with the
+#' Euclidean metric, `NearestCentroid`, which then also has
+#' `$decision_function(X)`. These two scale each feature by its spread within
+#' the classes and `$predict(X)` does not, as in scikit-learn, so they can
+#' favour different classes;
 #' `$kneighbors(X = NULL, n_neighbors = NULL)` (a list of `distances` and
 #' 1-based `indices`; with no `X` each training row's own neighbours,
 #' excluding itself) for the k-neighbour models and `NearestNeighbors`,
 #' which also has `$radius_neighbors(X = NULL, radius = NULL)`.
 #'
 #' @section Fitted attributes:
-#' `n_samples_fit_`, `classes_` (classifiers), `centroids_`
-#' (`NearestCentroid`), `n_features_in_` and `feature_names_in_`.
+#' `n_samples_fit_`, `classes_` (classifiers), `centroids_` and
+#' `within_class_std_dev_` (`NearestCentroid`), `n_features_in_` and `feature_names_in_`.
 #'
 #' @format NULL
 #' @usage NULL
@@ -300,11 +304,33 @@ NearestCentroid <- list(new = function(metric = "euclidean") {
         t(vapply(levels(y), function(k) {
           apply(X[y == k, , drop = FALSE], 2, stats::median)
         }, numeric(ncol(X))))
-      list(centroids_ = centroids)
+      spread <- colSums((X - centroids[as.integer(y), , drop = FALSE])^2)
+      list(centroids_ = centroids,
+           within_class_std_dev_ = sqrt(spread / (nrow(X) - nlevels(y))))
     },
     predict = function(self, X) {
       D <- pairwise_distances(X, self$centroids_, self$params$metric)
       max.col(-D, ties.method = "first")
+    },
+    extra = function(obj, check) {
+      # discriminant scores with equal priors; unlike predict(), they scale
+      # each feature by its spread within the classes, as scikit-learn does
+      scores <- function(X) {
+        X <- check(X)
+        s <- obj$within_class_std_dev_
+        s[s == 0] <- 1
+        D <- pairwise_distances(sweep(X, 2, s, "/"),
+                                sweep(obj$centroids_, 2, s, "/"), "sqeuclidean")
+        d <- -D - 2 * log(length(obj$classes_))
+        dimnames(d) <- list(rownames(X), obj$classes_)
+        d
+      }
+      euclidean <- function() identical(obj$params$metric, "euclidean")
+      method_if(obj, "decision_function", euclidean, function(X) {
+        d <- scores(X)
+        if (ncol(d) == 2) d[, 2] - d[, 1] else d
+      })
+      method_if(obj, "predict_proba", euclidean, function(X) softmax(scores(X)))
     }
   )
 })
