@@ -26,6 +26,7 @@
 <url><loc>https://rprodigest.github.io/sklearnR/reference/GaussianProcessRegressor.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/GridSearchCV.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/HDBSCAN.html</loc></url>
+<url><loc>https://rprodigest.github.io/sklearnR/reference/HalvingGridSearchCV.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/HuberRegressor.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/IncrementalPCA.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/IsolationForest.html</loc></url>
@@ -57,6 +58,7 @@
 <url><loc>https://rprodigest.github.io/sklearnR/reference/QuantileRegressor.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/RANSACRegressor.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/RandomTreesEmbedding.html</loc></url>
+<url><loc>https://rprodigest.github.io/sklearnR/reference/RandomizedSearchCV.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/RidgeCV.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/RidgeClassifierCV.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/SelectFromModel.html</loc></url>
@@ -97,6 +99,7 @@
 <url><loc>https://rprodigest.github.io/sklearnR/reference/lars.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/lars_cv.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/lars_path.html</loc></url>
+<url><loc>https://rprodigest.github.io/sklearnR/reference/loguniform.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/make_column_selector.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/mlp.html</loc></url>
 <url><loc>https://rprodigest.github.io/sklearnR/reference/multi_task_elastic_net.html</loc></url>

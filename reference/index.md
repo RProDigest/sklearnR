@@ -375,6 +375,14 @@
   : Cross-validate with several metrics and timings
 - [`GridSearchCV`](https://rprodigest.github.io/sklearnR/reference/GridSearchCV.md)
   : Tune parameters by cross-validated grid search
+- [`RandomizedSearchCV`](https://rprodigest.github.io/sklearnR/reference/RandomizedSearchCV.md)
+  : Tune parameters on random candidates
+- [`HalvingGridSearchCV`](https://rprodigest.github.io/sklearnR/reference/HalvingGridSearchCV.md)
+  : Tune parameters by successive halving
+- [`loguniform()`](https://rprodigest.github.io/sklearnR/reference/loguniform.md)
+  [`uniform()`](https://rprodigest.github.io/sklearnR/reference/loguniform.md)
+  [`randint()`](https://rprodigest.github.io/sklearnR/reference/loguniform.md)
+  : Distributions for a random search
 - [`splitters`](https://rprodigest.github.io/sklearnR/reference/splitters.md)
   [`KFold`](https://rprodigest.github.io/sklearnR/reference/splitters.md)
   [`StratifiedKFold`](https://rprodigest.github.io/sklearnR/reference/splitters.md)

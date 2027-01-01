@@ -40,6 +40,13 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="sklearnr-development-version">sklearnR (development version)<a class="anchor" aria-label="anchor" href="#sklearnr-development-version"></a></h2>
 <div class="section level3">
+<h3 id="more-ways-to-tune-development-version">More ways to tune<a class="anchor" aria-label="anchor" href="#more-ways-to-tune-development-version"></a></h3>
+<ul><li>
+<code>RandomizedSearchCV</code> draws candidates from lists of values or from the new distributions <code><a href="../reference/loguniform.html">loguniform()</a></code>, <code><a href="../reference/loguniform.html">uniform()</a></code> and <code><a href="../reference/loguniform.html">randint()</a></code>. The same <code>random_state</code> draws the same candidates as scikit-learn 1.10.0.</li>
+<li>
+<code>HalvingGridSearchCV</code> scores every candidate on a few rows, or with a small value of a parameter such as <code>n_estimators</code>, and gives only the best ones more. Rounds, rows, scores and winner agree with scikit-learn 1.10.0.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="every-scikit-learn-method-development-version">Every scikit-learn method<a class="anchor" aria-label="anchor" href="#every-scikit-learn-method-development-version"></a></h3>
 <p>Each estimator now has all the public methods that scikit-learn 1.10.0 gives it. See <code><a href="../reference/estimator_methods.html">?estimator_methods</a></code>. New are:</p>
 <ul><li>

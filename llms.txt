@@ -47,8 +47,8 @@ It provides:
   [`train_test_split()`](https://rprodigest.github.io/sklearnR/reference/train_test_split.md),
   [`cross_val_score()`](https://rprodigest.github.io/sklearnR/reference/cross_val_score.md),
   [`cross_validate()`](https://rprodigest.github.io/sklearnR/reference/cross_validate.md),
-  `GridSearchCV`, `KFold`, `StratifiedKFold`, `GroupKFold`,
-  `TimeSeriesSplit`,
+  `GridSearchCV`, `RandomizedSearchCV`, `HalvingGridSearchCV`, `KFold`,
+  `StratifiedKFold`, `GroupKFold`, `TimeSeriesSplit`,
   [`all_estimators()`](https://rprodigest.github.io/sklearnR/reference/all_estimators.md).
 - **Baselines**: `DummyClassifier`, `DummyRegressor`.
 - **Methods** as in scikit-learn beyond the basics: `$partial_fit()`,
@@ -607,6 +607,14 @@ endorsed by the scikit-learn developers.
   : Cross-validate with several metrics and timings
 - [`GridSearchCV`](https://rprodigest.github.io/sklearnR/reference/GridSearchCV.md)
   : Tune parameters by cross-validated grid search
+- [`RandomizedSearchCV`](https://rprodigest.github.io/sklearnR/reference/RandomizedSearchCV.md)
+  : Tune parameters on random candidates
+- [`HalvingGridSearchCV`](https://rprodigest.github.io/sklearnR/reference/HalvingGridSearchCV.md)
+  : Tune parameters by successive halving
+- [`loguniform()`](https://rprodigest.github.io/sklearnR/reference/loguniform.md)
+  [`uniform()`](https://rprodigest.github.io/sklearnR/reference/loguniform.md)
+  [`randint()`](https://rprodigest.github.io/sklearnR/reference/loguniform.md)
+  : Distributions for a random search
 - [`splitters`](https://rprodigest.github.io/sklearnR/reference/splitters.md)
   [`KFold`](https://rprodigest.github.io/sklearnR/reference/splitters.md)
   [`StratifiedKFold`](https://rprodigest.github.io/sklearnR/reference/splitters.md)

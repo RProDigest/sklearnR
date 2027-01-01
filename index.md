@@ -47,8 +47,8 @@ It provides:
   [`train_test_split()`](https://rprodigest.github.io/sklearnR/reference/train_test_split.md),
   [`cross_val_score()`](https://rprodigest.github.io/sklearnR/reference/cross_val_score.md),
   [`cross_validate()`](https://rprodigest.github.io/sklearnR/reference/cross_validate.md),
-  `GridSearchCV`, `KFold`, `StratifiedKFold`, `GroupKFold`,
-  `TimeSeriesSplit`,
+  `GridSearchCV`, `RandomizedSearchCV`, `HalvingGridSearchCV`, `KFold`,
+  `StratifiedKFold`, `GroupKFold`, `TimeSeriesSplit`,
   [`all_estimators()`](https://rprodigest.github.io/sklearnR/reference/all_estimators.md).
 - **Baselines**: `DummyClassifier`, `DummyRegressor`.
 - **Methods** as in scikit-learn beyond the basics: `$partial_fit()`,
