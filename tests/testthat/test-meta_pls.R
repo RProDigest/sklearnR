@@ -279,15 +279,18 @@ test_that("ClassifierChain matches scikit-learn", {
   expect_identical(m$chain_method_, "predict")
   expect_equal(m$score(chain_x, chain_y),
                mean(apply(m$predict(chain_x) == chain_y, 1, all)))
-  log_chain <- ClassifierChain$new(logit, chain_method = c("decision_function",
-                                                           "predict_log_proba"))
-  expect_identical(log_chain$fit(chain_x, chain_y)$chain_method_,
-                   "predict_log_proba")
+  methods <- c("decision_function", "predict_log_proba")
+  chosen <- function(model) {
+    ClassifierChain$new(model, chain_method = methods)$fit(
+      chain_x, chain_y)$chain_method_
+  }
+  expect_identical(chosen(logit), "decision_function")
+  expect_identical(chosen(GaussianNB$new()), "predict_log_proba")
   lda <- ClassifierChain$new(LinearDiscriminantAnalysis$new(),
                              chain_method = "decision_function")$fit(
                                chain_x, chain_y)
   expect_identical(dim(lda$decision_function(chain_x)), c(32L, 3L))
-  expect_error(ClassifierChain$new(logit)$fit(chain_x, chain_y)$
+  expect_error(ClassifierChain$new(GaussianNB$new())$fit(chain_x, chain_y)$
                  decision_function(chain_x), "no decision_function")
 })
 
@@ -321,7 +324,8 @@ test_that("Chains check their input, copy cleanly and repeat random orders", {
                "one row per row")
   expect_error(ClassifierChain$new(logit, chain_method = "score")$fit(
     chain_x, chain_y), "chain_method")
-  expect_error(ClassifierChain$new(logit, chain_method = "decision_function")$
+  expect_error(ClassifierChain$new(GaussianNB$new(),
+                                   chain_method = "decision_function")$
                  fit(chain_x, chain_y), "none of")
   expect_error(RegressorChain$new(Ridge$new())$predict(chain_x), "fit first")
   m <- ClassifierChain$new(logit, order = "random")

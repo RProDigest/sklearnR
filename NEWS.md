@@ -2,6 +2,7 @@
 
 * `Pipeline` and `GridSearchCV` now offer `$decision_function()` when their
   model has it, as in scikit-learn.
+* `LogisticRegression` has `$decision_function()`, tested against scikit-learn.
 * `Pipeline` and `GridSearchCV` no longer offer a `$predict_proba()` that fails
   with "attempt to apply non-function" when their model has none
   (`LinearSVC`, `Perceptron`, `RidgeClassifier`, `RidgeClassifierCV`,
