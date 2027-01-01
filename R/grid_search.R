@@ -61,6 +61,23 @@ GridSearchCV <- list(new = function(estimator, param_grid, scoring = NULL,
                                     refit = TRUE, cv = 5, error_score = NA,
                                     return_train_score = FALSE,
                                     n_jobs = NULL) {
+  candidates <- expand_grid(param_grid)
+  obj <- new_search("GridSearchCV", estimator, scoring, refit, cv, error_score,
+                    return_train_score, n_jobs,
+                    run = function(evaluate, ...) evaluate(candidates))
+  obj$param_grid <- param_grid
+  obj$clone <- function() {
+    GridSearchCV$new(obj$estimator, param_grid, scoring, refit, cv, error_score,
+                     return_train_score, n_jobs)
+  }
+  obj
+})
+
+# The parts that all searches share. `run` gets `evaluate()`, which scores
+# candidates on folds, and returns what it returns: the candidates, the results
+# table and the row of the best one.
+new_search <- function(name, estimator, scoring, refit, cv, error_score,
+                       return_train_score, n_jobs, run) {
   if (!is.environment(estimator) || !is.function(estimator$predict) ||
       !is.function(estimator$set_params)) {
     stop("estimator must be a classifier, regressor or pipeline", call. = FALSE)
@@ -68,71 +85,77 @@ GridSearchCV <- list(new = function(estimator, param_grid, scoring = NULL,
   stopifnot(is_flag(refit), is_flag(return_train_score))
   raise <- check_error_score(error_score)
   estimator <- estimator$clone()
-  candidates <- expand_grid(param_grid)
   score <- make_scorer(scoring)
   obj <- structure(new.env(parent = emptyenv()), class = "sklearnR_search")
-  obj$name <- "GridSearchCV"
+  obj$name <- name
   obj$estimator <- estimator
-  obj$param_grid <- param_grid
   obj$classifier <- estimator$classifier
-  obj$clone <- function() {
-    GridSearchCV$new(estimator, param_grid, scoring, refit, cv, error_score,
-                     return_train_score, n_jobs)
-  }
   configure <- function(params) do.call(estimator$clone()$set_params, params)
 
   obj$fit <- function(X, y, groups = NULL) {
     X <- as_rows(X)
     check_target(X, y)
-    models <- lapply(candidates, configure)   # reject bad names straight away
-    folds <- make_folds(cv, estimator$classifier, X, y, groups)
-    test <- matrix(NA_real_, length(models), length(folds))
-    train <- test
-    jobs <- expand.grid(k = seq_along(folds), i = seq_along(models))
-    one <- function(j) {
-      i <- jobs$i[j]
-      k <- jobs$k[j]
-      run <- function() {
-        model <- models[[i]]$clone()
-        te <- fit_and_score(model, X, y, folds[[k]], score)
-        tr <- NA_real_
-        if (return_train_score) {
-          rows <- folds[[k]]$train
-          tr <- score(model, X[rows, , drop = FALSE], y[rows])
-        }
-        list(test = te, train = tr, error = NULL)
+    all_folds <- NULL
+    get_folds <- function() {
+      if (is.null(all_folds)) {
+        all_folds <<- make_folds(cv, estimator$classifier, X, y, groups)
       }
-      if (raise) return(run())
-      tryCatch(run(), error = function(e) {
-        list(test = as.numeric(error_score), train = as.numeric(error_score),
-             error = conditionMessage(e))
-      })
+      all_folds
     }
-    results <- run_jobs(seq_len(nrow(jobs)), one, n_jobs)
-    failures <- character()
-    for (j in seq_len(nrow(jobs))) {
-      r <- results[[j]]
-      test[jobs$i[j], jobs$k[j]] <- r$test
-      train[jobs$i[j], jobs$k[j]] <- r$train
-      if (!is.null(r$error)) failures <- c(failures, r$error)
+    evaluate <- function(candidates, folds = get_folds()) {
+      models <- lapply(candidates, configure)   # reject bad names straight away
+      force(folds)
+      test <- matrix(NA_real_, length(models), length(folds))
+      train <- test
+      jobs <- expand.grid(k = seq_along(folds), i = seq_along(models))
+      one <- function(j) {
+        i <- jobs$i[j]
+        k <- jobs$k[j]
+        fit_one <- function() {
+          model <- models[[i]]$clone()
+          te <- fit_and_score(model, X, y, folds[[k]], score)
+          tr <- NA_real_
+          if (return_train_score) {
+            rows <- folds[[k]]$train
+            tr <- score(model, X[rows, , drop = FALSE], y[rows])
+          }
+          list(test = te, train = tr, error = NULL)
+        }
+        if (raise) return(fit_one())
+        tryCatch(fit_one(), error = function(e) {
+          list(test = as.numeric(error_score), train = as.numeric(error_score),
+               error = conditionMessage(e))
+        })
+      }
+      results <- run_jobs(seq_len(nrow(jobs)), one, n_jobs)
+      failures <- character()
+      for (j in seq_len(nrow(jobs))) {
+        r <- results[[j]]
+        test[jobs$i[j], jobs$k[j]] <- r$test
+        train[jobs$i[j], jobs$k[j]] <- r$train
+        if (!is.null(r$error)) failures <- c(failures, r$error)
+      }
+      if (length(failures) == length(test)) {
+        stop("Every fit failed. The first error was: ", failures[1],
+             call. = FALSE)
+      }
+      if (length(failures)) {
+        warning(length(failures), " of ", length(test), " fits failed and were ",
+                "scored ", error_score, ". The first error was: ", failures[1],
+                call. = FALSE)
+      }
+      results <- search_results(candidates, test, if (return_train_score) train)
+      list(candidates = candidates, results = results,
+           best = which.min(results$rank_test_score))
     }
-    if (length(failures) == length(test)) {
-      stop("Every fit failed. The first error was: ", failures[1],
-           call. = FALSE)
-    }
-    if (length(failures)) {
-      warning(length(failures), " of ", length(test), " fits failed and were ",
-              "scored ", error_score, ". The first error was: ", failures[1],
-              call. = FALSE)
-    }
-    results <- search_results(candidates, test, if (return_train_score) train)
-    best <- which.min(results$rank_test_score)
-    fitted <- if (refit) models[[best]]$clone()$fit(X, y)
-    obj$cv_results_ <- results
+    found <- run(evaluate, X = X, y = y, get_folds = get_folds, obj = obj)
+    best <- found$best
+    fitted <- if (refit) configure(found$candidates[[best]])$fit(X, y)
+    obj$cv_results_ <- found$results
     obj$best_index_ <- best
-    obj$best_params_ <- candidates[[best]]
-    obj$best_score_ <- results$mean_test_score[best]
-    obj$n_splits_ <- length(folds)
+    obj$best_params_ <- found$candidates[[best]]
+    obj$best_score_ <- found$results$mean_test_score[best]
+    obj$n_splits_ <- length(get_folds())
     obj$best_estimator_ <- fitted
     obj$classes_ <- fitted$classes_
     set_methods()
@@ -154,7 +177,7 @@ GridSearchCV <- list(new = function(estimator, param_grid, scoring = NULL,
   }
   set_methods()
   obj
-})
+}
 
 # Every combination, in scikit-learn's order: parameters sorted by name, with the
 # last one varying fastest. The order decides ties.
@@ -226,7 +249,9 @@ numpy_mean <- function(x) {
 
 #' @export
 print.sklearnR_search <- function(x, ...) {
-  cat("GridSearchCV over", length(expand_grid(x$param_grid)), "candidates\n")
+  n <- if (x$name == "RandomizedSearchCV") x$n_iter else
+    length(expand_grid(x$param_grid))
+  cat(x$name, "over", n, "candidates\n")
   cat("  estimator: ")
   print(x$estimator)
   if (!is.null(x$best_params_)) {

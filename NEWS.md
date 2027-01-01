@@ -1,5 +1,14 @@
 # sklearnR (development version)
 
+## More ways to tune
+
+* `RandomizedSearchCV` draws candidates from lists of values or from the new
+  distributions `loguniform()`, `uniform()` and `randint()`. The same
+  `random_state` draws the same candidates as scikit-learn 1.10.0.
+* `HalvingGridSearchCV` scores every candidate on a few rows, or with a small
+  value of a parameter such as `n_estimators`, and gives only the best ones
+  more. Rounds, rows, scores and winner agree with scikit-learn 1.10.0.
+
 ## Every scikit-learn method
 
 Each estimator now has all the public methods that scikit-learn 1.10.0 gives it.
