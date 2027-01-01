@@ -86,6 +86,9 @@ reference:
   - chains
   - semi_supervised
   - CalibratedClassifierCV
+- title: Baselines
+  contents:
+  - dummy
 - title: Clustering
   contents:
   - kmeans
@@ -136,11 +139,14 @@ reference:
   - Pipeline
   - train_test_split
   - cross_val_score
+  - cross_validate
   - GridSearchCV
   - splitters
+  - all_estimators
 - title: Metrics
   contents:
   - classification_metrics
+  - roc_auc_score
   - regression_metrics
 - title: R generics
   contents:

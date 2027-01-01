@@ -5,6 +5,7 @@
 \alias{accuracy_score}
 \alias{confusion_matrix}
 \alias{classification_report}
+\alias{balanced_accuracy_score}
 \title{Classification metrics}
 \usage{
 accuracy_score(y_true, y_pred)
@@ -12,11 +13,15 @@ accuracy_score(y_true, y_pred)
 confusion_matrix(y_true, y_pred)
 
 classification_report(y_true, y_pred)
+
+balanced_accuracy_score(y_true, y_pred, adjusted = FALSE)
 }
 \arguments{
 \item{y_true}{Observed classes.}
 
 \item{y_pred}{Predicted classes.}
+
+\item{adjusted}{Whether to correct for chance.}
 }
 \value{
 \itemize{
@@ -27,6 +32,9 @@ predicted classes in columns. Numeric classes are ordered by value.
 \code{sklearnR_classification_report}, with the accuracy as attribute
 \code{accuracy}) with \code{precision}, \code{recall}, \code{f1}
 and \code{support} for each class. Undefined ratios are reported as 0.
+\item \code{balanced_accuracy_score()}: the average recall of the observed classes,
+so every class counts the same however rare it is. With
+\code{adjusted = TRUE}, guessing scores 0 and perfection 1.
 }
 }
 \description{
@@ -38,4 +46,5 @@ guess <- c("cat", "dog", "cat", "bird")
 accuracy_score(truth, guess)
 confusion_matrix(truth, guess)
 classification_report(truth, guess)
+balanced_accuracy_score(truth, guess)
 }

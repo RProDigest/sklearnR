@@ -1,5 +1,21 @@
 # sklearnR (development version)
 
+## Comparing many models
+
+* `all_estimators()` lists the package's estimators by type, for trying many in
+  one loop.
+* `DummyClassifier` and `DummyRegressor` are baselines that ignore the features.
+* `cross_validate()` scores several metrics on the same fits, with timings, and
+  can carry on when a fit fails.
+* `GroupKFold` keeps the rows of a group in one fold and `TimeSeriesSplit`
+  tests on later rows than it trains on. Folds are identical to scikit-learn's.
+  `cross_val_score()` and the `$fit()` of `GridSearchCV` take `groups`.
+* `balanced_accuracy_score()` and `roc_auc_score()`, also as `scoring` names
+  (`"balanced_accuracy"`, `"roc_auc"`, `"roc_auc_ovr"`, `"roc_auc_ovo"` and the
+  two `_weighted` versions).
+
+## Scoring methods
+
 * `Pipeline` and `GridSearchCV` now offer `$decision_function()` when their
   model has it, as in scikit-learn.
 * `LogisticRegression` has `$decision_function()`, tested against scikit-learn.

@@ -48,9 +48,12 @@ It provides:
   detection (`IsolationForest`, `LocalOutlierFactor`, `EllipticEnvelope`);
   `KernelDensity` and `BernoulliRBM`.
 - **Pipelines and model selection**: `Pipeline`, `train_test_split()`,
-  `cross_val_score()`, `GridSearchCV`, `KFold`, `StratifiedKFold`.
-- **Metrics**: `accuracy_score()`, `confusion_matrix()`,
-  `classification_report()`, `mean_squared_error()`, `r2_score()`.
+  `cross_val_score()`, `cross_validate()`, `GridSearchCV`, `KFold`,
+  `StratifiedKFold`, `GroupKFold`, `TimeSeriesSplit`, `all_estimators()`.
+- **Baselines**: `DummyClassifier`, `DummyRegressor`.
+- **Metrics**: `accuracy_score()`, `balanced_accuracy_score()`,
+  `roc_auc_score()`, `confusion_matrix()`, `classification_report()`,
+  `mean_squared_error()`, `r2_score()`.
 
 ## Installation
 
@@ -103,7 +106,7 @@ components of 0.3.0, 1.10.0 for the models added since 0.4.0).
 
 | Component | Agreement |
 |---|---|
-| `train_test_split()`, `KFold`, `StratifiedKFold` | Identical rows for the same `random_state` |
+| `train_test_split()`, `KFold`, `StratifiedKFold`, `GroupKFold`, `TimeSeriesSplit` | Identical rows for the same `random_state` |
 | `StandardScaler`, `PCA`, `SimpleImputer`, `OneHotEncoder`, `LinearRegression`, metrics | Equal to within rounding, including PCA signs and collinear data |
 | `LogisticRegression` | Same optimum; about 1e-4 from a default Python fit, whose solver stops earlier |
 | `GridSearchCV` | Same candidates, fold scores, ranks and winner on the tested grids |
@@ -195,7 +198,8 @@ differ from idiomatic R:
 - A whole-number `cv` does not shuffle. For sorted rows, pass
   `KFold$new(5, shuffle = TRUE, random_state = 42)`.
 - For time-ordered or repeated-site data, such as telecoms measurements, hold out
-  later periods or whole sites so that related rows do not leak into training.
+  later periods or whole sites so that related rows do not leak into training:
+  see `TimeSeriesSplit` and `GroupKFold`.
 
 ## Reporting problems
 
