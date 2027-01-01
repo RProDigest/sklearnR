@@ -449,7 +449,8 @@ ada_decision <- function(self, X) {
 #'
 #' @section Methods:
 #' `$fit(X, y)`, `$predict(X)`, `$score(X, y)`, `$set_params(...)`,
-#' `$clone()` and, for the classifier, `$predict_proba(X)`.
+#' `$clone()` and, for the classifier, `$predict_proba(X)` and, when the copies
+#' have it, `$decision_function(X)` (the average of theirs).
 #'
 #' @section Fitted attributes:
 #' `estimators_`, `estimators_samples_`, `n_features_in_`,
@@ -507,6 +508,22 @@ new_bagging <- function(name, kind, params) {
       Reduce(`+`, lapply(self$estimators_, function(m) {
         aligned_proba(m, X, self$classes_)
       })) / length(self$estimators_)
+    },
+    extra = if (classify) function(obj, check) {
+      method_if(obj, "decision_function", function() {
+        model <- if (is.null(obj$estimators_)) obj$params$estimator else
+          obj$estimators_[[1]]
+        is.function(model$decision_function)
+      }, function(X) {
+        X <- check(X)
+        Reduce(`+`, lapply(obj$estimators_, function(m) {
+          if (length(m$classes_) != length(obj$classes_)) {
+            stop("decision_function needs every class in every resample; ",
+                 "use a larger max_samples", call. = FALSE)
+          }
+          m$decision_function(X)
+        })) / length(obj$estimators_)
+      })
     }
   )
 }

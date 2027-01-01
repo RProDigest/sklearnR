@@ -98,6 +98,13 @@ out["radius_proba"] = neighbors.RadiusNeighborsClassifier(radius=0.8).fit(
 out["centroid_predict"] = [
     list(np.unique(species)).index(p) for p in
     neighbors.NearestCentroid().fit(iris, species).predict(query)]
+m = neighbors.NearestCentroid().fit(iris, species)
+out["centroid_spread"] = m.within_class_std_dev_
+out["centroid_decision"] = m.decision_function(query)
+out["centroid_proba"] = m.predict_proba(query)
+m = neighbors.NearestCentroid().fit(iris[two], species[two])
+out["centroid_binary_decision"] = m.decision_function(iris[two])
+out["centroid_binary_proba"] = m.predict_proba(iris[two])
 for kernel in ["rbf", "poly", "laplacian"]:
     out["kernelridge_" + kernel] = kernel_ridge.KernelRidge(
         kernel=kernel, alpha=0.3).fit(scaled, mpg).predict(scaled)

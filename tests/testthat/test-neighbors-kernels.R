@@ -14,6 +14,29 @@ test_that("neighbour models match scikit-learn", {
   expect_ref(match(centroid, levels(species)) - 1, "centroid_predict")
 })
 
+test_that("NearestCentroid scores match scikit-learn", {
+  m <- NearestCentroid$new()$fit(flowers, species)
+  expect_ref(m$within_class_std_dev_, "centroid_spread", 1e-12)
+  expect_ref(m$decision_function(query), "centroid_decision", 1e-10)
+  expect_ref(m$predict_proba(query), "centroid_proba", 1e-10)
+  two <- versicolor_virginica
+  m$fit(flowers[two, ], species[two])
+  expect_ref(m$decision_function(flowers[two, ]), "centroid_binary_decision",
+             1e-10)
+  expect_ref(m$predict_proba(flowers[two, ]), "centroid_binary_proba", 1e-10)
+  constant <- m$fit(cbind(flowers, 1), species)$predict_proba(cbind(query, 1))
+  expect_ref(constant, "centroid_proba", 1e-10)
+})
+
+test_that("NearestCentroid scores need the Euclidean metric", {
+  m <- NearestCentroid$new()
+  expect_error(m$predict_proba(query), "Call fit first")
+  m$set_params(metric = "manhattan")
+  expect_null(m$predict_proba)
+  expect_null(m$clone()$decision_function)
+  expect_gt(m$fit(flowers, species)$score(flowers, species), 0.9)
+})
+
 test_that("neighbour searches return distances and 1-based indices", {
   nn <- NearestNeighbors$new(n_neighbors = 2)$fit(flowers)
   hit <- nn$kneighbors(flowers[1:2, ] + 0.001)

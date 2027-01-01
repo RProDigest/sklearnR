@@ -49,3 +49,28 @@ test_that("randomised ensembles are reproducible and accurate", {
                                random_state = 1)$fit(flowers, species)
   expect_length(bag$estimators_, 5)
 })
+
+test_that("bagging averages its copies' decision scores when they have them", {
+  expect_null(BaggingClassifier$new()$decision_function)
+  expect_null(BaggingRegressor$new()$decision_function)
+  lda <- LinearDiscriminantAnalysis$new()
+  whole <- BaggingClassifier$new(lda, n_estimators = 3, bootstrap = FALSE)
+  expect_error(whole$decision_function(flowers), "Call fit first")
+  expect_equal(whole$fit(flowers, species)$decision_function(flowers),
+               lda$fit(flowers, species)$decision_function(flowers))
+  two <- versicolor_virginica
+  bag <- BaggingClassifier$new(RidgeClassifier$new(), n_estimators = 4,
+                               random_state = 1)$fit(flowers[two, ], species[two])
+  each <- vapply(bag$estimators_, function(m) {
+    m$decision_function(flowers[two, ])
+  }, numeric(100))
+  expect_equal(bag$decision_function(flowers[two, ]), rowMeans(each))
+  bag$set_params(estimator = GaussianNB$new())
+  expect_true(is.function(bag$decision_function))       # still the old fit
+  expect_null(bag$fit(flowers, species)$decision_function)
+  rare <- c(1:3, 51:150)
+  few <- BaggingClassifier$new(RidgeClassifier$new(), n_estimators = 20,
+                               max_samples = 20L, random_state = 1)
+  few$fit(flowers[rare, ], species[rare])
+  expect_error(few$decision_function(flowers), "every class in every resample")
+})
