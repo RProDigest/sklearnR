@@ -68,9 +68,11 @@ dropped with a warning, unless this is <code>TRUE</code>. It is then filled with
     <h2 id="methods">Methods<a class="anchor" aria-label="anchor" href="#methods"></a></h2>
 
 
-<p><code>$fit(X)</code>, <code>$transform(X)</code>, <code>$fit_transform(X)</code>, <code>$set_params(...)</code> and
-<code>$clone()</code>. The result is a numeric matrix, or a data frame if any column
-holds text. Factors are returned as text.</p>
+<p><code>$fit(X)</code>, <code>$transform(X)</code>, <code>$fit_transform(X)</code>, <code>$get_feature_names_out()</code>,
+<code>$set_params(...)</code>, <code>$clone()</code> and, with <code>add_indicator = TRUE</code>,
+<code>$inverse_transform(X)</code>, which puts the missing values back. The result is a
+numeric matrix, or a data frame if any column holds text. Factors are
+returned as text.</p>
     </div>
     <div class="section level2">
     <h2 id="fitted-attributes">Fitted attributes<a class="anchor" aria-label="anchor" href="#fitted-attributes"></a></h2>

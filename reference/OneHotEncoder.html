@@ -69,8 +69,11 @@ category can be missing from a training fold.</p></li>
     <h2 id="methods">Methods<a class="anchor" aria-label="anchor" href="#methods"></a></h2>
 
 
-<p><code>$fit(X)</code>, <code>$transform(X)</code>, <code>$fit_transform(X)</code>, <code>$set_params(...)</code> and
-<code>$clone()</code>.</p>
+<p><code>$fit(X)</code>, <code>$transform(X)</code>, <code>$fit_transform(X)</code>, <code>$inverse_transform(X)</code>,
+<code>$get_feature_names_out()</code>, <code>$set_params(...)</code> and <code>$clone()</code>.</p>
+<p><code>$inverse_transform(X)</code> turns 0/1 columns back into categories. A row of
+zeros is the dropped category; without one it is <code>NA</code> with
+<code>handle_unknown = "ignore"</code> and an error otherwise.</p>
 <p>Output columns are named <code>&lt;feature&gt;_&lt;category&gt;</code>. As in scikit-learn, unnamed
 features are called <code>x0</code>, <code>x1</code> and so on, and the missing category <code>nan</code>.</p>
     </div>

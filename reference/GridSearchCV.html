@@ -77,7 +77,9 @@ Seeded estimators give the same results whatever <code>n_jobs</code> is.</p></li
 
 <p><code>$fit(X, y, groups = NULL)</code> (<code>groups</code> is for a <a href="splitters.html">GroupKFold</a> <code>cv</code>), then
 <code>$predict(X)</code>, <code>$score(X, y)</code> and, when the model has them,
-<code>$predict_proba(X)</code> and <code>$decision_function(X)</code> with the refitted model, and
+<code>$predict_proba(X)</code>, <code>$predict_log_proba(X)</code>, <code>$decision_function(X)</code>,
+<code>$score_samples(X)</code>, <code>$transform(X)</code> and <code>$inverse_transform(X)</code> with the
+refitted model, and
 <code>$clone()</code>. A grid search can itself be passed to <code><a href="cross_val_score.html">cross_val_score()</a></code> for
 nested cross-validation.</p>
     </div>

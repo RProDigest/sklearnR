@@ -51,6 +51,10 @@ It provides:
   `TimeSeriesSplit`,
   [`all_estimators()`](https://rprodigest.github.io/sklearnR/reference/all_estimators.md).
 - **Baselines**: `DummyClassifier`, `DummyRegressor`.
+- **Methods** as in scikit-learn beyond the basics: `$partial_fit()`,
+  `$inverse_transform()`, `$get_feature_names_out()`,
+  `$staged_predict()`, `$decision_path()` and more; see
+  [`?estimator_methods`](https://rprodigest.github.io/sklearnR/reference/estimator_methods.md).
 - **Metrics**:
   [`accuracy_score()`](https://rprodigest.github.io/sklearnR/reference/classification_metrics.md),
   [`balanced_accuracy_score()`](https://rprodigest.github.io/sklearnR/reference/classification_metrics.md),

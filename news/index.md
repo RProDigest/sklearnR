@@ -2,6 +2,50 @@
 
 ## sklearnR (development version)
 
+### Every scikit-learn method
+
+Each estimator now has all the public methods that scikit-learn 1.10.0
+gives it. See
+[`?estimator_methods`](https://rprodigest.github.io/sklearnR/reference/estimator_methods.md).
+New are:
+
+- `$get_feature_names_out()` for every transformer and for `Pipeline`,
+  which follows names through its steps; `$inverse_transform()` for
+  `PCA`, `StandardScaler`, `OneHotEncoder`, `SimpleImputer`,
+  `FeatureAgglomeration`, `PLSRegression` and pipelines of them.
+- `$partial_fit()` for `StandardScaler`, naive Bayes, `Perceptron` and
+  `MiniBatchKMeans`.
+- `$predict_log_proba()` for 19 more classifiers and wrappers,
+  `$predict_joint_log_proba()` for naive Bayes, and
+  `$decision_function()` for `StackingClassifier` and
+  `SelfTrainingClassifier`.
+- `$staged_predict()` and its relatives for gradient boosting and
+  AdaBoost.
+- `$apply()`, `$decision_path()` and `$cost_complexity_pruning_path()`
+  for trees and forests.
+- `$score()`, `$score_samples()`, `$get_covariance()` and
+  `$get_precision()` for `PCA`; `$kneighbors_graph()` and
+  `$radius_neighbors_graph()`; `$path()` for the lasso and elastic net;
+  `$sample_y()` for `GaussianProcessRegressor`; `$correct_covariance()`
+  and `$reweight_covariance()` for `MinCovDet` and `EllipticEnvelope`.
+- `Pipeline` and `GridSearchCV` pass on `$predict_log_proba()`,
+  `$score_samples()`, `$transform()` and `$inverse_transform()`, and
+  `Pipeline` also `$fit_predict()`, when their steps have them.
+
+Changes and fixes:
+
+- Column names stay as they were: `$get_feature_names_out()` gives the
+  names that `$transform()` uses, such as `PC1` for `PCA` and `stack1`
+  for stacking, where scikit-learn has `pca0` and
+  `stackingclassifier_...`.
+- `Pipeline$get_feature_names_out()` is an error when a step has no
+  output names; it used to return `NULL`.
+- `LinearDiscriminantAnalysis` computes its coefficients from
+  `scalings_`, as scikit-learn’s default solver does. Predictions are
+  the same.
+- Stacking with `passthrough = TRUE` works when the features have no
+  names.
+
 ### Comparing many models
 
 - [`all_estimators()`](https://rprodigest.github.io/sklearnR/reference/all_estimators.md)

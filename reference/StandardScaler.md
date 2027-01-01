@@ -11,12 +11,15 @@ centred and left unscaled.
 
 ## Methods
 
-`$fit(X)`, `$transform(X)`, `$fit_transform(X)`, `$set_params(...)` and
-`$clone()`, which returns an unfitted copy.
+`$fit(X)`, `$transform(X)`, `$fit_transform(X)`, `$inverse_transform(X)`
+(back to the original units), `$partial_fit(X)` (add a batch of rows to
+what was learnt so far), `$get_feature_names_out()`, `$set_params(...)`
+and `$clone()`, which returns an unfitted copy.
 
 ## Fitted attributes
 
-`mean_`, `var_`, `scale_`, `n_features_in_` and `feature_names_in_`.
+`mean_`, `var_`, `scale_`, `n_samples_seen_`, `n_features_in_` and
+`feature_names_in_`.
 
 ## Examples
 

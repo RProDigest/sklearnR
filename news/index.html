@@ -40,6 +40,31 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="sklearnr-development-version">sklearnR (development version)<a class="anchor" aria-label="anchor" href="#sklearnr-development-version"></a></h2>
 <div class="section level3">
+<h3 id="every-scikit-learn-method-development-version">Every scikit-learn method<a class="anchor" aria-label="anchor" href="#every-scikit-learn-method-development-version"></a></h3>
+<p>Each estimator now has all the public methods that scikit-learn 1.10.0 gives it. See <code><a href="../reference/estimator_methods.html">?estimator_methods</a></code>. New are:</p>
+<ul><li>
+<code>$get_feature_names_out()</code> for every transformer and for <code>Pipeline</code>, which follows names through its steps; <code>$inverse_transform()</code> for <code>PCA</code>, <code>StandardScaler</code>, <code>OneHotEncoder</code>, <code>SimpleImputer</code>, <code>FeatureAgglomeration</code>, <code>PLSRegression</code> and pipelines of them.</li>
+<li>
+<code>$partial_fit()</code> for <code>StandardScaler</code>, naive Bayes, <code>Perceptron</code> and <code>MiniBatchKMeans</code>.</li>
+<li>
+<code>$predict_log_proba()</code> for 19 more classifiers and wrappers, <code>$predict_joint_log_proba()</code> for naive Bayes, and <code>$decision_function()</code> for <code>StackingClassifier</code> and <code>SelfTrainingClassifier</code>.</li>
+<li>
+<code>$staged_predict()</code> and its relatives for gradient boosting and AdaBoost.</li>
+<li>
+<code>$apply()</code>, <code>$decision_path()</code> and <code>$cost_complexity_pruning_path()</code> for trees and forests.</li>
+<li>
+<code>$score()</code>, <code>$score_samples()</code>, <code>$get_covariance()</code> and <code>$get_precision()</code> for <code>PCA</code>; <code>$kneighbors_graph()</code> and <code>$radius_neighbors_graph()</code>; <code>$path()</code> for the lasso and elastic net; <code>$sample_y()</code> for <code>GaussianProcessRegressor</code>; <code>$correct_covariance()</code> and <code>$reweight_covariance()</code> for <code>MinCovDet</code> and <code>EllipticEnvelope</code>.</li>
+<li>
+<code>Pipeline</code> and <code>GridSearchCV</code> pass on <code>$predict_log_proba()</code>, <code>$score_samples()</code>, <code>$transform()</code> and <code>$inverse_transform()</code>, and <code>Pipeline</code> also <code>$fit_predict()</code>, when their steps have them.</li>
+</ul><p>Changes and fixes:</p>
+<ul><li>Column names stay as they were: <code>$get_feature_names_out()</code> gives the names that <code>$transform()</code> uses, such as <code>PC1</code> for <code>PCA</code> and <code>stack1</code> for stacking, where scikit-learn has <code>pca0</code> and <code>stackingclassifier_...</code>.</li>
+<li>
+<code>Pipeline$get_feature_names_out()</code> is an error when a step has no output names; it used to return <code>NULL</code>.</li>
+<li>
+<code>LinearDiscriminantAnalysis</code> computes its coefficients from <code>scalings_</code>, as scikit-learn’s default solver does. Predictions are the same.</li>
+<li>Stacking with <code>passthrough = TRUE</code> works when the features have no names.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="comparing-many-models-development-version">Comparing many models<a class="anchor" aria-label="anchor" href="#comparing-many-models-development-version"></a></h3>
 <ul><li>
 <code><a href="../reference/all_estimators.html">all_estimators()</a></code> lists the package’s estimators by type, for trying many in one loop.</li>

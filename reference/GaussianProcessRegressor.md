@@ -32,5 +32,5 @@ gp <- GaussianProcessRegressor$new()$fit(x, sin(x[, 1]))
 gp$predict(matrix(c(1.1, 2.3)))
 #> [1] 0.8912076 0.7457041
 gp$predict_std(matrix(c(1.1, 2.3)))
-#> [1] 8.228032e-06 7.643584e-06
+#> [1] 8.228140e-06 7.643468e-06
 ```

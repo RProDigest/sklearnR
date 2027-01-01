@@ -25,8 +25,10 @@ and `NaN` count as missing.
 
 ## Methods
 
-`$fit(X)`, `$transform(X)`, `$fit_transform(X)`, `$set_params(...)` and
-`$clone()`. The result is a numeric matrix, or a data frame if any
+`$fit(X)`, `$transform(X)`, `$fit_transform(X)`,
+`$get_feature_names_out()`, `$set_params(...)`, `$clone()` and, with
+`add_indicator = TRUE`, `$inverse_transform(X)`, which puts the missing
+values back. The result is a numeric matrix, or a data frame if any
 column holds text. Factors are returned as text.
 
 ## Fitted attributes

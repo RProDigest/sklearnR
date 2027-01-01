@@ -59,14 +59,17 @@ Constant columns are centred and left unscaled.</p>
     <h2 id="methods">Methods<a class="anchor" aria-label="anchor" href="#methods"></a></h2>
 
 
-<p><code>$fit(X)</code>, <code>$transform(X)</code>, <code>$fit_transform(X)</code>, <code>$set_params(...)</code> and
+<p><code>$fit(X)</code>, <code>$transform(X)</code>, <code>$fit_transform(X)</code>, <code>$inverse_transform(X)</code>
+(back to the original units), <code>$partial_fit(X)</code> (add a batch of rows to what was
+learnt so far), <code>$get_feature_names_out()</code>, <code>$set_params(...)</code> and
 <code>$clone()</code>, which returns an unfitted copy.</p>
     </div>
     <div class="section level2">
     <h2 id="fitted-attributes">Fitted attributes<a class="anchor" aria-label="anchor" href="#fitted-attributes"></a></h2>
 
 
-<p><code>mean_</code>, <code>var_</code>, <code>scale_</code>, <code>n_features_in_</code> and <code>feature_names_in_</code>.</p>
+<p><code>mean_</code>, <code>var_</code>, <code>scale_</code>, <code>n_samples_seen_</code>, <code>n_features_in_</code> and
+<code>feature_names_in_</code>.</p>
     </div>
 
     <div class="section level2">

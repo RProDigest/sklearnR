@@ -20,8 +20,15 @@ modified.
 
 ## Methods
 
-`$fit(X, y)`, `$predict(X)`, `$clone()` and, when the last step has
-them, `$score(X, y)`, `$predict_proba(X)` and `$decision_function(X)`.
+`$fit(X, y)`, `$clone()` and, when the last step has them,
+`$predict(X)`, `$score(X, y)`, `$predict_proba(X)`,
+`$predict_log_proba(X)`, `$decision_function(X)`, `$score_samples(X)`,
+`$transform(X)`, `$fit_transform(X, y)` and `$fit_predict(X, y)`. When
+every step can be undone there is `$inverse_transform(X)`.
+
+`$get_feature_names_out()` follows the feature names through the steps.
+It is an error if a step, such as a final classifier, has no output
+names.
 
 `$set_params(...)` changes settings for the next fit. Join a step and
 its parameter with two underscores, as in

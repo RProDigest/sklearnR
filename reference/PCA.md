@@ -20,14 +20,18 @@ convention.
 
 ## Methods
 
-`$fit(X)`, `$transform(X)`, `$fit_transform(X)`, `$set_params(...)` and
-`$clone()`.
+`$fit(X)`, `$transform(X)`, `$fit_transform(X)`, `$inverse_transform(X)`
+(from components back to the features), `$get_feature_names_out()`,
+`$set_params(...)` and `$clone()`. As a probabilistic model it also has
+`$score_samples(X)` (the log-likelihood of each row), `$score(X)` (their
+mean), `$get_covariance()` and `$get_precision()`.
 
 ## Fitted attributes
 
 `components_` (one row per component), `explained_variance_`,
 `explained_variance_ratio_`, `singular_values_`, `mean_`,
-`n_components_`, `n_features_in_` and `feature_names_in_`.
+`n_components_`, `noise_variance_`, `n_samples_`, `n_features_in_` and
+`feature_names_in_`.
 
 ## Examples
 

@@ -28,8 +28,13 @@ order. Missing values form a category of their own, placed last.
 
 ## Methods
 
-`$fit(X)`, `$transform(X)`, `$fit_transform(X)`, `$set_params(...)` and
-`$clone()`.
+`$fit(X)`, `$transform(X)`, `$fit_transform(X)`,
+`$inverse_transform(X)`, `$get_feature_names_out()`, `$set_params(...)`
+and `$clone()`.
+
+`$inverse_transform(X)` turns 0/1 columns back into categories. A row of
+zeros is the dropped category; without one it is `NA` with
+`handle_unknown = "ignore"` and an error otherwise.
 
 Output columns are named `<feature>_<category>`. As in scikit-learn,
 unnamed features are called `x0`, `x1` and so on, and the missing

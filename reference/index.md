@@ -397,6 +397,11 @@
   [`r2_score()`](https://rprodigest.github.io/sklearnR/reference/regression_metrics.md)
   : Regression metrics
 
+## Methods shared by many estimators
+
+- [`estimator_methods`](https://rprodigest.github.io/sklearnR/reference/estimator_methods.md)
+  : Methods beyond fit, predict and transform
+
 ## R generics
 
 - [`predict(`*`<sklearnR_estimator>`*`)`](https://rprodigest.github.io/sklearnR/reference/sklearnR_generics.md)
