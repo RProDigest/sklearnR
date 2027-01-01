@@ -108,6 +108,25 @@ GaussianProcessRegressor <- list(new = function(length_scale = 1,
         var <- k[["constant_value"]] + k[["noise_level"]] - colSums(v^2)
         sqrt(pmax(var, 0)) * obj$y_sd_
       }
+      obj$sample_y <- function(X, n_samples = 1, random_state = 0) {
+        stopifnot(is_count(n_samples))
+        X <- if (is.null(obj$L_)) features(X) else check(X)
+        k <- obj$kernel_ %||% unlist(obj$params[c("constant_value",
+                                                  "length_scale",
+                                                  "noise_level")])
+        cov <- gp_kernel(X, X, k) + diag(k[["noise_level"]], nrow(X))
+        mean <- numeric(nrow(X))
+        if (!is.null(obj$L_)) {
+          v <- backsolve(obj$L_, t(gp_kernel(X, obj$X_train_, k)),
+                         upper.tri = FALSE)
+          cov <- (cov - crossprod(v)) * obj$y_sd_^2
+          mean <- obj$predict(X)
+        }
+        e <- eigen(cov, symmetric = TRUE)
+        z <- with_seed(random_state, matrix(stats::rnorm(nrow(X) * n_samples),
+                                            nrow(X)))
+        mean + e$vectors %*% (sqrt(pmax(e$values, 0)) * z)
+      }
       obj$log_marginal_likelihood <- function() {
         obj$log_marginal_likelihood_value_
       }
@@ -228,7 +247,7 @@ PLSRegression <- list(new = function(n_components = 2, scale = TRUE,
            y_weights_ = Cw, x_loadings_ = P, y_loadings_ = Q, x_scores_ = Tx,
            y_scores_ = U, x_rotations_ = rot,
            y_rotations_ = Cw %*% pseudo_inverse(crossprod(Q, Cw)),
-           x_mean_ = x_mean, x_std_ = x_std, y_std_ = y_std,
+           x_mean_ = x_mean, x_std_ = x_std, y_mean_ = y_mean, y_std_ = y_std,
            n_iter_ = iters, multi_ = is.matrix(y))
     },
     predict = function(self, X) {
@@ -254,6 +273,7 @@ PLSRegression <- list(new = function(n_components = 2, scale = TRUE,
                                obj$y_rotations_))
       }
       obj$fit_transform <- function(X, Y) obj$fit(X, Y)$transform(X, Y)
+      pls_inverse_method(obj)
     },
     targets = "multi"
   )

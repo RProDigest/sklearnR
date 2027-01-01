@@ -105,7 +105,56 @@ lloyd <- function(X, centres, max_iter, tol) {
 #' table(km$labels_, iris$Species)
 NULL
 
-kmeans_estimator <- function(name, params, fit) {
+# One step of mini-batch k-means per call, as scikit-learn's partial_fit()
+mini_batch_methods <- function(obj, check) {
+  obj$partial_fit <- function(X, y = NULL) {
+    X <- batch_input(obj, check, X)
+    params <- obj$params
+    k <- params$n_clusters
+    stopifnot(is_count(k), is_count(params$batch_size))
+    with_seed(params$random_state, {
+      if (is.null(obj$cluster_centers_)) {
+        if (k > nrow(X)) {
+          stop("The first batch needs at least n_clusters rows", call. = FALSE)
+        }
+        obj$cluster_centers_ <- unname(initial_centres(X, k, params$init))
+        obj$.counts <- numeric(k)
+        obj$.since <- 0
+        obj$n_steps_ <- 0
+      }
+      centres <- obj$cluster_centers_
+      counts <- obj$.counts
+      obj$.since <- obj$.since + min(params$batch_size, nrow(X))
+      reassign <- any(counts == 0) || obj$.since >= 10 * k
+      if (reassign) obj$.since <- 0
+      label <- nearest_centre(X, centres)$label
+      for (c in unique(label)) {
+        rows <- X[label == c, , drop = FALSE]
+        centres[c, ] <- (centres[c, ] * counts[c] + colSums(rows)) /
+          (counts[c] + nrow(rows))
+        counts[c] <- counts[c] + nrow(rows)
+      }
+      # clusters with very few rows start again from a row of this batch
+      few <- counts < 0.01 * max(counts)
+      if (reassign && any(few)) {
+        most <- floor(0.5 * nrow(X))
+        if (sum(few) > most) few[-order(counts)[seq_len(most)]] <- FALSE
+        centres[few, ] <- X[sample.int(nrow(X), sum(few)), ]
+        counts[few] <- min(counts[!few])
+      }
+    })
+    colnames(centres) <- colnames(X)
+    a <- nearest_centre(X, centres)
+    obj$cluster_centers_ <- centres
+    obj$.counts <- counts
+    obj$labels_ <- a$label - 1L
+    obj$inertia_ <- sum(a$distance)
+    obj$n_steps_ <- obj$n_steps_ + 1
+    invisible(obj)
+  }
+}
+
+kmeans_estimator <- function(name, params, fit, extra = NULL) {
   new_estimator(
     name, "clusterer", params, fit = fit,
     predict = function(self, X) {
@@ -116,6 +165,7 @@ kmeans_estimator <- function(name, params, fit) {
       obj$score <- function(X, y = NULL) {
         -sum(nearest_centre(check(X), obj$cluster_centers_)$distance)
       }
+      if (!is.null(extra)) extra(obj, check)
     }
   )
 }
@@ -243,15 +293,16 @@ MiniBatchKMeans <- list(new = function(n_clusters = 8, init = "k-means++",
           }
         }
         list(centres = centres, n_iter = ceiling(step * batch / n),
-             n_steps = step)
+             n_steps = step, counts = counts)
       })
       a <- nearest_centre(X, fit$centres)
       centres <- fit$centres
       colnames(centres) <- colnames(X)
       list(cluster_centers_ = centres, labels_ = a$label - 1L,
            inertia_ = sum(a$distance), n_iter_ = fit$n_iter,
-           n_steps_ = fit$n_steps)
-    }
+           n_steps_ = fit$n_steps, .counts = fit$counts, .since = 0)
+    },
+    extra = mini_batch_methods
   )
 })
 
@@ -692,6 +743,17 @@ FeatureAgglomeration <- list(new = function(n_clusters = 2,
               self$params$pooling_func)
       }, numeric(nrow(X)))
       matrix(out, nrow(X))
+    },
+    extra = function(obj, check) {
+      # every feature gets the pooled value of its cluster
+      obj$inverse_transform <- function(X) {
+        force(X)                       # which may fit this very object
+        need_fit(obj)
+        X <- transformed_rows(X, obj$n_clusters_)
+        out <- X[, match(obj$labels_, sort(unique(obj$labels_))), drop = FALSE]
+        colnames(out) <- obj$feature_names_in_
+        out
+      }
     }
   )
 })

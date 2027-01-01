@@ -351,6 +351,7 @@ LocalOutlierFactor <- list(new = function(n_neighbors = 20, algorithm = "auto",
         nn <- nearest(D, k)
         list(distances = nn$distance, indices = nn$index)
       }
+      neighbour_graph_methods(obj)
       need <- function(novelty, method) {
         if (!isTRUE(obj$params$novelty == novelty)) {
           stop(if (novelty) {

@@ -266,7 +266,10 @@ LassoCV <- list(new = function(eps = 1e-3, alphas = 100, fit_intercept = TRUE,
       fit$l1_ratio_ <- NULL
       fit
     },
-    predict = linear_predict
+    predict = linear_predict,
+    extra = function(obj, check) {
+      enet_path_method(obj, multi = FALSE, lasso = TRUE)
+    }
   )
 })
 
@@ -287,7 +290,8 @@ ElasticNetCV <- list(new = function(l1_ratio = 0.5, eps = 1e-3, alphas = 100,
       lcv_check_enet(params, multi_ratio = TRUE)
       lcv_enet_cv(X, y, params, params$l1_ratio, "ElasticNetCV")
     },
-    predict = linear_predict
+    predict = linear_predict,
+    extra = function(obj, check) enet_path_method(obj, multi = FALSE)
   )
 })
 
@@ -361,6 +365,7 @@ new_multi_task <- function(name, params) {
       lcv_coefficients(fit, prep, X, y, multi = TRUE)
     },
     predict = lcv_multi_predict,
+    extra = function(obj, check) enet_path_method(obj, multi = TRUE),
     targets = "multi"
   )
 }
@@ -404,6 +409,9 @@ new_multi_task_cv <- function(name, params, elastic) {
       fit
     },
     predict = lcv_multi_predict,
+    extra = function(obj, check) {
+      enet_path_method(obj, multi = TRUE, lasso = !elastic)
+    },
     targets = "multi"
   )
 }

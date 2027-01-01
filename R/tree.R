@@ -102,6 +102,14 @@ new_tree <- function(name, kind, params, splitter) {
       obj$apply <- function(X) tree_apply(obj$tree_, check(X))
       obj$get_depth <- function() obj$max_depth_
       obj$get_n_leaves <- function() obj$n_leaves_
+      obj$decision_path <- function(X) {
+        leaf <- obj$apply(X)
+        nodes <- tree_children(obj$tree_)
+        tree_paths(nodes$left, nodes$right, leaf)
+      }
+      obj$cost_complexity_pruning_path <- function(X, y, sample_weight = NULL) {
+        pruning_path(obj$clone()$fit(X, y, sample_weight)$tree_)
+      }
     }
   )
 }

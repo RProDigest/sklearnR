@@ -364,6 +364,17 @@ SelfTrainingClassifier <- list(new = function(estimator, threshold = 0.75,
     },
     predict_proba = function(self, X) {
       aligned_proba(self$estimator_, X, self$classes_)
+    },
+    extra = function(obj, check) {
+      for (method in c("decision_function", "predict_log_proba")) local({
+        method <- method
+        method_if(obj, method, function() {
+          is.function((obj$estimator_ %||% obj$params$estimator)[[method]])
+        }, function(X) {
+          X <- check(X)
+          obj$estimator_[[method]](X)
+        })
+      })
     }
   )
 })

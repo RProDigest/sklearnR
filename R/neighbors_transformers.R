@@ -218,11 +218,9 @@ NeighborhoodComponentsAnalysis <- list(new = function(n_components = NULL,
         }
         fit_from_scratch(X, y, sample_weight)
       }
-      obj$get_feature_names_out <- function(input_features = NULL) {
-        if (is.null(obj$components_)) stop("Call fit first", call. = FALSE)
-        paste0("neighborhoodcomponentsanalysis",
-               seq_len(nrow(obj$components_)) - 1)
-      }
+      set_names_out(obj, function(names) {
+        output_names(obj, nrow(obj$components_))
+      })
     }
   )
 })
@@ -366,9 +364,10 @@ RandomTreesEmbedding <- list(new = function(n_estimators = 100, max_depth = 5,
         vapply(obj$estimators_, function(t) tree_apply(t, X),
                integer(nrow(X))) |> matrix(nrow(X))
       }
-      obj$get_feature_names_out <- function(input_features = NULL) {
-        if (is.null(obj$estimators_)) stop("Call fit first", call. = FALSE)
-        embedding_names(obj)
+      set_names_out(obj, function(names) embedding_names(obj))
+      obj$decision_path <- function(X) {
+        leaves <- obj$apply(X)
+        forest_paths(lapply(obj$estimators_, tree_children), leaves)
       }
     }
   )

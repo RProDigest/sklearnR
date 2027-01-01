@@ -141,6 +141,7 @@ knn_extra <- function(obj, check) {
     list(distances = lapply(seq_along(idx), function(i) D[i, idx[[i]]]),
          indices = idx)
   }
+  neighbour_graph_methods(obj)
 }
 
 neighbour_distances <- function(self, X) {
@@ -331,6 +332,8 @@ NearestCentroid <- list(new = function(metric = "euclidean") {
         if (ncol(d) == 2) d[, 2] - d[, 1] else d
       })
       method_if(obj, "predict_proba", euclidean, function(X) softmax(scores(X)))
+      method_if(obj, "predict_log_proba", euclidean,
+                function(X) log_softmax(scores(X)))
     }
   )
 })

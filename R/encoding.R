@@ -21,8 +21,12 @@
 #'   category can be missing from a training fold.
 #'
 #' @section Methods:
-#' `$fit(X)`, `$transform(X)`, `$fit_transform(X)`, `$set_params(...)` and
-#' `$clone()`.
+#' `$fit(X)`, `$transform(X)`, `$fit_transform(X)`, `$inverse_transform(X)`,
+#' `$get_feature_names_out()`, `$set_params(...)` and `$clone()`.
+#'
+#' `$inverse_transform(X)` turns 0/1 columns back into categories. A row of
+#' zeros is the dropped category; without one it is `NA` with
+#' `handle_unknown = "ignore"` and an error otherwise.
 #'
 #' Output columns are named `<feature>_<category>`. As in scikit-learn, unnamed
 #' features are called `x0`, `x1` and so on, and the missing category `nan`.
@@ -97,16 +101,58 @@ OneHotEncoder <- list(new = function(categories = "auto", drop = NULL,
         block <- matrix(0, nrow(X), length(values))
         known <- which(!is.na(codes[[j]]))
         block[cbind(known, codes[[j]][known])] <- 1
-        text <- as.character(values)
-        text[is.na(values)] <- "nan"
-        colnames(block) <- paste(rep(labels[j], length(values)), text,
-                                 sep = "_", recycle0 = TRUE)
+        colnames(block) <- category_names(labels[j], values)
         if (self$dropped_[j]) block[, -1, drop = FALSE] else block
       })
       do.call(cbind, blocks)
+    },
+    extra = function(obj, check) {
+      set_names_out(obj, function(names) {
+        unlist(lapply(seq_along(names), function(j) {
+          out <- category_names(names[j], obj$categories_[[j]])
+          if (obj$dropped_[j]) out[-1] else out
+        }))
+      })
+      obj$inverse_transform <- function(X) {
+        force(X)                       # which may fit this very object
+        need_fit(obj)
+        X <- transformed_rows(X, sum(lengths(obj$categories_) - obj$dropped_))
+        bind_columns(decode_columns(obj, X), obj$feature_names_in_, X)
+      }
     }
   )
 })
+
+category_names <- function(label, values) {
+  text <- as.character(values)
+  text[is.na(values)] <- "nan"
+  paste(rep(label, length(values)), text, sep = "_", recycle0 = TRUE)
+}
+
+# The categories behind each feature's 0/1 columns
+decode_columns <- function(self, X) {
+  before <- 0
+  lapply(seq_along(self$categories_), function(j) {
+    values <- self$categories_[[j]]
+    dropped <- self$dropped_[j]
+    shown <- if (dropped) values[-1] else values
+    block <- X[, before + seq_along(shown), drop = FALSE]
+    before <<- before + length(shown)
+    if (!length(shown)) return(rep(values, length.out = nrow(X)))
+    out <- shown[max.col(block, ties.method = "first")]
+    zero <- rowSums(block) == 0
+    if (any(zero)) {
+      if (!dropped && self$params$handle_unknown == "error") {
+        stop("Rows ", paste(which(zero), collapse = ", "), " cannot be ",
+             "inverted, because they hold no category of ",
+             names(self$categories_)[j], call. = FALSE)
+      }
+      # all zeros is the dropped category or, without one, an unknown value
+      out[zero] <- if (dropped) values[1] else NA
+    }
+    out
+  })
+}
 
 # Position of every value among its feature's categories, NA when unknown
 encode_columns <- function(X, categories, labels, handle_unknown) {

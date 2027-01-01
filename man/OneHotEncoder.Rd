@@ -30,8 +30,12 @@ category can be missing from a training fold.
 
 \section{Methods}{
 
-\verb{$fit(X)}, \verb{$transform(X)}, \verb{$fit_transform(X)}, \verb{$set_params(...)} and
-\verb{$clone()}.
+\verb{$fit(X)}, \verb{$transform(X)}, \verb{$fit_transform(X)}, \verb{$inverse_transform(X)},
+\verb{$get_feature_names_out()}, \verb{$set_params(...)} and \verb{$clone()}.
+
+\verb{$inverse_transform(X)} turns 0/1 columns back into categories. A row of
+zeros is the dropped category; without one it is \code{NA} with
+\code{handle_unknown = "ignore"} and an error otherwise.
 
 Output columns are named \verb{<feature>_<category>}. As in scikit-learn, unnamed
 features are called \code{x0}, \code{x1} and so on, and the missing category \code{nan}.

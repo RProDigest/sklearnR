@@ -424,7 +424,8 @@ fs_rfe_methods <- function(obj, check, scorer = NULL) {
       f(reduce(X))
     }
   }
-  for (method in c("predict", "predict_proba", "decision_function")) {
+  for (method in c("predict", "predict_proba", "predict_log_proba",
+                   "decision_function")) {
     if (is.function(obj$params$estimator[[method]])) {
       obj[[method]] <- delegate(method)
     }

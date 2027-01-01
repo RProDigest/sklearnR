@@ -74,6 +74,7 @@ AdaBoostRegressor <- list(new = function(estimator = NULL, n_estimators = 50,
           hgb_ada_median(obj, X, k)
         })
       }
+      add_staged_score(obj, r2_score)
     }
   )
 })

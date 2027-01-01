@@ -14,13 +14,17 @@
 #'   cumulative explained variance ratio exceeds it.
 #'
 #' @section Methods:
-#' `$fit(X)`, `$transform(X)`, `$fit_transform(X)`, `$set_params(...)` and
-#' `$clone()`.
+#' `$fit(X)`, `$transform(X)`, `$fit_transform(X)`,
+#' `$inverse_transform(X)` (from components back to the features),
+#' `$get_feature_names_out()`, `$set_params(...)` and `$clone()`. As a
+#' probabilistic model it also has `$score_samples(X)` (the log-likelihood of
+#' each row), `$score(X)` (their mean), `$get_covariance()` and
+#' `$get_precision()`.
 #'
 #' @section Fitted attributes:
 #' `components_` (one row per component), `explained_variance_`,
 #' `explained_variance_ratio_`, `singular_values_`, `mean_`, `n_components_`,
-#' `n_features_in_` and `feature_names_in_`.
+#' `noise_variance_`, `n_samples_`, `n_features_in_` and `feature_names_in_`.
 #'
 #' @format NULL
 #' @usage NULL
@@ -56,10 +60,31 @@ PCA <- list(new = function(n_components = NULL) {
       dimnames(components) <- list(paste0("PC", keep), colnames(X))
       list(components_ = components, explained_variance_ = variance[keep],
            explained_variance_ratio_ = ratio[keep],
-           singular_values_ = s$d[keep], mean_ = mean, n_components_ = k)
+           singular_values_ = s$d[keep], mean_ = mean, n_components_ = k,
+           n_samples_ = nrow(X),
+           noise_variance_ = if (k < most) mean(variance[-keep]) else 0)
     },
     transform = function(self, X) {
       sweep(X, 2, self$mean_) %*% t(self$components_)
+    },
+    extra = function(obj, check) {
+      obj$inverse_transform <- function(X) {
+        force(X)                       # which may fit this very object
+        need_fit(obj)
+        Z <- transformed_rows(X, obj$n_components_)
+        out <- sweep(Z %*% obj$components_, 2, obj$mean_, "+")
+        colnames(out) <- obj$feature_names_in_
+        out
+      }
+      obj$get_covariance <- function() dc_pca_covariance(obj)
+      obj$get_precision <- function() solve(dc_pca_covariance(obj))
+      obj$score_samples <- function(X) {
+        centred <- sweep(check(X), 2, obj$mean_)
+        precision <- obj$get_precision()
+        -0.5 * unname(rowSums((centred %*% precision) * centred)) -
+          0.5 * (ncol(centred) * log(2 * pi) - co_logdet(precision))
+      }
+      obj$score <- function(X, y = NULL) mean(obj$score_samples(X))
     }
   )
 })

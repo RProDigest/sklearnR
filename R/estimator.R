@@ -103,6 +103,7 @@ new_estimator <- function(name, kind, params, fit, transform = NULL,
   obj$check_input <- check
   finish <- function() {
     if (!is.null(extra)) extra(obj, check)
+    shared_methods(obj, check)
     obj
   }
   if (kind == "transformer") {
