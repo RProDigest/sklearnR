@@ -27,9 +27,10 @@
 #'   Seeded estimators give the same results whatever `n_jobs` is.
 #'
 #' @section Methods:
-#' `$fit(X, y)`, then `$predict(X)`, `$predict_proba(X)` and `$score(X, y)` with
-#' the refitted model, and `$clone()`. A grid search can itself be passed to
-#' [cross_val_score()] for nested cross-validation.
+#' `$fit(X, y)`, then `$predict(X)`, `$score(X, y)` and, when the model has them,
+#' `$predict_proba(X)` and `$decision_function(X)` with the refitted model, and
+#' `$clone()`. A grid search can itself be passed to [cross_val_score()] for
+#' nested cross-validation.
 #'
 #' @section Fitted attributes:
 #' * `best_params_`, `best_score_`, `best_estimator_`;
@@ -135,6 +136,7 @@ GridSearchCV <- list(new = function(estimator, param_grid, scoring = NULL,
     obj$n_splits_ <- length(folds)
     obj$best_estimator_ <- fitted
     obj$classes_ <- fitted$classes_
+    set_methods()
     invisible(obj)
   }
   best <- function() {
@@ -143,8 +145,14 @@ GridSearchCV <- list(new = function(estimator, param_grid, scoring = NULL,
     obj$best_estimator_
   }
   obj$predict <- function(X) best()$predict(X)
-  if (obj$classifier) obj$predict_proba <- function(X) best()$predict_proba(X)
   obj$score <- function(X, y) score(best(), as_rows(X), y)
+  set_methods <- function() {
+    offer_methods(obj, obj$best_estimator_ %||% estimator, function(method) {
+      force(method)
+      function(X) best()[[method]](X)
+    }, c("predict_proba", "decision_function"))
+  }
+  set_methods()
   obj
 })
 

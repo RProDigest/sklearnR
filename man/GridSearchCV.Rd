@@ -35,9 +35,10 @@ Seeded estimators give the same results whatever \code{n_jobs} is.
 
 \section{Methods}{
 
-\verb{$fit(X, y)}, then \verb{$predict(X)}, \verb{$predict_proba(X)} and \verb{$score(X, y)} with
-the refitted model, and \verb{$clone()}. A grid search can itself be passed to
-\code{\link[=cross_val_score]{cross_val_score()}} for nested cross-validation.
+\verb{$fit(X, y)}, then \verb{$predict(X)}, \verb{$score(X, y)} and, when the model has them,
+\verb{$predict_proba(X)} and \verb{$decision_function(X)} with the refitted model, and
+\verb{$clone()}. A grid search can itself be passed to \code{\link[=cross_val_score]{cross_val_score()}} for
+nested cross-validation.
 }
 
 \section{Fitted attributes}{

@@ -1,3 +1,16 @@
+# sklearnR (development version)
+
+* `Pipeline` and `GridSearchCV` now offer `$decision_function()` when their
+  model has it, as in scikit-learn.
+* `Pipeline` and `GridSearchCV` no longer offer a `$predict_proba()` that fails
+  with "attempt to apply non-function" when their model has none
+  (`LinearSVC`, `Perceptron`, `RidgeClassifier`, `RidgeClassifierCV`,
+  `NearestCentroid`). `predict(type = "prob")` says which method is missing,
+  and `CalibratedClassifierCV` and `StackingClassifier` accept such pipelines.
+* One-versus-rest and similar wrappers around a pipeline now combine its
+  `$decision_function()` values when it has them, as they already did for a
+  model on its own.
+
 # sklearnR 0.6.0
 
 This release makes sklearnR work on everyday R data frames and with R's own
