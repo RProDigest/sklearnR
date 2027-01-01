@@ -23,7 +23,8 @@ training range.
 \section{Methods}{
 
 \verb{$fit(X, y)} (\code{X} a vector or one-column matrix), \verb{$predict(X)},
-\verb{$score(X, y)}, \verb{$set_params(...)} and \verb{$clone()}.
+\verb{$transform(X)} (the same values), \verb{$fit_transform(X, y)}, \verb{$score(X, y)},
+\verb{$set_params(...)} and \verb{$clone()}.
 }
 
 \section{Fitted attributes}{

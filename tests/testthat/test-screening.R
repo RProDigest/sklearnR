@@ -31,17 +31,14 @@ test_that("type_filter agrees with the estimators themselves", {
   expect_gt(length(regressors), 40)
   expect_false(any(kind(regressors)))
   for (m in built("transformer")) {
-    expect_true(is.function(m$transform) || is.function(m$fit_transform),
-                info = m$name)
+    expect_true(is.function(m$fit_transform), info = m$name)
   }
   both <- names(all_estimators(c("cluster", "classifier")))
   expect_setequal(both, c(names(all_estimators("cluster")),
                           names(all_estimators("classifier"))))
   transformers <- names(all_estimators("transformer"))
-  expect_true(all(c("KMeans", "StackingClassifier") %in% transformers))
-  # no $transform() in sklearnR, unlike in scikit-learn
-  expect_false(any(c("VotingClassifier", "IsotonicRegression") %in%
-                     transformers))
+  expect_true(all(c("KMeans", "StackingClassifier", "VotingRegressor",
+                    "LinearDiscriminantAnalysis") %in% transformers))
   expect_error(all_estimators("model"), "type_filter")
 })
 
@@ -84,12 +81,59 @@ test_that("DummyRegressor matches scikit-learn", {
   models <- list(DummyRegressor$new(), DummyRegressor$new("median"),
                  DummyRegressor$new("quantile", quantile = 0.3),
                  DummyRegressor$new("constant", constant = 7))
-  sref(vapply(models, function(m) m$fit(cars, mpg)$constant_, 0),
+  sref(vapply(models, function(m) unname(m$fit(cars, mpg)$constant_), 0),
        "dummy_regressor")
   m <- DummyRegressor$new()$fit(blank, weights, sample_weight = weights)
   sref(m$constant_, "dummy_regressor_weighted")
   expect_identical(m$predict(blank), rep(m$constant_, 9))
   expect_equal(models[[1]]$score(cars, mpg), 0)
+  expect_identical(m$predict_std(blank), rep(0, 9))
+  shuffled <- c(5, 3, 8, 1, 9, 2, 7, 4, 6)
+  some <- weights * ((0:8) %% 3 > 0)
+  q <- c(0, 0.25, 0.5, 0.9, 1)
+  sref(unlist(lapply(list(weights, some), function(w) vapply(q, function(q) {
+    DummyRegressor$new("quantile", quantile = q)$fit(blank, shuffled,
+                                                     w)$constant_
+  }, 0))), "dummy_weighted_quantiles")
+  sref(DummyRegressor$new("median")$fit(blank, shuffled, weights)$constant_,
+       "dummy_weighted_median")
+})
+
+test_that("dummies with several outputs match scikit-learn", {
+  two <- cbind(mpg = mpg, disp = cars[, "disp"])
+  m <- DummyRegressor$new("quantile", quantile = 0.3)$fit(cars, two)
+  sref(matrix(m$constant_, 1), "dummy_multi_regressor")
+  sref(m$score(cars, two), "dummy_multi_regressor_score")
+  expect_identical(dim(m$predict(cars)), c(32L, 2L))
+  expect_identical(dim(m$predict_std(cars)), c(32L, 2L))
+  flags <- cars[, c("vs", "am")]
+  m <- DummyClassifier$new()$fit(cars, flags, sample_weight = cars[, "carb"])
+  sref(do.call(rbind, m$class_prior_), "dummy_multi_prior")
+  sref(as.matrix(m$predict(cars[1:2, ])), "dummy_multi_predict")
+  sref(c(m$score(cars, flags), m$score(NULL, flags, sample_weight = mpg)),
+       "dummy_multi_score")
+  expect_named(m$predict_proba(cars), c("vs", "am"))
+  expect_identical(m$n_outputs_, 2L)
+  mixed <- data.frame(a = species, b = rep(c("x", "y"), 75))
+  m <- DummyClassifier$new("constant", constant = c("virginica", "y"))
+  p <- m$fit(flowers, mixed)$predict(flowers)
+  expect_identical(unique(p), data.frame(a = "virginica", b = "y"))
+  expect_error(m$score(flowers, mixed), "0 and 1")
+  expect_error(DummyClassifier$new("constant", constant = "y")$fit(
+    flowers, mixed), "one constant per output")
+  expect_error(DummyRegressor$new("constant", constant = 1)$fit(cars, two),
+               "one constant per output")
+})
+
+test_that("DummyClassifier takes a single class and any X", {
+  m <- DummyClassifier$new()$fit(blank, rep(1, 9))
+  expect_identical(m$predict(matrix(0, 2, 5)), c(1, 1))
+  expect_equal(m$score(NULL, c(1, 1, 2)), 2 / 3)
+  expect_equal(unname(m$predict_proba(blank)), matrix(1, 9, 1))
+  expect_equal(unname(m$predict_log_proba(blank)), matrix(0, 9, 1))
+  expect_error(DummyClassifier$new()$predict(blank), "Call fit first")
+  expect_error(DummyRegressor$new()$predict(blank), "Call fit first")
+  expect_equal(DummyRegressor$new()$fit(cars, mpg)$score(NULL, mpg), 0)
 })
 
 test_that("dummies take any features and reject bad settings", {
@@ -104,8 +148,8 @@ test_that("dummies take any features and reject bad settings", {
   expect_error(fit("mode"), "strategy must be one of")
   expect_error(fit("constant"), "needs one constant")
   expect_error(fit("quantile", quantile = 2), "from 0 to 1")
-  expect_error(DummyRegressor$new("median")$fit(blank, weights, weights),
-               "sample_weight")
+  expect_error(DummyClassifier$new()$fit(blank, abc[-1]), "target per row")
+  expect_error(DummyClassifier$new()$fit(blank, abc, -weights), "sample_weight")
 })
 
 # Splitters --------------------------------------------------------------------
@@ -172,18 +216,39 @@ test_that("balanced_accuracy_score() matches scikit-learn", {
   b <- suppressWarnings(
     balanced_accuracy_score(c(1, 1, 2, 2), c(1, 3, 2, 2), adjusted = TRUE))
   sref(c(a, b), "balanced_unseen")
+  w <- c(1, 2, 0.5, 1, 3, 1, 2, 1)
+  sref(c(balanced_accuracy_score(truth, guess, sample_weight = w),
+         balanced_accuracy_score(truth, guess, w, adjusted = TRUE)),
+       "balanced_weighted")
 })
 
 test_that("roc_auc_score() matches scikit-learn", {
   sref(roc_auc_score(cars[, "am"], -round(cars[, "hp"], -1)), "auc_binary")
+  parts <- list(0.01, 0.1, 0.37, 0.9, 1, NULL)
+  carb <- cars[, "carb"]
+  sref(unlist(lapply(list(NULL, carb, carb * (mpg > 15)), function(w) {
+    vapply(parts, function(f) {
+      roc_auc_score(cars[, "am"], -round(cars[, "hp"], -1), sample_weight = w,
+                    max_fpr = f)
+    }, 0)
+  })), "auc_partial")
   nb <- GaussianNB$new()$fit(flowers[, 1:2], species)
   rows <- c(1:80, 101:115)
   p <- nb$predict_proba(flowers[rows, 1:2])
   truth <- species[rows]
   for (how in c("ovr", "ovo")) for (average in c("macro", "weighted")) {
-    sref(roc_auc_score(truth, p, average, how),
+    sref(roc_auc_score(truth, p, average, multi_class = how),
          paste("auc", how, average, sep = "_"))
   }
+  sref(roc_auc_score(truth, p, "micro", multi_class = "ovr"), "auc_ovr_micro")
+  w <- 1 + (seq_along(rows) - 1) %% 4
+  sref(vapply(c("macro", "weighted", "micro"), function(a) {
+    roc_auc_score(truth, p, a, sample_weight = w, multi_class = "ovr")
+  }, 0), "auc_ovr_sample_weight")
+  expect_warning(a <- roc_auc_score(truth[1:80], p[1:80, ], "weighted",
+                                    multi_class = "ovr",
+                                    labels = levels(species)), "Only one class")
+  sref(a, "auc_ovr_missing")
   each <- roc_auc_score(truth, p, average = NULL, multi_class = "ovr")
   sref(each, "auc_each")
   expect_named(each, levels(species))
@@ -191,19 +256,52 @@ test_that("roc_auc_score() matches scikit-learn", {
                      labels = levels(species)), "auc_labels")
 })
 
+test_that("roc_auc_score() takes several labels per row", {
+  flags <- cbind(vs = cars[, "vs"], am = cars[, "am"], high = mpg > 20)
+  flags[(0:31) %% 5 == 0, 3] <- 1
+  scores <- round(cbind(cars[, "qsec"], -cars[, "hp"], -cars[, "wt"]))
+  use <- !rowSums(flags) %in% c(0, 3)
+  flags <- flags[use, ]
+  scores <- scores[use, ]
+  for (name in c("plain", "weighted")) {
+    w <- if (name == "weighted") cars[use, "carb"]
+    got <- unlist(lapply(c("macro", "weighted", "micro", "samples"),
+                         function(a) c(
+                           roc_auc_score(flags, scores, a, w),
+                           roc_auc_score(flags, scores, a, w, max_fpr = 0.3))))
+    sref(got, paste0("auc_labels_", name))
+  }
+  each <- roc_auc_score(flags, scores, average = NULL)
+  sref(each, "auc_labels_each")
+  expect_named(each, c("vs", "am", "high"))
+  expect_error(roc_auc_score(flags * 2, scores), "0 and 1")
+  expect_error(roc_auc_score(flags, scores[, 1:2]), "same shape")
+})
+
 test_that("roc_auc_score() explains what it needs", {
   p <- GaussianNB$new()$fit(flowers, species)$predict_proba(flowers)
   expect_error(roc_auc_score(species, p), "\"ovr\" or \"ovo\"")
-  expect_error(roc_auc_score(species, p[, 3:1], multi_class = "ovr"), "order")
   expect_error(roc_auc_score(species, 2 * p, multi_class = "ovr"), "sum")
-  expect_error(roc_auc_score(species, p[, 1:2], multi_class = "ovr"),
+  expect_error(roc_auc_score(species, cbind(p, 0), multi_class = "ovr"),
                "one column per class")
-  expect_error(roc_auc_score(species, p, NULL, "ovo"), "needs multi_class")
-  expect_error(roc_auc_score(species, p, "micro", "ovr"), "average must be")
+  expect_error(roc_auc_score(species, p, NULL, multi_class = "ovo"),
+               "needs multi_class")
+  expect_error(roc_auc_score(species, p, "micro", multi_class = "ovo"),
+               "not available")
+  expect_error(roc_auc_score(species, p, "samples", multi_class = "ovr"),
+               "not available")
+  expect_error(roc_auc_score(species, p, "mean"), "average must be")
+  expect_error(roc_auc_score(species, p, max_fpr = 0.5, multi_class = "ovr"),
+               "max_fpr is not available")
+  expect_error(roc_auc_score(c(0, 1), c(0, 1), max_fpr = 0), "max_fpr must be")
+  expect_error(roc_auc_score(species, p, sample_weight = rep(1, 150),
+                             multi_class = "ovo"), "sample_weight")
+  expect_error(roc_auc_score(species, p, multi_class = "ovr",
+                             labels = rev(levels(species))), "in order")
   expect_error(roc_auc_score(c(0, 1), matrix(0.5, 2, 2)), "second class only")
   expect_error(roc_auc_score(c(0, 1), 1), "one score")
   expect_error(roc_auc_score(species, p, multi_class = "ovr",
-                             labels = c("setosa", "x", "virginica")),
+                             labels = c("setosa", "virginica", "x")),
                "not in labels")
   expect_warning(a <- roc_auc_score(c(1, 1), c(0.2, 0.3)), "Only one class")
   expect_identical(a, NaN)
@@ -231,7 +329,7 @@ test_that("cross_validate() matches scikit-learn", {
 })
 
 test_that("groups reach the splitter", {
-  sref(cross_validate(LinearRegression$new(), wt_hp, mpg, groups = cars[, "carb"],
+  sref(cross_validate(LinearRegression$new(), wt_hp, mpg, cars[, "carb"],
                       cv = GroupKFold$new(3))$test_score, "cv_groups")
   sref(cross_val_score(LinearRegression$new(), wt_hp, mpg,
                        groups = cars[, "carb"], cv = GroupKFold$new(3)),
@@ -255,6 +353,9 @@ test_that("cross_validate() names metrics and returns models", {
   expect_named(r, c("fit_time", "score_time", "test_r2", "test_rmse",
                     "estimator"))
   expect_length(r$estimator[[2]]$predict(cars), 32)
+  r <- run(return_indices = TRUE)
+  expect_identical(r$test_indices[[1]], 1:11)
+  expect_identical(r$train_indices[[1]], 12:32)
   expect_equal(run(scoring = list(r2 = "r2"))$test_r2, run()$test_score)
   expect_error(run(scoring = list(rmse)), "Name every function")
   expect_error(run(scoring = c("r2", "r2")), "unique")
@@ -284,4 +385,92 @@ test_that("cross_validate() reports failures and carries on", {
     "5 of 10 scores failed")
   expect_identical(r$test_roc_auc_ovr, rep(0, 5))
   expect_gt(mean(r$test_accuracy), 0.7)
+})
+
+# Predictors that are transformers too -----------------------------------------
+
+# the sign of a singular vector depends on the linear algebra library
+same_signs <- function(Z, name) {
+  expected <- as.matrix(ref(paste0("screening_", name)))
+  sweep(unname(Z), 2, sign(colSums(Z * expected)), "*")
+}
+
+test_that("LinearDiscriminantAnalysis projects as scikit-learn does", {
+  lda <- LinearDiscriminantAnalysis$new()$fit(flowers, species)
+  Z <- lda$transform(flowers)
+  sref(same_signs(Z, "lda_transform"), "lda_transform")
+  sref(same_signs(lda$scalings_, "lda_scalings"), "lda_scalings")
+  sref(lda$explained_variance_ratio_, "lda_ratio")
+  names <- paste0("lineardiscriminantanalysis", 0:1)
+  expect_identical(colnames(Z), names)
+  expect_identical(lda$get_feature_names_out(), names)
+  one <- LinearDiscriminantAnalysis$new(priors = c(0.2, 0.3, 0.5),
+                                        n_components = 1)
+  sref(same_signs(one$fit_transform(flowers, species), "lda_one"), "lda_one")
+  sref(one$explained_variance_ratio_, "lda_one_ratio")
+  expect_identical(
+    one$set_params(priors = NULL)$fit(flowers, species)$predict(flowers),
+    lda$predict(flowers))
+  two <- versicolor_virginica
+  X <- cbind(flowers[two, ], twice = flowers[two, 1] * 2, flat = 1)
+  Z <- LinearDiscriminantAnalysis$new()$fit_transform(X, species[two])
+  sref(same_signs(Z, "lda_collinear"), "lda_collinear", 1e-7)
+  pipe <- Pipeline$new(list(LinearDiscriminantAnalysis$new(),
+                            KNeighborsClassifier$new()))
+  sref(cross_val_score(pipe, flowers, species), "lda_pipeline")
+  expect_error(LinearDiscriminantAnalysis$new(n_components = 3)$fit(
+    flowers, species), "n_components")
+  expect_error(LinearDiscriminantAnalysis$new()$transform(flowers),
+               "Call fit first")
+})
+
+test_that("isotonic and voting transforms match scikit-learn", {
+  iso <- IsotonicRegression$new(out_of_bounds = "clip")
+  iso$fit(cars[, "wt"], -mpg)
+  sref(iso$transform(seq(1, 6, length.out = 15)), "isotonic_transform")
+  expect_identical(iso$fit_transform(cars[, "wt"], -mpg),
+                   iso$predict(cars[, "wt"]))
+  members <- list(nb = GaussianNB$new(),
+                  lda = LinearDiscriminantAnalysis$new())
+  hard <- VotingClassifier$new(members)
+  Z <- hard$fit_transform(flowers, species)
+  sref(Z, "voting_hard")
+  expect_identical(colnames(Z), paste0("votingclassifier_", c("nb", "lda")))
+  soft <- VotingClassifier$new(members, voting = "soft")$fit(flowers, species)
+  Z <- soft$transform(flowers)
+  sref(Z, "voting_soft")
+  expect_identical(colnames(Z)[c(1, 6)],
+                   c("votingclassifier_nb0", "votingclassifier_lda2"))
+  soft$set_params(flatten_transform = FALSE)
+  A <- soft$transform(flowers)
+  expect_identical(dim(A), c(2L, 150L, 3L))
+  sref(A[2, , ], "voting_array")
+  expect_error(soft$get_feature_names_out(), "flatten_transform")
+  reg <- VotingRegressor$new(list(lr = LinearRegression$new(),
+                                  ridge = Ridge$new()))
+  Z <- reg$fit_transform(cars, mpg)
+  sref(Z, "voting_regressor", 1e-9)
+  expect_identical(colnames(Z), reg$get_feature_names_out())
+  no_proba <- VotingClassifier$new(list(r = RidgeClassifier$new()), "soft")
+  expect_error(no_proba$fit(flowers, species)$transform(flowers),
+               "no predict_proba")
+})
+
+test_that("a stacking model can be a step before another model", {
+  stack <- StackingClassifier$new(list(nb = GaussianNB$new(),
+                                       lda = LinearDiscriminantAnalysis$new()))
+  pipe <- Pipeline$new(list(stack, KNeighborsClassifier$new()))
+  expect_gt(pipe$fit(flowers, species)$score(flowers, species), 0.95)
+})
+
+test_that("PLSRegression transforms responses as scikit-learn does", {
+  targets <- list(one = mpg, two = cars[, c("qsec", "disp")])
+  for (name in names(targets)) {
+    pls <- PLSRegression$new(2, tol = 1e-12)
+    out <- pls$fit_transform(cars, targets[[name]])
+    sref(out$x_scores, paste0("pls_x_", name), 1e-8)
+    sref(out$y_scores, paste0("pls_y_", name), 1e-8)
+    expect_identical(pls$transform(cars), out$x_scores)
+  }
+  expect_error(pls$transform(cars, mpg), "2 columns")
 })

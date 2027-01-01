@@ -14,12 +14,14 @@ confusion_matrix(y_true, y_pred)
 
 classification_report(y_true, y_pred)
 
-balanced_accuracy_score(y_true, y_pred, adjusted = FALSE)
+balanced_accuracy_score(y_true, y_pred, sample_weight = NULL, adjusted = FALSE)
 }
 \arguments{
 \item{y_true}{Observed classes.}
 
 \item{y_pred}{Predicted classes.}
+
+\item{sample_weight}{Optional weight of each row.}
 
 \item{adjusted}{Whether to correct for chance.}
 }

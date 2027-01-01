@@ -162,6 +162,11 @@ new_estimator <- function(name, kind, params, fit, transform = NULL,
   finish()
 }
 
+# For predictors that are transformers too, as scikit-learn's TransformerMixin
+add_fit_transform <- function(obj) {
+  obj$fit_transform <- function(X, y = NULL) obj$fit(X, y)$transform(X)
+}
+
 # A method that exists only while available() is TRUE, like scikit-learn's
 # available_if: obj$name is NULL otherwise, also after set_params()
 method_if <- function(obj, name, available, method) {

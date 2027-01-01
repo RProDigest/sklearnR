@@ -31,9 +31,7 @@ all_estimators <- function(type_filter = NULL) {
   mget(found, envir = topenv())
 }
 
-# The types scikit-learn 1.10.0 gives these estimators ("other": none). Left out
-# of "transformer" because they have no $transform() here: IsotonicRegression,
-# LinearDiscriminantAnalysis, VotingClassifier and VotingRegressor.
+# The types scikit-learn 1.10.0 gives these estimators, and those it gives none
 estimator_types <- list(
   classifier = c(
     "AdaBoostClassifier", "BaggingClassifier", "BernoulliNB",
@@ -75,16 +73,18 @@ estimator_types <- list(
     "BernoulliRBM", "Birch", "BisectingKMeans", "CCA", "ColumnTransformer",
     "DictionaryLearning", "FactorAnalysis", "FastICA",
     "FeatureAgglomeration", "GenericUnivariateSelect", "IncrementalPCA",
-    "Isomap", "KMeans", "KNeighborsTransformer", "KernelPCA",
-    "LatentDirichletAllocation", "LocallyLinearEmbedding",
-    "MiniBatchDictionaryLearning", "MiniBatchKMeans", "MiniBatchNMF",
-    "MiniBatchSparsePCA", "NMF", "NeighborhoodComponentsAnalysis",
-    "OneHotEncoder", "PCA", "PLSCanonical", "PLSRegression", "PLSSVD",
-    "RFE", "RFECV", "RadiusNeighborsTransformer", "RandomTreesEmbedding",
-    "SelectFdr", "SelectFpr", "SelectFromModel", "SelectFwe", "SelectKBest",
+    "Isomap", "IsotonicRegression", "KMeans", "KNeighborsTransformer",
+    "KernelPCA", "LatentDirichletAllocation", "LinearDiscriminantAnalysis",
+    "LocallyLinearEmbedding", "MiniBatchDictionaryLearning",
+    "MiniBatchKMeans", "MiniBatchNMF", "MiniBatchSparsePCA", "NMF",
+    "NeighborhoodComponentsAnalysis", "OneHotEncoder", "PCA",
+    "PLSCanonical", "PLSRegression", "PLSSVD", "RFE", "RFECV",
+    "RadiusNeighborsTransformer", "RandomTreesEmbedding", "SelectFdr",
+    "SelectFpr", "SelectFromModel", "SelectFwe", "SelectKBest",
     "SelectPercentile", "SequentialFeatureSelector", "SimpleImputer",
     "SparseCoder", "SparsePCA", "StackingClassifier", "StackingRegressor",
-    "StandardScaler", "TSNE", "TruncatedSVD", "VarianceThreshold"),
+    "StandardScaler", "TSNE", "TruncatedSVD", "VarianceThreshold",
+    "VotingClassifier", "VotingRegressor"),
   other = c(
     "BayesianGaussianMixture", "ClassicalMDS", "EllipticEnvelope",
     "EmpiricalCovariance", "GaussianMixture", "GraphicalLasso",

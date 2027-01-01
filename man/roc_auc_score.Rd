@@ -8,32 +8,45 @@ roc_auc_score(
   y_true,
   y_score,
   average = "macro",
+  sample_weight = NULL,
+  max_fpr = NULL,
   multi_class = "raise",
   labels = NULL
 )
 }
 \arguments{
-\item{y_true}{Observed classes.}
+\item{y_true}{Observed classes, or a matrix of 0 and 1 with one column per
+label when a row can have several labels.}
 
 \item{y_score}{For two classes, a vector of scores that are larger for the
 second class, such as \code{model$predict_proba(X)[, 2]} or
-\code{model$decision_function(X)}. For more, a matrix of probabilities with one
-column per class, in the order of the classes.}
+\code{model$decision_function(X)}. For more classes, a matrix of probabilities
+with one column per class, in the order of the classes. For several labels,
+a matrix of scores shaped like \code{y_true}.}
 
-\item{average}{\code{"macro"} weights classes (or pairs) equally and
-\code{"weighted"} by their number of rows. \code{NULL} returns one value per class
-and needs \code{multi_class = "ovr"}.}
+\item{average}{\code{"macro"} weights classes, pairs or labels equally and
+\code{"weighted"} by their number of rows. \code{"micro"} pools every cell (not for
+\code{multi_class = "ovo"}), \code{"samples"} averages over rows (several labels
+only), and \code{NULL} returns one value per class or label (not for \code{"ovo"}).
+Ignored for two classes.}
+
+\item{sample_weight}{Optional weight of each row. Not for
+\code{multi_class = "ovo"}.}
+
+\item{max_fpr}{For two classes or several labels, a number in (0, 1]: use
+only the curve up to this false positive rate, standardised so that
+guessing is still 0.5 and perfection 1.}
 
 \item{multi_class}{For more than two classes, \code{"ovr"} compares each class
-with the rest and \code{"ovo"} averages over all pairs of classes. The default
-asks you to choose.}
+with the rest and \code{"ovo"} averages over all pairs of classes. The default,
+\code{"raise"}, asks you to choose.}
 
 \item{labels}{For more than two classes, the class of each column, in order.
 Needed when \code{y_true} lacks one of them.}
 }
 \value{
-One number, or one per class for \code{average = NULL}. \code{NaN}, with a
-warning, when a class that is needed does not occur.
+One number, or one per class or label for \code{average = NULL}. \code{NaN},
+with a warning, when a class that is needed does not occur.
 }
 \description{
 How well scores rank the classes: 0.5 is guessing and 1 is a perfect
@@ -41,6 +54,7 @@ ranking. Follows \code{sklearn.metrics.roc_auc_score()}.
 }
 \examples{
 roc_auc_score(c("no", "no", "yes", "yes"), c(0.1, 0.4, 0.35, 0.8))
+roc_auc_score(c(0, 0, 1, 1), c(0.1, 0.4, 0.35, 0.8), max_fpr = 0.5)
 
 model <- LogisticRegression$new()$fit(iris[1:4], iris$Species)
 roc_auc_score(iris$Species, model$predict_proba(iris[1:4]),

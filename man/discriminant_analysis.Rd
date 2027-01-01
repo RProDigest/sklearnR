@@ -16,12 +16,16 @@ covariance by \eqn{n_k}), as in scikit-learn 1.10.
 }
 \section{Construction}{
 
-\code{LinearDiscriminantAnalysis$new(priors = NULL)}
+\code{LinearDiscriminantAnalysis$new(priors = NULL, n_components = NULL, tol = 1e-4)}
 
 \code{QuadraticDiscriminantAnalysis$new(priors = NULL, reg_param = 0)}
 \itemize{
 \item \code{priors}: class probabilities; by default the class shares in the
 training data.
+\item \code{n_components}: columns that \verb{$transform()} returns, at most one fewer than
+the classes and no more than the features. The default is that maximum.
+It does not affect predictions.
+\item \code{tol}: singular values below this count as zero in the projection.
 \item \code{reg_param}: shrinks each class covariance towards the identity,
 \eqn{(1 - r)\Sigma_k + rI}.
 }
@@ -30,14 +34,17 @@ training data.
 \section{Methods}{
 
 \verb{$fit(X, y)}, \verb{$predict(X)}, \verb{$predict_proba(X)}, \verb{$decision_function(X)},
-\verb{$score(X, y)}, \verb{$set_params(...)} and \verb{$clone()}. The dimension-reducing
-\code{transform()} of the linear model is not provided yet.
+\verb{$score(X, y)}, \verb{$set_params(...)} and \verb{$clone()}. The linear model also has
+\verb{$transform(X)} and \verb{$fit_transform(X, y)}, which project the rows onto the
+directions that separate the classes best. The sign of a direction is
+arbitrary.
 }
 
 \section{Fitted attributes}{
 
 \code{means_}, \code{priors_}, \code{classes_}, \code{n_features_in_}, \code{feature_names_in_};
-\code{coef_}, \code{intercept_} and \code{covariance_} for the linear model;
+\code{coef_}, \code{intercept_}, \code{covariance_}, \code{xbar_}, \code{scalings_} and
+\code{explained_variance_ratio_} for the linear model;
 \code{covariance_} (a list) for the quadratic one.
 }
 

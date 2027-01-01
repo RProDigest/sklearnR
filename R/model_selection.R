@@ -286,6 +286,8 @@ cross_val_score <- function(estimator, X, y, cv = 5, scoring = NULL,
 #'   in `train_` columns.
 #' @param return_estimator Whether to add the fitted models, in a list column
 #'   `estimator`.
+#' @param return_indices Whether to add the row numbers of each fold, in list
+#'   columns `train_indices` and `test_indices`.
 #' @param error_score Score given, with a warning, when fitting or scoring
 #'   fails. Use `"raise"` to stop instead. If every fit fails, that is always
 #'   an error.
@@ -300,13 +302,15 @@ cross_val_score <- function(estimator, X, y, cv = 5, scoring = NULL,
 #' cross_validate(LinearRegression$new(), mtcars[c("wt", "hp")], mtcars$mpg,
 #'                scoring = list(r2 = "r2", rmse = rmse),
 #'                return_train_score = TRUE)
-cross_validate <- function(estimator, X, y, cv = 5, scoring = NULL,
-                           n_jobs = NULL, groups = NULL,
+cross_validate <- function(estimator, X, y, groups = NULL, scoring = NULL,
+                           cv = 5, n_jobs = NULL,
                            return_train_score = FALSE,
-                           return_estimator = FALSE, error_score = NA) {
+                           return_estimator = FALSE, return_indices = FALSE,
+                           error_score = NA) {
   X <- as_rows(X)
   check_target(X, y)
-  stopifnot(is_flag(return_train_score), is_flag(return_estimator))
+  stopifnot(is_flag(return_train_score), is_flag(return_estimator),
+            is_flag(return_indices))
   raise <- check_error_score(error_score)
   scorers <- make_scorers(scoring)
   folds <- make_folds(cv, estimator$classifier, X, y, groups)
@@ -374,6 +378,10 @@ cross_validate <- function(estimator, X, y, cv = 5, scoring = NULL,
     }
   }
   if (return_estimator) out$estimator <- lapply(results, `[[`, "model")
+  if (return_indices) {
+    out$train_indices <- lapply(folds, `[[`, "train")
+    out$test_indices <- lapply(folds, `[[`, "test")
+  }
   out
 }
 

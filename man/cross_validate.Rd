@@ -8,12 +8,13 @@ cross_validate(
   estimator,
   X,
   y,
-  cv = 5,
-  scoring = NULL,
-  n_jobs = NULL,
   groups = NULL,
+  scoring = NULL,
+  cv = 5,
+  n_jobs = NULL,
   return_train_score = FALSE,
   return_estimator = FALSE,
+  return_indices = FALSE,
   error_score = NA
 )
 }
@@ -26,23 +27,26 @@ them.}
 
 \item{y}{Target vector with one value per row.}
 
-\item{cv}{Number of folds, or a splitter such as
-\code{KFold$new(5, shuffle = TRUE, random_state = 42)}.}
+\item{groups}{Optional group of each row, for \code{cv = GroupKFold$new()}.}
 
 \item{scoring}{As in \code{\link[=cross_val_score]{cross_val_score()}}, which gives one column
 \code{test_score}; or several of those names, or a named list of names and
 functions, which gives one column \verb{test_<name>} each.}
 
+\item{cv}{Number of folds, or a splitter such as
+\code{KFold$new(5, shuffle = TRUE, random_state = 42)}.}
+
 \item{n_jobs}{Number of processes for the fold fits, as in
 \link{GridSearchCV}: \code{NULL} or 1 fits here, \code{-1} uses every core.}
-
-\item{groups}{Optional group of each row, for \code{cv = GroupKFold$new()}.}
 
 \item{return_train_score}{Whether to add the scores on the training folds,
 in \code{train_} columns.}
 
 \item{return_estimator}{Whether to add the fitted models, in a list column
 \code{estimator}.}
+
+\item{return_indices}{Whether to add the row numbers of each fold, in list
+columns \code{train_indices} and \code{test_indices}.}
 
 \item{error_score}{Score given, with a warning, when fitting or scoring
 fails. Use \code{"raise"} to stop instead. If every fit fails, that is always

@@ -23,29 +23,34 @@ commonest class, with the class shares or 0 and 1 as probabilities;
 them with equal chances; \code{"constant"} always predicts \code{constant}.
 \item \code{strategy} for the regressor: the \code{"mean"}, the \code{"median"} or a
 \code{"quantile"} of the training target, or a \code{"constant"}.
-\item \code{constant}: the class or value for \code{strategy = "constant"}. A class must
-occur in the training target.
+\item \code{constant}: the class or value for \code{strategy = "constant"}, one per output.
+A class must occur in the training target.
 \item \code{quantile}: a number from 0 to 1 for \code{strategy = "quantile"}.
 \item \code{random_state}: optional seed for the random strategies. R's random
 numbers differ from Python's, so those agree only on average.
 }
-
-One target and at least two classes are needed, unlike in scikit-learn.
 }
 
 \section{Methods}{
 
-\verb{$fit(X, y, sample_weight = NULL)}, \verb{$predict(X)}, \verb{$score(X, y)},
-\verb{$set_params(...)}, \verb{$clone()} and, for the classifier,
-\verb{$predict_proba(X)}. Only the number of rows of \code{X} matters, so missing
-values and text are allowed. \code{DummyRegressor} takes weights with
-\code{strategy = "mean"} or \code{"constant"}.
+\verb{$fit(X, y, sample_weight = NULL)}, \verb{$predict(X)},
+\verb{$score(X, y, sample_weight = NULL)}, \verb{$set_params(...)}, \verb{$clone()};
+\verb{$predict_proba(X)} and \verb{$predict_log_proba(X)} for the classifier; and
+\verb{$predict_std(X)} for the regressor (zeros, scikit-learn's
+\code{return_std = True}). Only the number of rows of \code{X} matters, so missing
+values and text are allowed, and \verb{$score()} takes \code{X = NULL}.
+
+\code{y} can have several outputs: a matrix or data frame with one column each.
+The classifier then predicts a data frame and returns a list of
+probabilities, and its \verb{$score()} needs outputs of 0 and 1 and counts the
+rows with every output right. The regressor predicts a matrix.
 }
 
 \section{Fitted attributes}{
 
-\code{class_prior_}, \code{n_classes_} and \code{classes_} (classifier), \code{constant_}
-(regressor), \code{n_features_in_} and \code{feature_names_in_}.
+\code{n_outputs_}, \code{n_features_in_} and \code{feature_names_in_}; \code{classes_},
+\code{n_classes_} and \code{class_prior_} for the classifier (lists with one element
+per output if there are several); \code{constant_} for the regressor.
 }
 
 \examples{
