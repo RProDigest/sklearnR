@@ -45,6 +45,7 @@ fs_selector_methods <- function(obj) {
     }
     input_features[mask]
   }
+  obj$.names_out <- function(names) names[unname(fitted_mask())]
   obj$inverse_transform <- function(X) {
     mask <- fitted_mask()
     X <- as.matrix(X)

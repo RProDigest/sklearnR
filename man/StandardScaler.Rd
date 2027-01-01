@@ -16,13 +16,16 @@ Constant columns are centred and left unscaled.
 
 \section{Methods}{
 
-\verb{$fit(X)}, \verb{$transform(X)}, \verb{$fit_transform(X)}, \verb{$set_params(...)} and
+\verb{$fit(X)}, \verb{$transform(X)}, \verb{$fit_transform(X)}, \verb{$inverse_transform(X)}
+(back to the original units), \verb{$partial_fit(X)} (add a batch of rows to what was
+learnt so far), \verb{$get_feature_names_out()}, \verb{$set_params(...)} and
 \verb{$clone()}, which returns an unfitted copy.
 }
 
 \section{Fitted attributes}{
 
-\code{mean_}, \code{var_}, \code{scale_}, \code{n_features_in_} and \code{feature_names_in_}.
+\code{mean_}, \code{var_}, \code{scale_}, \code{n_samples_seen_}, \code{n_features_in_} and
+\code{feature_names_in_}.
 }
 
 \examples{

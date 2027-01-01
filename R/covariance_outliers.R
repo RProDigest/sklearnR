@@ -1045,6 +1045,42 @@ co_mcd_finish <- function(X, raw, assume_centered, store_precision) {
     co_set_covariance(covariance, store_precision))
 }
 
+# The two steps that fit() runs after FastMCD, for use on their own. As in
+# scikit-learn, both change the fitted model.
+co_mcd_methods <- function(obj, check) {
+  obj$correct_covariance <- function(data) {
+    need_fit(obj)
+    p <- ncol(obj$raw_covariance_)
+    n <- length(obj$dist_)
+    n_support <- sum(obj$support_)
+    if (n_support < n && all(abs(obj$raw_covariance_) <= 1e-8)) {
+      stop("The covariance matrix of the support data is equal to 0, try to ",
+           "increase support_fraction", call. = FALSE)
+    }
+    correction <- co_consistency(p, n_support / n)
+    obj$dist_ <- obj$dist_ / correction
+    obj$raw_covariance_ * correction
+  }
+  obj$reweight_covariance <- function(data) {
+    X <- check(data)
+    if (nrow(X) != length(obj$dist_)) {
+      stop("data must be the rows the model was fitted on", call. = FALSE)
+    }
+    p <- ncol(X)
+    centred <- obj$params$assume_centered
+    mask <- obj$dist_ < stats::qchisq(0.025, p, lower.tail = FALSE)
+    location <- if (centred) stats::setNames(numeric(p), colnames(X)) else
+      colMeans(X[mask, , drop = FALSE])
+    covariance <- co_empirical(X[mask, , drop = FALSE], centred)
+    list2env(co_set_covariance(covariance * co_consistency(p, 1 - 0.025),
+                               obj$params$store_precision), envir = obj)
+    obj$location_ <- location
+    obj$support_ <- mask
+    obj$dist_ <- obj$mahalanobis(X)
+    list(location = location, covariance = covariance, support = mask)
+  }
+}
+
 co_mcd_fit <- function(X, params) {
   if (!is.null(params$support_fraction)) {
     co_check_fraction(params$support_fraction, "support_fraction")
@@ -1073,7 +1109,7 @@ MinCovDet <- list(new = function(store_precision = TRUE,
     "MinCovDet",
     list(store_precision = store_precision, assume_centered = assume_centered,
          support_fraction = support_fraction, random_state = random_state),
-    fit = co_mcd_fit
+    fit = co_mcd_fit, extra = co_mcd_methods
   )
 })
 
@@ -1127,6 +1163,7 @@ EllipticEnvelope <- list(new = function(store_precision = TRUE,
       fit
     },
     extra = function(obj, check) {
+      co_mcd_methods(obj, check)
       obj$score_samples <- function(X) -obj$mahalanobis(X)
       obj$decision_function <- function(X) obj$score_samples(X) - obj$offset_
       obj$predict <- function(X) ifelse(obj$decision_function(X) >= 0, 1L, -1L)

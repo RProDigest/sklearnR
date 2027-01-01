@@ -29,7 +29,9 @@
 #' @section Methods:
 #' `$fit(X, y, groups = NULL)` (`groups` is for a [GroupKFold] `cv`), then
 #' `$predict(X)`, `$score(X, y)` and, when the model has them,
-#' `$predict_proba(X)` and `$decision_function(X)` with the refitted model, and
+#' `$predict_proba(X)`, `$predict_log_proba(X)`, `$decision_function(X)`,
+#' `$score_samples(X)`, `$transform(X)` and `$inverse_transform(X)` with the
+#' refitted model, and
 #' `$clone()`. A grid search can itself be passed to [cross_val_score()] for
 #' nested cross-validation.
 #'
@@ -147,7 +149,8 @@ GridSearchCV <- list(new = function(estimator, param_grid, scoring = NULL,
     offer_methods(obj, obj$best_estimator_ %||% estimator, function(method) {
       force(method)
       function(X) best()[[method]](X)
-    }, c("predict_proba", "decision_function"))
+    }, c("predict_proba", "predict_log_proba", "decision_function",
+         "score_samples", "transform", "inverse_transform"))
   }
   set_methods()
   obj

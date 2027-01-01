@@ -62,7 +62,8 @@ new_tree_ensemble <- function(name, kind, params, splitter) {
       Reduce(`+`, lapply(self$estimators_, function(t) {
         t$value[tree_apply(t, X), , drop = FALSE]
       })) / length(self$estimators_)
-    }
+    },
+    extra = tree_ensemble_methods
   )
 }
 
@@ -273,7 +274,8 @@ GradientBoostingRegressor <- list(new = function(learning_rate = 0.1,
               min_samples_split, min_samples_leaf, max_depth, max_features,
               random_state),
     fit = function(X, y, params) gb_fit(X, y, params, FALSE),
-    predict = function(self, X) gb_raw(self, X)[, 1]
+    predict = function(self, X) gb_raw(self, X)[, 1],
+    extra = function(obj, check) gb_staged_methods(obj, check, FALSE)
   )
 })
 
@@ -306,7 +308,8 @@ GradientBoostingClassifier <- list(new = function(learning_rate = 0.1,
         return(cbind(stats::plogis(-Fm[, 1]), stats::plogis(Fm[, 1])))
       }
       softmax(Fm)
-    }
+    },
+    extra = function(obj, check) gb_staged_methods(obj, check, TRUE)
   )
 })
 
@@ -409,24 +412,37 @@ AdaBoostClassifier <- list(new = function(estimator = NULL, n_estimators = 50,
       k <- length(self$classes_)
       if (k == 2) return(softmax(cbind(-d, d) / 2))
       softmax(d / (k - 1))
+    },
+    extra = function(obj, check) {
+      obj$staged_decision_function <- function(X) {
+        ada_stages(obj, check(X))
+      }
+      staged_class_methods(obj, ada_proba)
+      add_staged_score(obj, accuracy_score)
     }
   )
 })
 
 ada_decision <- function(self, X) {
+  stages <- ada_stages(self, X)
+  stages[[length(stages)]]
+}
+
+# The decision values after each stage
+ada_stages <- function(self, X) {
+  if (is.null(self$estimators_)) stop("Call fit first", call. = FALSE)
   k <- length(self$classes_)
   w <- self$estimator_weights_[seq_along(self$estimators_)]
   total <- matrix(0, nrow(X), k)
-  for (m in seq_along(self$estimators_)) {
+  lapply(seq_along(self$estimators_), function(m) {
     t <- self$estimators_[[m]]
     pred <- max.col(t$value[tree_apply(t, X), , drop = FALSE],
                     ties.method = "first")
     hit <- outer(pred, seq_len(k), "==")
-    total <- total + ifelse(hit, w[m], -w[m] / (k - 1))
-  }
-  total <- total / sum(w)
-  if (k == 2) return(total[, 2] - total[, 1])
-  total
+    total <<- total + ifelse(hit, w[m], -w[m] / (k - 1))
+    now <- total / sum(w[seq_len(m)])
+    if (k == 2) now[, 2] - now[, 1] else now
+  })
 }
 
 #' Bagging
@@ -706,14 +722,13 @@ VotingClassifier <- list(new = function(estimators, voting = "hard",
         aperm(array(unlist(each), c(nrow(X), length(obj$classes_),
                                     length(each))), c(3, 1, 2))
       }
-      obj$get_feature_names_out <- function(input_features = NULL) {
-        if (is.null(obj$estimators_)) stop("Call fit first", call. = FALSE)
+      set_names_out(obj, function(names) {
         if (soft() && !obj$params$flatten_transform) {
           stop("There are no feature names with flatten_transform = FALSE",
                call. = FALSE)
         }
         voting_names(obj, if (soft()) length(obj$classes_))
-      }
+      })
       add_fit_transform(obj)
     },
     input = identity_input
@@ -725,6 +740,12 @@ voting_names <- function(obj, classes = NULL) {
   names <- paste0(tolower(obj$name), "_", names(obj$estimators_))
   if (is.null(classes)) return(names)
   paste0(rep(names, each = classes), seq_len(classes) - 1)
+}
+
+# The stacked columns and, with passthrough, the original features
+stack_names <- function(obj, input_names) {
+  out <- output_names(obj, obj$n_stacked_)
+  if (obj$params$passthrough) c(out, input_names) else out
 }
 
 voting_columns <- function(obj, out) {
@@ -759,10 +780,7 @@ VotingRegressor <- list(new = function(estimators, weights = NULL) {
           m$predict(X)
         })))
       }
-      obj$get_feature_names_out <- function(input_features = NULL) {
-        if (is.null(obj$estimators_)) stop("Call fit first", call. = FALSE)
-        voting_names(obj)
-      }
+      set_names_out(obj, function(names) voting_names(obj))
       add_fit_transform(obj)
     },
     input = identity_input
@@ -784,6 +802,13 @@ stack_features <- function(model, X, classes) {
   matrix(match(as.character(pred), as.character(classes)) - 1, ncol = 1)
 }
 
+# The original features after the stacked ones, which need names of their own
+pass_through <- function(S, X) {
+  X <- as.matrix(X)
+  colnames(X) <- feature_labels(X)
+  cbind(S, X)
+}
+
 new_stacking <- function(name, kind, params) {
   classify <- kind == "classifier"
   stacked <- function(models, X, classes, passthrough) {
@@ -791,7 +816,7 @@ new_stacking <- function(name, kind, params) {
       stack_features(m, X, classes)
     }))
     colnames(S) <- paste0("stack", seq_len(ncol(S)))
-    if (passthrough) S <- cbind(S, as.matrix(X))
+    if (passthrough) S <- pass_through(S, X)
     S
   }
   new_estimator(
@@ -816,9 +841,10 @@ new_stacking <- function(name, kind, params) {
       })
       S <- do.call(cbind, oof)
       colnames(S) <- paste0("stack", seq_len(ncol(S)))
-      if (params$passthrough) S <- cbind(S, as.matrix(X))
+      if (params$passthrough) S <- pass_through(S, X)
       list(estimators_ = fit_members(params$estimators, X, y),
-           final_estimator_ = final$clone()$fit(S, y))
+           final_estimator_ = final$clone()$fit(S, y),
+           n_stacked_ = sum(vapply(oof, ncol, 0)))
     },
     predict = function(self, X) {
       S <- stacked(self$estimators_, X, if (classify) self$classes_,
@@ -832,7 +858,16 @@ new_stacking <- function(name, kind, params) {
                 obj$params$passthrough)
       }
       add_fit_transform(obj)
+      set_names_out(obj, function(names) stack_names(obj, names))
       if (classify) {
+        method_if(obj, "decision_function", function() {
+          final <- obj$final_estimator_ %||% obj$params$final_estimator %||%
+            LogisticRegression$new()
+          is.function(final$decision_function)
+        }, function(X) {
+          X <- check(X)
+          obj$final_estimator_$decision_function(obj$transform(X))
+        })
         obj$predict_proba <- function(X) {
           p <- aligned_proba(obj$final_estimator_, obj$transform(X),
                              obj$classes_)

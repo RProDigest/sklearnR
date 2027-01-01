@@ -148,6 +148,9 @@ reference:
   - classification_metrics
   - roc_auc_score
   - regression_metrics
+- title: Methods shared by many estimators
+  contents:
+  - estimator_methods
 - title: R generics
   contents:
   - sklearnR_generics

@@ -20,9 +20,11 @@
 #'   `"missing_value"` or `fill_value`.
 #'
 #' @section Methods:
-#' `$fit(X)`, `$transform(X)`, `$fit_transform(X)`, `$set_params(...)` and
-#' `$clone()`. The result is a numeric matrix, or a data frame if any column
-#' holds text. Factors are returned as text.
+#' `$fit(X)`, `$transform(X)`, `$fit_transform(X)`, `$get_feature_names_out()`,
+#' `$set_params(...)`, `$clone()` and, with `add_indicator = TRUE`,
+#' `$inverse_transform(X)`, which puts the missing values back. The result is a
+#' numeric matrix, or a data frame if any column holds text. Factors are
+#' returned as text.
 #'
 #' @section Fitted attributes:
 #' `statistics_` (the replacement for each feature, `NA` for dropped ones; a list
@@ -95,6 +97,38 @@ SimpleImputer <- list(new = function(strategy = "mean", fill_value = NULL,
         names <- colnames(X)[keep]
       }
       bind_columns(c(columns[keep], flags), names, X)
+    },
+    extra = function(obj, check) {
+      kept <- function() which(!vapply(obj$statistics_, is.na, NA))
+      set_names_out(obj, function(names) {
+        flagged <- names[obj$indicator_]
+        c(names[kept()], if (length(flagged)) {
+          paste0("missingindicator_", flagged)
+        })
+      })
+      obj$inverse_transform <- function(X) {
+        force(X)                       # which may fit this very object
+        need_fit(obj)
+        if (!obj$params$add_indicator) {
+          stop("inverse_transform needs add_indicator = TRUE", call. = FALSE)
+        }
+        X <- as_rows(X)
+        kept <- kept()
+        flagged <- obj$indicator_
+        if (ncol(X) != length(kept) + length(flagged)) {
+          stop("X must have ", length(kept) + length(flagged), " columns, not ",
+               ncol(X), call. = FALSE)
+        }
+        given <- split_columns(X)
+        out <- lapply(obj$text_, function(text) {
+          rep(if (text) NA_character_ else NA_real_, nrow(X))
+        })
+        out[kept] <- given[seq_along(kept)]
+        for (i in seq_along(flagged)) {
+          out[[flagged[i]]][given[[length(kept) + i]] != 0] <- NA
+        }
+        bind_columns(out, obj$feature_names_in_, X)
+      }
     }
   )
 })

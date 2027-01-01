@@ -23,8 +23,14 @@ Steps without a name are called after their class in lower case, for example
 
 \section{Methods}{
 
-\verb{$fit(X, y)}, \verb{$predict(X)}, \verb{$clone()} and, when the last step has them,
-\verb{$score(X, y)}, \verb{$predict_proba(X)} and \verb{$decision_function(X)}.
+\verb{$fit(X, y)}, \verb{$clone()} and, when the last step has them, \verb{$predict(X)},
+\verb{$score(X, y)}, \verb{$predict_proba(X)}, \verb{$predict_log_proba(X)},
+\verb{$decision_function(X)}, \verb{$score_samples(X)}, \verb{$transform(X)},
+\verb{$fit_transform(X, y)} and \verb{$fit_predict(X, y)}. When every step can be
+undone there is \verb{$inverse_transform(X)}.
+
+\verb{$get_feature_names_out()} follows the feature names through the steps. It is
+an error if a step, such as a final classifier, has no output names.
 
 \verb{$set_params(...)} changes settings for the next fit. Join a step and its
 parameter with two underscores, as in \verb{$set_params(pca__n_components = 3)},

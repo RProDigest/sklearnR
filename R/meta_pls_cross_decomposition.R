@@ -132,23 +132,7 @@ mp_pls_estimator <- function(name, params, mode) {
     },
     extra = function(obj, check) {
       mp_pls_transform_methods(obj, check)
-      obj$inverse_transform <- function(X, Y = NULL) {
-        if (is.null(obj$n_features_in_)) stop("Call fit first", call. = FALSE)
-        back <- function(S, loadings, mean, std, what) {
-          S <- as.matrix(S)
-          if (!is.numeric(S) || ncol(S) != ncol(loadings) ||
-              any(!is.finite(S))) {
-            stop(what, " scores must be a numeric matrix with ",
-                 ncol(loadings), " columns", call. = FALSE)
-          }
-          out <- sweep(sweep(S %*% t(loadings), 2, std, "*"), 2, mean, "+")
-          colnames(out) <- names(mean)
-          out
-        }
-        Xr <- back(X, obj$x_loadings_, obj$x_mean_, obj$x_std_, "X")
-        if (is.null(Y)) return(Xr)
-        list(X = Xr, Y = back(Y, obj$y_loadings_, obj$y_mean_, obj$y_std_, "Y"))
-      }
+      pls_inverse_method(obj)
       obj$predict <- function(X) {
         X <- check(X)
         out <- sweep(sweep(X, 2, obj$x_mean_) %*% t(obj$coef_), 2,
@@ -301,4 +285,26 @@ mp_pls_power <- function(X, Y, mode, max_iter, tol) {
     warning("Maximum number of iterations reached", call. = FALSE)
   }
   list(w = w, c = cw, n_iter = i)
+}
+
+# From scores back to the original features and, with Y, responses
+pls_inverse_method <- function(obj) {
+  obj$inverse_transform <- function(X, Y = NULL) {
+    force(X)
+    if (is.null(obj$n_features_in_)) stop("Call fit first", call. = FALSE)
+    back <- function(S, loadings, mean, std, what) {
+      S <- as.matrix(S)
+      if (!is.numeric(S) || ncol(S) != ncol(loadings) ||
+          any(!is.finite(S))) {
+        stop(what, " scores must be a numeric matrix with ",
+             ncol(loadings), " columns", call. = FALSE)
+      }
+      out <- sweep(sweep(S %*% t(loadings), 2, std, "*"), 2, mean, "+")
+      colnames(out) <- names(mean)
+      out
+    }
+    Xr <- back(X, obj$x_loadings_, obj$x_mean_, obj$x_std_, "X")
+    if (is.null(Y)) return(Xr)
+    list(X = Xr, Y = back(Y, obj$y_loadings_, obj$y_mean_, obj$y_std_, "Y"))
+  }
 }

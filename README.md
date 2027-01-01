@@ -51,6 +51,9 @@ It provides:
   `cross_val_score()`, `cross_validate()`, `GridSearchCV`, `KFold`,
   `StratifiedKFold`, `GroupKFold`, `TimeSeriesSplit`, `all_estimators()`.
 - **Baselines**: `DummyClassifier`, `DummyRegressor`.
+- **Methods** as in scikit-learn beyond the basics: `$partial_fit()`,
+  `$inverse_transform()`, `$get_feature_names_out()`, `$staged_predict()`,
+  `$decision_path()` and more; see `?estimator_methods`.
 - **Metrics**: `accuracy_score()`, `balanced_accuracy_score()`,
   `roc_auc_score()`, `confusion_matrix()`, `classification_report()`,
   `mean_squared_error()`, `r2_score()`.

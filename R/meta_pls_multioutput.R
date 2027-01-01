@@ -333,6 +333,7 @@ mp_chain <- function(name, classify, params) {
           }
         }
         obj$predict_proba <- response("predict_proba")
+        obj$predict_log_proba <- function(X) log(obj$predict_proba(X))
         obj$decision_function <- response("decision_function")
         obj$score <- function(X, Y) {
           Y <- mp_chain_targets(Y, nrow(as.matrix(X)))

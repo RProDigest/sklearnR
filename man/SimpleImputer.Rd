@@ -28,9 +28,11 @@ dropped with a warning, unless this is \code{TRUE}. It is then filled with 0,
 
 \section{Methods}{
 
-\verb{$fit(X)}, \verb{$transform(X)}, \verb{$fit_transform(X)}, \verb{$set_params(...)} and
-\verb{$clone()}. The result is a numeric matrix, or a data frame if any column
-holds text. Factors are returned as text.
+\verb{$fit(X)}, \verb{$transform(X)}, \verb{$fit_transform(X)}, \verb{$get_feature_names_out()},
+\verb{$set_params(...)}, \verb{$clone()} and, with \code{add_indicator = TRUE},
+\verb{$inverse_transform(X)}, which puts the missing values back. The result is a
+numeric matrix, or a data frame if any column holds text. Factors are
+returned as text.
 }
 
 \section{Fitted attributes}{

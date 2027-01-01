@@ -87,9 +87,11 @@ LinearDiscriminantAnalysis <- list(new = function(priors = NULL,
       sigma <- crossprod(within) / nrow(X)
       xbar <- drop(priors %*% means)
       centred <- sweep(means, 2, xbar)
-      coef <- t(solve_symmetric_matrix(sigma, t(centred)))
-      intercept <- -0.5 * rowSums(coef * centred) + log(priors) -
-        drop(coef %*% xbar)
+      projection <- lda_projection(within, centred, priors, params$tol,
+                                   params$n_components %||% most)
+      scores <- centred %*% projection$scalings_
+      coef <- scores %*% t(projection$scalings_)
+      intercept <- -0.5 * rowSums(scores^2) + log(priors) - drop(coef %*% xbar)
       if (nlevels(y) == 2) {
         coef <- coef[2, , drop = FALSE] - coef[1, , drop = FALSE]
         intercept <- intercept[2] - intercept[1]
@@ -97,8 +99,7 @@ LinearDiscriminantAnalysis <- list(new = function(priors = NULL,
       dimnames(coef) <- list(NULL, colnames(X))
       list(coef_ = coef, intercept_ = unname(intercept), means_ = means,
            priors_ = priors, covariance_ = sigma, xbar_ = xbar) |>
-        c(lda_projection(within, centred, priors, params$tol,
-                         params$n_components %||% most))
+        c(projection)
     },
     decision_function = linear_decision,
     predict_proba = function(self, X) {
@@ -114,20 +115,19 @@ LinearDiscriminantAnalysis <- list(new = function(priors = NULL,
         colnames(Z) <- output_names(obj, keep)
         Z
       }
-      obj$get_feature_names_out <- function(input_features = NULL) {
-        if (is.null(obj$scalings_)) stop("Call fit first", call. = FALSE)
+      set_names_out(obj, function(names) {
         output_names(obj, min(ncol(obj$scalings_),
                               length(obj$explained_variance_ratio_)))
-      }
+      })
       add_fit_transform(obj)
+      obj$predict_log_proba <- function(X) {
+        p <- obj$predict_proba(X)
+        p[p == 0] <- .Machine$double.xmin
+        log(p)
+      }
     }
   )
 })
-
-# scikit-learn's names for generated columns, counted from 0
-output_names <- function(obj, k) {
-  if (k) paste0(tolower(obj$name), seq_len(k) - 1) else character()
-}
 
 # The "svd" solver of scikit-learn: whiten the within-class scatter, then find
 # the directions along which the class means differ most
@@ -182,7 +182,12 @@ QuadraticDiscriminantAnalysis <- list(new = function(priors = NULL,
       d <- qda_jll(self, X)
       if (ncol(d) == 2) d[, 2] - d[, 1] else d
     },
-    predict_proba = function(self, X) softmax(qda_jll(self, X))
+    predict_proba = function(self, X) softmax(qda_jll(self, X)),
+    extra = function(obj, check) {
+      obj$predict_log_proba <- function(X) {
+        log_proba_from(obj, qda_jll(obj, check(X)))
+      }
+    }
   )
 })
 
@@ -242,32 +247,42 @@ qda_jll <- function(self, X) {
 #' GaussianNB$new()$fit(iris[1:4], iris$Species)$score(iris[1:4], iris$Species)
 NULL
 
-nb_estimator <- function(name, params, fit, jll) {
+# `update(self, X, y, params)` adds a batch to the counts held in `self` (none
+# on the first call) and returns the new attributes; y is a factor of all classes
+nb_estimator <- function(name, params, update, jll) {
   new_estimator(
-    name, "classifier", params, fit = fit,
+    name, "classifier", params,
+    fit = function(X, y, params) update(list(), X, y, params),
     predict_proba = function(self, X) softmax(matrix(jll(self, X), nrow(X))),
     extra = function(obj, check) {
       obj$predict_log_proba <- function(X) {
         X <- check(X)
-        j <- matrix(jll(obj, X), nrow(X))
-        top <- apply(j, 1, max)
-        out <- j - (top + log(rowSums(exp(j - top))))
-        dimnames(out) <- list(rownames(out), obj$classes_)
-        out
+        log_proba_from(obj, matrix(jll(obj, X), nrow(X)))
+      }
+      obj$predict_joint_log_proba <- function(X) {
+        X <- check(X)
+        matrix(jll(obj, X), nrow(X), dimnames = list(NULL, obj$classes_))
+      }
+      obj$partial_fit <- function(X, y, classes = NULL) {
+        X <- batch_input(obj, check, X)
+        target <- batch_target(obj, X, y, classes)
+        list2env(update(obj, X, target$y, obj$params), envir = obj)
+        obj$classes_ <- target$classes
+        invisible(obj)
       }
     }
   )
 }
 
-class_log_prior <- function(y, fit_prior, class_prior) {
-  k <- nlevels(y)
+class_log_prior <- function(counts, fit_prior, class_prior) {
+  k <- length(counts)
   if (!is.null(class_prior)) {
     if (length(class_prior) != k) {
       stop("class_prior needs one value per class", call. = FALSE)
     }
     return(log(class_prior))
   }
-  if (fit_prior) return(log(as.vector(table(y)) / length(y)))
+  if (fit_prior) return(log(counts / sum(counts)))
   rep(-log(k), k)
 }
 
@@ -278,19 +293,29 @@ class_log_prior <- function(y, fit_prior, class_prior) {
 GaussianNB <- list(new = function(priors = NULL, var_smoothing = 1e-9) {
   nb_estimator(
     "GaussianNB", list(priors = priors, var_smoothing = var_smoothing),
-    fit = function(X, y, params) {
+    update = function(self, X, y, params) {
       check_positive(params$var_smoothing, "var_smoothing", zero = TRUE)
+      # as in scikit-learn, this batch's smoothing replaces the last one's by
+      # taking its own value out before adding it back
       eps <- params$var_smoothing *
         max(apply(X, 2, function(v) mean((v - mean(v))^2)))
-      theta <- class_means(X, y)
-      var <- t(vapply(levels(y), function(k) {
-        Xk <- X[y == k, , drop = FALSE]
-        colMeans(sweep(Xk, 2, colMeans(Xk))^2)
-      }, numeric(ncol(X)))) + eps
-      dimnames(var) <- dimnames(theta)
-      list(theta_ = theta, var_ = var, epsilon_ = eps,
-           class_prior_ = priors_from(y, params$priors),
-           class_count_ = as.vector(table(y)))
+      k <- nlevels(y)
+      shape <- list(levels(y), colnames(X))
+      theta <- self$theta_ %||% matrix(0, k, ncol(X), dimnames = shape)
+      var <- if (is.null(self$var_)) matrix(0, k, ncol(X), dimnames = shape) else
+        self$var_ - eps
+      count <- self$class_count_ %||% numeric(k)
+      for (c in unique(as.integer(y))) {
+        m <- pool_moments(count[c], theta[c, ], var[c, ],
+                          X[as.integer(y) == c, , drop = FALSE])
+        theta[c, ] <- m$mean
+        var[c, ] <- m$var
+        count[c] <- m$n
+      }
+      prior <- if (is.null(params$priors)) count / sum(count) else
+        priors_from(y, params$priors)
+      list(theta_ = theta, var_ = var + eps, epsilon_ = eps,
+           class_prior_ = prior, class_count_ = count)
     },
     jll = function(self, X) {
       vapply(seq_len(nrow(self$theta_)), function(k) {
@@ -309,16 +334,23 @@ check_counts <- function(X) {
 discrete_nb <- function(name, params, smooth) {
   nb_estimator(
     name, params,
-    fit = function(X, y, params) {
+    update = function(self, X, y, params) {
       check_positive(params$alpha, "alpha", zero = TRUE)
       alpha <- max(params$alpha, 1e-10)
       if (!is.null(params$binarize)) X <- (X > params$binarize) * 1
       check_counts(X)
-      fc <- rowsum(X, y, reorder = TRUE)[levels(y), , drop = FALSE]
-      out <- smooth(fc, alpha, as.vector(table(y)), params)
-      c(out, list(feature_count_ = fc, class_count_ = as.vector(table(y)),
-                  class_log_prior_ = class_log_prior(y, params$fit_prior,
-                                                     params$class_prior)))
+      n <- as.vector(table(y))
+      fc <- matrix(0, nlevels(y), ncol(X), dimnames = list(levels(y),
+                                                           colnames(X)))
+      fc[n > 0, ] <- rowsum(X, y, reorder = TRUE)[levels(y)[n > 0], ]
+      if (!is.null(self$feature_count_)) {
+        fc <- fc + self$feature_count_
+        n <- n + self$class_count_
+      }
+      c(smooth(fc, alpha, n, params),
+        list(feature_count_ = fc, class_count_ = n,
+             class_log_prior_ = class_log_prior(n, params$fit_prior,
+                                                params$class_prior)))
     },
     jll = function(self, X) {
       if (!is.null(self$params$binarize)) {
@@ -396,24 +428,34 @@ CategoricalNB <- list(new = function(alpha = 1, fit_prior = TRUE,
   nb_estimator(
     "CategoricalNB",
     list(alpha = alpha, fit_prior = fit_prior, class_prior = class_prior),
-    fit = function(X, y, params) {
+    update = function(self, X, y, params) {
       check_positive(params$alpha, "alpha", zero = TRUE)
       alpha <- max(params$alpha, 1e-10)
       if (any(X < 0 | X != floor(X))) {
         stop("CategoricalNB needs categories coded as 0, 1, 2, ...",
              call. = FALSE)
       }
-      n_cat <- apply(X, 2, max) + 1
       n <- as.vector(table(y))
+      before <- self$category_count_
+      n_cat <- unname(apply(X, 2, max)) + 1
+      if (!is.null(before)) {
+        n_cat <- pmax(n_cat, vapply(before, ncol, 0))
+        n <- n + self$class_count_
+      }
       counts <- lapply(seq_len(ncol(X)), function(j) {
-        unclass(table(y, factor(X[, j], levels = 0:(n_cat[j] - 1))))
+        new <- unclass(table(y, factor(X[, j], levels = 0:(n_cat[j] - 1))))
+        old <- before[[j]]
+        if (!is.null(old)) {
+          new[, seq_len(ncol(old))] <- new[, seq_len(ncol(old))] + old
+        }
+        new
       })
       flp <- lapply(seq_along(counts), function(j) {
         log((counts[[j]] + alpha) / (n + alpha * n_cat[j]))
       })
       list(category_count_ = counts, feature_log_prob_ = flp,
-           n_categories_ = unname(n_cat), class_count_ = n,
-           class_log_prior_ = class_log_prior(y, params$fit_prior,
+           n_categories_ = n_cat, class_count_ = n,
+           class_log_prior_ = class_log_prior(n, params$fit_prior,
                                               params$class_prior))
     },
     jll = function(self, X) {

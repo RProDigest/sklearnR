@@ -24,15 +24,19 @@ cumulative explained variance ratio exceeds it.
 
 \section{Methods}{
 
-\verb{$fit(X)}, \verb{$transform(X)}, \verb{$fit_transform(X)}, \verb{$set_params(...)} and
-\verb{$clone()}.
+\verb{$fit(X)}, \verb{$transform(X)}, \verb{$fit_transform(X)},
+\verb{$inverse_transform(X)} (from components back to the features),
+\verb{$get_feature_names_out()}, \verb{$set_params(...)} and \verb{$clone()}. As a
+probabilistic model it also has \verb{$score_samples(X)} (the log-likelihood of
+each row), \verb{$score(X)} (their mean), \verb{$get_covariance()} and
+\verb{$get_precision()}.
 }
 
 \section{Fitted attributes}{
 
 \code{components_} (one row per component), \code{explained_variance_},
 \code{explained_variance_ratio_}, \code{singular_values_}, \code{mean_}, \code{n_components_},
-\code{n_features_in_} and \code{feature_names_in_}.
+\code{noise_variance_}, \code{n_samples_}, \code{n_features_in_} and \code{feature_names_in_}.
 }
 
 \examples{

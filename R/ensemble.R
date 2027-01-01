@@ -78,7 +78,8 @@ new_forest <- function(name, kind, n_estimators, max_features, random_state) {
     predict = function(self, X) stats::predict(self$forest_, X),
     predict_proba = function(self, X) {
       unclass(stats::predict(self$forest_, X, type = "prob"))
-    }
+    },
+    extra = random_forest_methods
   )
 }
 

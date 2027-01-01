@@ -209,7 +209,8 @@ new_enet <- function(name, params) {
       list(coef_ = coef, intercept_ = d$y_mean - sum(d$x_mean * coef),
            n_iter_ = fit$n_iter, dual_gap_ = fit$gap / n)
     },
-    predict = linear_predict
+    predict = linear_predict,
+    extra = function(obj, check) enet_path_method(obj, multi = FALSE)
   )
 }
 
@@ -608,9 +609,33 @@ Perceptron <- list(new = function(fit_intercept = TRUE, max_iter = 1000,
       coef <- do.call(rbind, lapply(fits, `[[`, "w"))
       colnames(coef) <- colnames(X)
       list(coef_ = coef, intercept_ = vapply(fits, `[[`, 0, "b"),
-           n_iter_ = max(vapply(fits, `[[`, 0, "n_iter")))
+           n_iter_ = max(vapply(fits, `[[`, 0, "n_iter")), .sgd = NULL)
     },
-    decision_function = linear_decision
+    decision_function = linear_decision,
+    extra = function(obj, check) {
+      # one pass of stochastic gradient descent with the perceptron loss
+      obj$partial_fit <- function(X, y, classes = NULL) {
+        X <- batch_input(obj, check, X)
+        classes <- batch_target(obj, X, y, classes)$classes
+        own <- intersect(names(obj$params),
+                         names(formals(SGDClassifier$new)))
+        params <- do.call(SGDClassifier$new, c(
+          list(loss = "perceptron", penalty = NULL, learning_rate = "constant"),
+          obj$params[own]))$params
+        s <- sgd_settings(params, "classifier", partial = TRUE)
+        state <- obj$.sgd
+        if (is.null(state)) {
+          state <- sgd_classifier_allocate(
+            length(classes), ncol(X), s$average,
+            if (!is.null(obj$coef_)) list(coef = obj$coef_,
+                                          intercept = obj$intercept_))
+          state$t <- 1
+        }
+        sgd_classifier_save(obj, sgd_classifier_epochs(X, y, classes, state,
+                                                       params, s, 1),
+                            classes, X)
+      }
+    }
   )
 })
 
