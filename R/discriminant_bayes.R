@@ -27,23 +27,31 @@ jll_proba <- function(jll) {
 #' covariance by \eqn{n_k}), as in scikit-learn 1.10.
 #'
 #' @section Construction:
-#' `LinearDiscriminantAnalysis$new(priors = NULL)`
+#' `LinearDiscriminantAnalysis$new(priors = NULL, n_components = NULL,
+#' tol = 1e-4)`
 #'
 #' `QuadraticDiscriminantAnalysis$new(priors = NULL, reg_param = 0)`
 #'
 #' * `priors`: class probabilities; by default the class shares in the
 #'   training data.
+#' * `n_components`: columns that `$transform()` returns, at most one fewer than
+#'   the classes and no more than the features. The default is that maximum.
+#'   It does not affect predictions.
+#' * `tol`: singular values below this count as zero in the projection.
 #' * `reg_param`: shrinks each class covariance towards the identity,
 #'   \eqn{(1 - r)\Sigma_k + rI}.
 #'
 #' @section Methods:
 #' `$fit(X, y)`, `$predict(X)`, `$predict_proba(X)`, `$decision_function(X)`,
-#' `$score(X, y)`, `$set_params(...)` and `$clone()`. The dimension-reducing
-#' `transform()` of the linear model is not provided yet.
+#' `$score(X, y)`, `$set_params(...)` and `$clone()`. The linear model also has
+#' `$transform(X)` and `$fit_transform(X, y)`, which project the rows onto the
+#' directions that separate the classes best. The sign of a direction is
+#' arbitrary.
 #'
 #' @section Fitted attributes:
 #' `means_`, `priors_`, `classes_`, `n_features_in_`, `feature_names_in_`;
-#' `coef_`, `intercept_` and `covariance_` for the linear model;
+#' `coef_`, `intercept_`, `covariance_`, `xbar_`, `scalings_` and
+#' `explained_variance_ratio_` for the linear model;
 #' `covariance_` (a list) for the quadratic one.
 #'
 #' @format NULL
@@ -60,10 +68,19 @@ NULL
 #' @format NULL
 #' @usage NULL
 #' @export
-LinearDiscriminantAnalysis <- list(new = function(priors = NULL) {
+LinearDiscriminantAnalysis <- list(new = function(priors = NULL,
+                                                  n_components = NULL,
+                                                  tol = 1e-4) {
   new_estimator(
-    "LinearDiscriminantAnalysis", "classifier", list(priors = priors),
+    "LinearDiscriminantAnalysis", "classifier",
+    list(priors = priors, n_components = n_components, tol = tol),
     fit = function(X, y, params) {
+      most <- min(nlevels(y) - 1, ncol(X))
+      if (!is.null(params$n_components) &&
+          (!is_count(params$n_components) || params$n_components > most)) {
+        stop("n_components must be a whole number no larger than ",
+             "min(n_features, n_classes - 1)", call. = FALSE)
+      }
       priors <- priors_from(y, params$priors)
       means <- class_means(X, y)
       within <- X - means[as.integer(y), , drop = FALSE]
@@ -79,16 +96,62 @@ LinearDiscriminantAnalysis <- list(new = function(priors = NULL) {
       }
       dimnames(coef) <- list(NULL, colnames(X))
       list(coef_ = coef, intercept_ = unname(intercept), means_ = means,
-           priors_ = priors, covariance_ = sigma, xbar_ = xbar)
+           priors_ = priors, covariance_ = sigma, xbar_ = xbar) |>
+        c(lda_projection(within, centred, priors, params$tol,
+                         params$n_components %||% most))
     },
     decision_function = linear_decision,
     predict_proba = function(self, X) {
       d <- linear_decision(self, X)
       if (is.null(dim(d))) return(cbind(stats::plogis(-d), stats::plogis(d)))
       softmax(d)
+    },
+    extra = function(obj, check) {
+      obj$transform <- function(X) {
+        Z <- sweep(check(X), 2, obj$xbar_) %*% obj$scalings_
+        keep <- min(ncol(Z), length(obj$explained_variance_ratio_))
+        Z <- Z[, seq_len(keep), drop = FALSE]
+        colnames(Z) <- output_names(obj, keep)
+        Z
+      }
+      obj$get_feature_names_out <- function(input_features = NULL) {
+        if (is.null(obj$scalings_)) stop("Call fit first", call. = FALSE)
+        output_names(obj, min(ncol(obj$scalings_),
+                              length(obj$explained_variance_ratio_)))
+      }
+      add_fit_transform(obj)
     }
   )
 })
+
+# scikit-learn's names for generated columns, counted from 0
+output_names <- function(obj, k) {
+  if (k) paste0(tolower(obj$name), seq_len(k) - 1) else character()
+}
+
+# The "svd" solver of scikit-learn: whiten the within-class scatter, then find
+# the directions along which the class means differ most
+lda_projection <- function(within, centred, priors, tol, n_components) {
+  n <- nrow(within)
+  sd <- sqrt(colMeans(sweep(within, 2, colMeans(within))^2))
+  sd[sd == 0] <- 1
+  s <- svd(sweep(within, 2, sd, "/") / sqrt(n), nu = 0)
+  rank <- sum(s$d > tol)
+  if (rank == 0) {
+    return(list(scalings_ = matrix(0, ncol(within), 0),
+                explained_variance_ratio_ = numeric()))
+  }
+  first <- seq_len(rank)
+  whiten <- sweep(s$v[, first, drop = FALSE] / sd, 2, s$d[first], "/")
+  between <- (sqrt(n * priors / (nrow(centred) - 1)) * centred) %*% whiten
+  b <- svd(between, nu = 0)
+  scalings <- whiten %*% b$v[, b$d > tol * b$d[1], drop = FALSE]
+  rownames(scalings) <- colnames(within)
+  share <- b$d^2 / sum(b$d^2)
+  list(scalings_ = scalings,
+       explained_variance_ratio_ = share[seq_len(min(n_components,
+                                                     length(share)))])
+}
 
 #' @rdname discriminant_analysis
 #' @format NULL

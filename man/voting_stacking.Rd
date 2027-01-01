@@ -26,7 +26,7 @@ preference, as scikit-learn's \code{stack_method = "auto"}.
 }
 \section{Construction}{
 
-\code{VotingClassifier$new(estimators, voting = "hard", weights = NULL)}
+\code{VotingClassifier$new(estimators, voting = "hard", weights = NULL, flatten_transform = TRUE)}
 
 \code{VotingRegressor$new(estimators, weights = NULL)}
 
@@ -34,14 +34,22 @@ preference, as scikit-learn's \code{stack_method = "auto"}.
 
 \code{StackingRegressor$new(estimators, final_estimator = NULL, cv = 5, passthrough = FALSE)} (final model \code{RidgeCV$new()} by default)
 
-\code{estimators} is a named list of unfitted models.
+\code{estimators} is a named list of unfitted models. \code{flatten_transform} only
+affects \verb{$transform()} with soft voting.
 }
 
 \section{Methods}{
 
 \verb{$fit(X, y)}, \verb{$predict(X)}, \verb{$score(X, y)}, \verb{$set_params(...)},
-\verb{$clone()}, \verb{$transform(X)} (the stacked features, stacking only) and, for
-soft voting and stacking classifiers, \verb{$predict_proba(X)}.
+\verb{$clone()}, \verb{$transform(X)}, \verb{$fit_transform(X, y)} and, for soft voting and
+stacking classifiers, \verb{$predict_proba(X)}.
+
+\verb{$transform(X)} gives the stacked features for stacking and each model's
+predictions, one column per model, for \code{VotingRegressor}. For
+\code{VotingClassifier} it gives each model's predicted class, as its position in
+\code{classes_} counted from 0, with hard voting; and each model's probabilities
+with soft voting, side by side or, with \code{flatten_transform = FALSE}, in an
+array of models by rows by classes.
 }
 
 \section{Fitted attributes}{

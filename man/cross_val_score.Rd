@@ -4,7 +4,15 @@
 \alias{cross_val_score}
 \title{Score a model by cross-validation}
 \usage{
-cross_val_score(estimator, X, y, cv = 5, scoring = NULL, n_jobs = NULL)
+cross_val_score(
+  estimator,
+  X,
+  y,
+  cv = 5,
+  scoring = NULL,
+  n_jobs = NULL,
+  groups = NULL
+)
 }
 \arguments{
 \item{estimator}{A classifier, regressor or \link{Pipeline}. It is not modified.}
@@ -20,12 +28,17 @@ them.}
 
 \item{scoring}{How to score. \code{NULL} uses the estimator's own \verb{$score()}:
 accuracy for classifiers, R squared for regressors. Otherwise one of
-\code{"accuracy"}, \code{"f1_macro"}, \code{"r2"}, \code{"neg_mean_squared_error"} and
+\code{"accuracy"}, \code{"balanced_accuracy"}, \code{"f1_macro"}, \code{"roc_auc"},
+\code{"roc_auc_ovr"}, \code{"roc_auc_ovr_weighted"}, \code{"roc_auc_ovo"},
+\code{"roc_auc_ovo_weighted"}, \code{"r2"}, \code{"neg_mean_squared_error"} and
 \code{"neg_root_mean_squared_error"}, or a function of \verb{(estimator, X, y)} that
-returns one number, where larger is better.}
+returns one number, where larger is better. \code{"roc_auc"} is for two
+classes; the others are averages over more (see \code{\link[=roc_auc_score]{roc_auc_score()}}).}
 
 \item{n_jobs}{Number of processes for the fold fits, as in
 \link{GridSearchCV}: \code{NULL} or 1 fits here, \code{-1} uses every core.}
+
+\item{groups}{Optional group of each row, for \code{cv = GroupKFold$new()}.}
 }
 \value{
 A numeric vector with one score per fold.

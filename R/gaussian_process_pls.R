@@ -145,13 +145,15 @@ gp_lml <- function(D2, y, hyper, alpha) {
 #'
 #' @section Methods:
 #' `$fit(X, y)` (`y` a vector or a matrix of responses), `$predict(X)`,
-#' `$transform(X)` (the X scores), `$score(X, y)`, `$set_params(...)` and
-#' `$clone()`.
+#' `$transform(X, Y = NULL)` (the X scores or, with `Y`, a list of `x_scores`
+#' and `y_scores`), `$fit_transform(X, Y)` (that list), `$score(X, y)`,
+#' `$set_params(...)` and `$clone()`.
 #'
 #' @section Fitted attributes:
 #' `coef_` (responses by features), `intercept_`, `x_weights_`,
 #' `y_weights_`, `x_loadings_`, `y_loadings_`, `x_scores_`, `y_scores_`,
-#' `x_rotations_`, `n_iter_`, `n_features_in_` and `feature_names_in_`.
+#' `x_rotations_`, `y_rotations_`, `n_iter_`, `n_features_in_` and
+#' `feature_names_in_`.
 #'
 #' @format NULL
 #' @usage NULL
@@ -224,8 +226,10 @@ PLSRegression <- list(new = function(n_components = 2, scale = TRUE,
       colnames(coef) <- colnames(X)
       list(coef_ = coef, intercept_ = unname(y_mean), x_weights_ = W,
            y_weights_ = Cw, x_loadings_ = P, y_loadings_ = Q, x_scores_ = Tx,
-           y_scores_ = U, x_rotations_ = rot, x_mean_ = x_mean,
-           x_std_ = x_std, n_iter_ = iters, multi_ = is.matrix(y))
+           y_scores_ = U, x_rotations_ = rot,
+           y_rotations_ = Cw %*% pseudo_inverse(crossprod(Q, Cw)),
+           x_mean_ = x_mean, x_std_ = x_std, y_std_ = y_std,
+           n_iter_ = iters, multi_ = is.matrix(y))
     },
     predict = function(self, X) {
       out <- sweep(sweep(X, 2, self$x_mean_) %*% t(self$coef_), 2,
@@ -233,14 +237,34 @@ PLSRegression <- list(new = function(n_components = 2, scale = TRUE,
       if (self$multi_) out else drop(out)
     },
     extra = function(obj, check) {
-      obj$transform <- function(X) {
-        X <- check(X)
-        sweep(sweep(X, 2, obj$x_mean_), 2, obj$x_std_, "/") %*% obj$x_rotations_
+      scores <- function(M, mean, sd, rotations) {
+        sweep(sweep(M, 2, mean), 2, sd, "/") %*% rotations
       }
+      obj$transform <- function(X, Y = NULL) {
+        xs <- scores(check(X), obj$x_mean_, obj$x_std_, obj$x_rotations_)
+        if (is.null(Y)) return(xs)
+        Y <- as.matrix(Y)
+        if (!is.numeric(Y) || nrow(Y) != nrow(xs) ||
+            ncol(Y) != length(obj$y_std_)) {
+          stop("Y must be numeric, with one row per row of X and ",
+               length(obj$y_std_), " columns", call. = FALSE)
+        }
+        list(x_scores = xs,
+             y_scores = scores(Y, obj$intercept_, obj$y_std_,
+                               obj$y_rotations_))
+      }
+      obj$fit_transform <- function(X, Y) obj$fit(X, Y)$transform(X, Y)
     },
     targets = "multi"
   )
 })
+
+# Moore-Penrose inverse with scipy.linalg.pinv()'s default cut-off
+pseudo_inverse <- function(A) {
+  s <- svd(A)
+  keep <- s$d > max(dim(A)) * .Machine$double.eps * s$d[1]
+  s$v[, keep, drop = FALSE] %*% (t(s$u[, keep, drop = FALSE]) / s$d[keep])
+}
 
 #' Isotonic regression
 #'
@@ -259,7 +283,8 @@ PLSRegression <- list(new = function(n_components = 2, scale = TRUE,
 #'
 #' @section Methods:
 #' `$fit(X, y)` (`X` a vector or one-column matrix), `$predict(X)`,
-#' `$score(X, y)`, `$set_params(...)` and `$clone()`.
+#' `$transform(X)` (the same values), `$fit_transform(X, y)`, `$score(X, y)`,
+#' `$set_params(...)` and `$clone()`.
 #'
 #' @section Fitted attributes:
 #' `X_thresholds_`, `y_thresholds_`, `X_min_`, `X_max_`, `increasing_`.
@@ -321,6 +346,10 @@ IsotonicRegression <- list(new = function(y_min = NULL, y_max = NULL,
       }
       if (out == "nan") pred[outside] <- NaN
       pred
+    },
+    extra = function(obj, check) {
+      obj$transform <- function(X) obj$predict(X)
+      add_fit_transform(obj)
     }
   )
 })

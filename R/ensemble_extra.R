@@ -583,7 +583,8 @@ BaggingRegressor <- list(new = function(estimator = NULL, n_estimators = 10,
 #'   preference, as scikit-learn's `stack_method = "auto"`.
 #'
 #' @section Construction:
-#' `VotingClassifier$new(estimators, voting = "hard", weights = NULL)`
+#' `VotingClassifier$new(estimators, voting = "hard", weights = NULL,
+#' flatten_transform = TRUE)`
 #'
 #' `VotingRegressor$new(estimators, weights = NULL)`
 #'
@@ -593,12 +594,20 @@ BaggingRegressor <- list(new = function(estimator = NULL, n_estimators = 10,
 #' `StackingRegressor$new(estimators, final_estimator = NULL, cv = 5,
 #' passthrough = FALSE)` (final model `RidgeCV$new()` by default)
 #'
-#' `estimators` is a named list of unfitted models.
+#' `estimators` is a named list of unfitted models. `flatten_transform` only
+#' affects `$transform()` with soft voting.
 #'
 #' @section Methods:
 #' `$fit(X, y)`, `$predict(X)`, `$score(X, y)`, `$set_params(...)`,
-#' `$clone()`, `$transform(X)` (the stacked features, stacking only) and, for
-#' soft voting and stacking classifiers, `$predict_proba(X)`.
+#' `$clone()`, `$transform(X)`, `$fit_transform(X, y)` and, for soft voting and
+#' stacking classifiers, `$predict_proba(X)`.
+#'
+#' `$transform(X)` gives the stacked features for stacking and each model's
+#' predictions, one column per model, for `VotingRegressor`. For
+#' `VotingClassifier` it gives each model's predicted class, as its position in
+#' `classes_` counted from 0, with hard voting; and each model's probabilities
+#' with soft voting, side by side or, with `flatten_transform = FALSE`, in an
+#' array of models by rows by classes.
 #'
 #' @section Fitted attributes:
 #' `estimators_` (fitted, by name), `final_estimator_` (stacking),
@@ -637,12 +646,15 @@ fit_members <- function(estimators, X, y) {
 #' @usage NULL
 #' @export
 VotingClassifier <- list(new = function(estimators, voting = "hard",
-                                        weights = NULL) {
+                                        weights = NULL,
+                                        flatten_transform = TRUE) {
   new_estimator(
     "VotingClassifier", "classifier",
-    list(estimators = estimators, voting = voting, weights = weights),
+    list(estimators = estimators, voting = voting, weights = weights,
+         flatten_transform = flatten_transform),
     fit = function(X, y, params) {
       check_members(params$estimators)
+      stopifnot(is_flag(params$flatten_transform))
       stopifnot(params$voting %in% c("hard", "soft"))
       list(estimators_ = fit_members(params$estimators, X, y))
     },
@@ -673,10 +685,52 @@ VotingClassifier <- list(new = function(estimators, voting = "hard",
         dimnames(p) <- list(NULL, obj$classes_)
         p
       }
+      soft <- function() obj$params$voting == "soft"
+      obj$transform <- function(X) {
+        X <- check(X)
+        if (!soft()) {
+          out <- lapply(obj$estimators_, function(m) {
+            match(as.character(m$predict(X)), as.character(obj$classes_)) - 1
+          })
+          return(voting_columns(obj, do.call(cbind, out)))
+        }
+        each <- lapply(obj$estimators_, function(m) {
+          if (!is.function(m$predict_proba)) {
+            stop(m$name, " has no predict_proba()", call. = FALSE)
+          }
+          unname(m$predict_proba(X))
+        })
+        if (obj$params$flatten_transform) {
+          return(voting_columns(obj, do.call(cbind, each)))
+        }
+        aperm(array(unlist(each), c(nrow(X), length(obj$classes_),
+                                    length(each))), c(3, 1, 2))
+      }
+      obj$get_feature_names_out <- function(input_features = NULL) {
+        if (is.null(obj$estimators_)) stop("Call fit first", call. = FALSE)
+        if (soft() && !obj$params$flatten_transform) {
+          stop("There are no feature names with flatten_transform = FALSE",
+               call. = FALSE)
+        }
+        voting_names(obj, if (soft()) length(obj$classes_))
+      }
+      add_fit_transform(obj)
     },
     input = identity_input
   )
 })
+
+# scikit-learn's names for the columns of a voting ensemble's transform()
+voting_names <- function(obj, classes = NULL) {
+  names <- paste0(tolower(obj$name), "_", names(obj$estimators_))
+  if (is.null(classes)) return(names)
+  paste0(rep(names, each = classes), seq_len(classes) - 1)
+}
+
+voting_columns <- function(obj, out) {
+  colnames(out) <- obj$get_feature_names_out()
+  out
+}
 
 # Meta-estimators pass rows through untouched, so each member checks them
 identity_input <- function(X) check_names(as_rows(X))
@@ -697,6 +751,19 @@ VotingRegressor <- list(new = function(estimators, weights = NULL) {
       w <- member_weights(self$params$weights, length(self$estimators_))
       P <- vapply(self$estimators_, function(m) m$predict(X), numeric(nrow(X)))
       drop(matrix(P, nrow(X)) %*% w) / sum(w)
+    },
+    extra = function(obj, check) {
+      obj$transform <- function(X) {
+        X <- check(X)
+        voting_columns(obj, do.call(cbind, lapply(obj$estimators_, function(m) {
+          m$predict(X)
+        })))
+      }
+      obj$get_feature_names_out <- function(input_features = NULL) {
+        if (is.null(obj$estimators_)) stop("Call fit first", call. = FALSE)
+        voting_names(obj)
+      }
+      add_fit_transform(obj)
     },
     input = identity_input
   )
@@ -764,6 +831,7 @@ new_stacking <- function(name, kind, params) {
         stacked(obj$estimators_, check(X), if (classify) obj$classes_,
                 obj$params$passthrough)
       }
+      add_fit_transform(obj)
       if (classify) {
         obj$predict_proba <- function(X) {
           p <- aligned_proba(obj$final_estimator_, obj$transform(X),

@@ -27,7 +27,8 @@
 #'   Seeded estimators give the same results whatever `n_jobs` is.
 #'
 #' @section Methods:
-#' `$fit(X, y)`, then `$predict(X)`, `$score(X, y)` and, when the model has them,
+#' `$fit(X, y, groups = NULL)` (`groups` is for a [GroupKFold] `cv`), then
+#' `$predict(X)`, `$score(X, y)` and, when the model has them,
 #' `$predict_proba(X)` and `$decision_function(X)` with the refitted model, and
 #' `$clone()`. A grid search can itself be passed to [cross_val_score()] for
 #' nested cross-validation.
@@ -63,11 +64,7 @@ GridSearchCV <- list(new = function(estimator, param_grid, scoring = NULL,
     stop("estimator must be a classifier, regressor or pipeline", call. = FALSE)
   }
   stopifnot(is_flag(refit), is_flag(return_train_score))
-  raise <- identical(error_score, "raise")
-  if (!raise && !(length(error_score) == 1 &&
-                  (is.na(error_score) || is.numeric(error_score)))) {
-    stop("error_score must be a number, NA or \"raise\"", call. = FALSE)
-  }
+  raise <- check_error_score(error_score)
   estimator <- estimator$clone()
   candidates <- expand_grid(param_grid)
   score <- make_scorer(scoring)
@@ -82,11 +79,11 @@ GridSearchCV <- list(new = function(estimator, param_grid, scoring = NULL,
   }
   configure <- function(params) do.call(estimator$clone()$set_params, params)
 
-  obj$fit <- function(X, y) {
+  obj$fit <- function(X, y, groups = NULL) {
     X <- as_rows(X)
     check_target(X, y)
     models <- lapply(candidates, configure)   # reject bad names straight away
-    folds <- make_folds(cv, estimator$classifier, X, y)
+    folds <- make_folds(cv, estimator$classifier, X, y, groups)
     test <- matrix(NA_real_, length(models), length(folds))
     train <- test
     jobs <- expand.grid(k = seq_along(folds), i = seq_along(models))

@@ -27,7 +27,8 @@ Language: en-GB
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Depends: R (>= 4.1)
-Imports: methods, parallel, Rcpp, randomForest, stats
+Imports: methods, parallel, Rcpp, randomForest, stats,
+    utils
 LinkingTo: Rcpp
 Suggests: e1071, generics, ggplot2, knitr, Matrix, rmarkdown, testthat (>=
     3.0.0), tibble

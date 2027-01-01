@@ -17,15 +17,17 @@ and its scaling of features and responses to unit variance.
 \section{Methods}{
 
 \verb{$fit(X, y)} (\code{y} a vector or a matrix of responses), \verb{$predict(X)},
-\verb{$transform(X)} (the X scores), \verb{$score(X, y)}, \verb{$set_params(...)} and
-\verb{$clone()}.
+\verb{$transform(X, Y = NULL)} (the X scores or, with \code{Y}, a list of \code{x_scores}
+and \code{y_scores}), \verb{$fit_transform(X, Y)} (that list), \verb{$score(X, y)},
+\verb{$set_params(...)} and \verb{$clone()}.
 }
 
 \section{Fitted attributes}{
 
 \code{coef_} (responses by features), \code{intercept_}, \code{x_weights_},
 \code{y_weights_}, \code{x_loadings_}, \code{y_loadings_}, \code{x_scores_}, \code{y_scores_},
-\code{x_rotations_}, \code{n_iter_}, \code{n_features_in_} and \code{feature_names_in_}.
+\code{x_rotations_}, \code{y_rotations_}, \code{n_iter_}, \code{n_features_in_} and
+\code{feature_names_in_}.
 }
 
 \examples{

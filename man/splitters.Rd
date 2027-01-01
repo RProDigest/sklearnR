@@ -5,30 +5,45 @@
 \alias{splitters}
 \alias{KFold}
 \alias{StratifiedKFold}
+\alias{GroupKFold}
+\alias{TimeSeriesSplit}
 \title{Cross-validation splitters}
 \description{
 \code{KFold} cuts the rows into consecutive folds. \code{StratifiedKFold} also keeps
-the class proportions of \code{y} in every fold. Folds are identical to those of
-the same classes in \code{sklearn.model_selection}, including shuffled folds for a
-given \code{random_state}.
+the class proportions of \code{y} in every fold. \code{GroupKFold} keeps rows of the
+same group, such as a site or a patient, in the same fold, with folds of
+similar size. \code{TimeSeriesSplit} always trains on earlier rows than it tests
+on. Folds are identical to those of the same classes in
+\code{sklearn.model_selection}, including shuffled folds for a given
+\code{random_state}.
 }
 \section{Construction}{
 
 \code{KFold$new(n_splits = 5, shuffle = FALSE, random_state = NULL)}
 
 \code{StratifiedKFold$new(n_splits = 5, shuffle = FALSE, random_state = NULL)}
+
+\code{GroupKFold$new(n_splits = 5, shuffle = FALSE, random_state = NULL)}
+
+\code{TimeSeriesSplit$new(n_splits = 5, max_train_size = NULL, test_size = NULL, gap = 0)}
 \itemize{
 \item \code{n_splits}: number of folds, at least 2.
 \item \code{shuffle}: whether to shuffle before splitting. Shuffle when rows are
 sorted; do not when they are ordered in time.
 \item \code{random_state}: optional seed, only allowed with \code{shuffle = TRUE}.
+\item \code{max_train_size}: most rows in a training set; the latest are kept.
+\item \code{test_size}: rows in each test set. The default is
+\code{n \%/\% (n_splits + 1)}.
+\item \code{gap}: rows left out between a training set and its test set.
 }
 }
 
 \section{Methods}{
 
-\verb{$split(X, y)} returns a list with one element per fold, each a list of
-\code{train} and \code{test} row numbers. \code{KFold} ignores \code{y}.
+\verb{$split(X, y = NULL, groups = NULL)} returns a list with one element per
+fold, each a list of \code{train} and \code{test} row numbers. \code{groups} gives the group
+of each row; only \code{GroupKFold} uses it. Rows must be in time order for
+\code{TimeSeriesSplit}.
 }
 
 \examples{
@@ -37,5 +52,11 @@ folds[[1]]$test
 
 cv <- StratifiedKFold$new(5, shuffle = TRUE, random_state = 42)
 cross_val_score(LogisticRegression$new(), iris[, 1:4], iris$Species, cv = cv)
+
+# whole plants are held out, not single measurements of a plant
+cross_val_score(LinearRegression$new(), CO2["conc"], CO2$uptake,
+                cv = GroupKFold$new(4), groups = CO2$Plant)
+
+TimeSeriesSplit$new(3)$split(matrix(1:8))[[1]]
 }
 \keyword{datasets}
